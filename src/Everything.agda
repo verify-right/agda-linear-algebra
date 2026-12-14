@@ -39,5 +39,7 @@ import Matrix.Kronecker
 import Matrix.KroneckerVec
 import Ring.FiniteTable
 import Ring.IntegerSolver
+import Tensor.Index
 import Tensor.Finite
 import Tensor.FiniteExample
+import Tensor.Naturality

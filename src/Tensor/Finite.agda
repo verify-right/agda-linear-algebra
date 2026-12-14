@@ -27,12 +27,7 @@ open import Matrix.Base semiring public
   using (Matrix; _≋_; _·_; I; sum; sum-cong-≋; ∑-comm; *-distribˡ-sum; *-distribʳ-sum; sum-zero; delta-left)
 import Matrix.Base semiring as M
 
-Shape : Set
-Shape = List ℕ
-
-Index : Shape → Set
-Index []       = ⊤
-Index (d ∷ ds) = Fin d × Index ds
+open import Tensor.Index public
 
 Tensor : Shape → Set c
 Tensor ds = Index ds → Carrier
