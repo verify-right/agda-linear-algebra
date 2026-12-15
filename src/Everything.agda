@@ -49,3 +49,4 @@ import Tensor.CutRank
 import LinearAlgebra.InnerDimension
 import Tensor.CutLowerBound
 import Tensor.EqualityRank
+import Tensor.PartialEqualityRank
