@@ -44,3 +44,4 @@ import Tensor.Finite
 import Tensor.FiniteExample
 import Tensor.Naturality
 import Tensor.Restriction
+import Tensor.Product
