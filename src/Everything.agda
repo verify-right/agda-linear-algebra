@@ -46,3 +46,4 @@ import Tensor.Naturality
 import Tensor.Restriction
 import Tensor.Product
 import Tensor.CutRank
+import LinearAlgebra.InnerDimension
