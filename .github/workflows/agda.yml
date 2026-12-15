@@ -19,9 +19,19 @@ jobs:
 
       - run: echo standard-library-2.4 > "$AGDA_DIR/defaults"
 
+      # Dependencies at the revisions recorded in docs/REPRODUCING.md of agda-tensor-geometry.
+      - name: Register dependencies
+        run: |
+          register() {
+            git clone --quiet "https://github.com/verify-right/$1" "$RUNNER_TEMP/$1"
+            git -C "$RUNNER_TEMP/$1" checkout --quiet "$2"
+            printf '\n%s\n' "$RUNNER_TEMP/$1/$1.agda-lib" >> "$AGDA_DIR/libraries"
+          }
+          register agda-probability b8da29e880bbe06b96ec59a7765cd849fb5ab0c5
+
       - uses: actions/cache@v4
         with:
           path: ${{ steps.agda.outputs.agda-dir }}/libraries.d/agda-stdlib-2.4.1/_build
           key: agda-2.9.0-stdlib-2.4.1
 
-      - run: find src -name '*.agda' -print0 | xargs -0 -n1 agda
+      - run: find src -name '*.agda' -print0 | xargs -0 -n1 agda +RTS -M8G -RTS
