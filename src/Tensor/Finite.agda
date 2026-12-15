@@ -56,6 +56,10 @@ data _≋ᵐ_ : ∀ {es ds} → Maps es ds → Maps es ds → Set (c ⊔ ℓ) wh
   _∷_ : ∀ {e d es ds} {A A′ : Matrix e d} {As As′ : Maps es ds} →
         A ≋ A′ → As ≋ᵐ As′ → (A ∷ As) ≋ᵐ (A′ ∷ As′)
 
+≋ᵐ-refl : ∀ {es ds} {As : Maps es ds} → As ≋ᵐ As
+≋ᵐ-refl {As = []}     = []
+≋ᵐ-refl {As = A ∷ As} = M.≋-refl ∷ ≋ᵐ-refl
+
 -- The first leg is split off, which makes `act` structurally recursive.
 tail-at : ∀ {d ds} → Tensor (d ∷ ds) → Fin d → Tensor ds
 tail-at T i is = T (i , is)

@@ -43,3 +43,4 @@ import Tensor.Index
 import Tensor.Finite
 import Tensor.FiniteExample
 import Tensor.Naturality
+import Tensor.Restriction
