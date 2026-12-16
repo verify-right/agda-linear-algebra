@@ -75,7 +75,11 @@ nontrivial ()
 
 -- Worked example: the left kernel of M = [[1,1],[1,1]] over 𝔽₂ is spanned by (1,1).
 open import Freyd.FieldKernel isField inverse nontrivial using (fieldWeakKernel)
-open import Freyd.Kernel using (WeakKernel)
+open import Data.Fin.Properties using (_≟_)
+open import LinearAlgebra.Elimination isField _≟_ inverse using (Field)
+open import Algebra.Bundles using (CommutativeRing)
+open import Freyd.Kernel Field using (WeakKernel; kernel)
+open import Freyd.Presentation (CommutativeRing.semiring Field) using (Obj; obj; Map; map)
 open import Data.Product.Base using (proj₁; proj₂)
 
 M : Fin 2 → Fin 2 → F
@@ -89,3 +93,18 @@ left-kernel-dimension = refl
 
 left-kernel-row : proj₂ (WK.ker M) zero zero ≡ i
 left-kernel-row = refl
+
+-- Freyd kernel of the sum map 𝔽₂² → 𝔽₂ (free presentations): one generator (the diagonal), no relations.
+private
+  A B : Obj
+  A = obj 2 0 (λ ())
+  B = obj 1 0 (λ ())
+
+  sum-map : Map A B
+  sum-map = map (λ _ _ → i) (λ ()) (λ ())
+
+kernel-generators : Obj.gen (kernel fieldWeakKernel sum-map) ≡ 1
+kernel-generators = refl
+
+kernel-relations : Obj.rel (kernel fieldWeakKernel sum-map) ≡ 0
+kernel-relations = refl
