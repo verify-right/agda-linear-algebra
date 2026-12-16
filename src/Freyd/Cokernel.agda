@@ -1,6 +1,6 @@
 {-# OPTIONS --safe --without-K #-}
 -- Cokernel of a Freyd map f : A → B is the presentation [ρB ; datum f] (relations of B together with the image of f).
--- Here: the object, the projection B → coker f, `π ∘ f ≈P 0`, and the factorisation (existence half of the universal property; uniqueness is not proved).
+-- Here: the object, the projection B → coker f, `π ∘ f ≈P 0`, and the factorisation and the universal property (`cokernel-lift`, `cokernel-factors`, `cokernel-unique`).
 -- Reference: Posur, "A constructive approach to Freyd categories" (2021), Section 3.
 open import Algebra.Bundles using (Semiring)
 module Freyd.Cokernel {c ℓ} (R : Semiring c ℓ) where
@@ -51,7 +51,7 @@ coker {A} {B} f = obj (gen B) (rel B ℕ.+ gen A) (stack (ρ B) (datum f))
 inclʳ : ∀ p q → Matrix q (p ℕ.+ q)
 inclʳ p q i l = [ (λ _ → 0#) , (λ k → I i k) ] (splitAt p l)
 
-open import Freyd.Presentation R using (_∘_; _≈P_; equal; _⊞_; ≋⇒≈P)
+open import Freyd.Presentation R using (_∘_; _≈P_; equal; _⊞_; ≋⇒≈P; ⊞-cong)
 open Semiring R using (zeroʳ)
 
 -- The zero map A → C.
@@ -109,3 +109,8 @@ cokernel-lift {A} {B} {C} f g (k , kk) = map (datum g) (stack (witness g) k)
 
 cokernel-factors : ∀ {A B C} (f : Map A B) (g : Map B C) (ex : ∃ λ k → (datum f · datum g) ≋ (k · ρ C)) → (cokernel-lift f g ex ∘ π f) ≈P g
 cokernel-factors f g ex = ≋⇒≈P (·-identityˡ (datum g))
+
+-- Uniqueness: any h : coker f → C with h ∘ π ≈ g equals the lift (the lift has datum = datum g, and datum (h ∘ π) = I · datum h).
+cokernel-unique : ∀ {A B C} (f : Map A B) (g : Map B C) (ex : ∃ λ k → (datum f · datum g) ≋ (k · ρ C)) (h : Map (coker f) C) →
+  (h ∘ π f) ≈P g → h ≈P cokernel-lift f g ex
+cokernel-unique f g ex h (equal a b e) = equal a b (≋-trans (⊞-cong (≋-sym (·-identityˡ (datum h))) ≋-refl) e)
