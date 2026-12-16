@@ -7,7 +7,8 @@
 --   3. the kernel object is the presentation P (generators = rows of X, relations = rows of P); its inclusion into A has
 --      datum X and witness Q;
 --   4. F ∘ inclusion ≈ 0 with witness Y.
--- Universal property (lift, uniqueness) is not yet formalized. The weak-kernel operation is a parameter: the integer
+-- 5. `Lift`: a map g with datum g · datum f = L · ρB factors through the inclusion; `Unique`: maps into the kernel with equal
+--    composites into A are equal (both from the two weak-kernel factorisations). The weak-kernel operation is a parameter: the integer
 -- instance needs the spanning property of `Integer.Kernel` (soundness only is proved there); field instances use elimination.
 open import Algebra.Bundles using (CommutativeRing)
 import Algebra.Bundles
@@ -17,9 +18,9 @@ module Freyd.Kernel {c ℓ} (R : CommutativeRing c ℓ) where
 open CommutativeRing R using (Carrier; _≈_; _+_; _*_; -_; 0#; semiring; refl; sym; trans; +-cong; +-identityˡ; +-identityʳ; -‿inverseʳ; -‿inverseˡ; +-assoc; +-comm; *-cong; zeroˡ; zeroʳ)
 open import Matrix.Base semiring using (Matrix; sum; sum-zero; sum-cong-≋; _·_; _≋_; ≋-refl; ≋-sym; ≋-trans; ·-cong; ·-assoc)
 open import Algebra.Properties.CommutativeMonoid.Sum (Algebra.Bundles.Semiring.+-commutativeMonoid semiring) using (∑-distrib-+)
-open import Freyd.Presentation semiring using (Obj; obj; Map; map; _∘_; _≈P_; equal; _⊞_; ⊞-cong; ≋⇒≈P)
+open import Freyd.Presentation semiring using (Obj; obj; Map; map; _∘_; _≈P_; equal; _⊞_; ⊞-cong; ≋⇒≈P; ·-distribʳ-⊞)
 open import Freyd.Cokernel semiring using (stack; sum-split; zeroMap)
-open import Freyd.RingBridge R using (negM; zero-·)
+open import Freyd.RingBridge R using (negM; zero-·; _≈¹_; one; ≈P⇒≈¹; ≈¹⇒≈P)
 open Obj
 open Map
 open import Data.Nat.Base as ℕ using (ℕ)
@@ -82,6 +83,12 @@ neg-cancel : ∀ {k q n} (L : Matrix k q) (B : Matrix q n) → ((L · B) ⊞ (L 
 neg-cancel {q = q} L B i j = trans (sym (∑-distrib-+ {q} (λ l → L i l * B l j) (λ l → L i l * (- B l j))))
   (trans (sum-cong-≋ {q} (λ l → trans (sym (CommutativeRing.distribˡ R (L i l) (B l j) (- B l j)))
     (trans (*-cong refl (-‿inverseʳ (B l j))) (zeroʳ _)))) (sum-zero′ q))
+
+-- D·X + (−D)·X = 0.
+neg-cancelˡ : ∀ {k p n} (D : Matrix k p) (X : Matrix p n) → ((D · X) ⊞ (negM D · X)) ≋ (λ _ _ → 0#)
+neg-cancelˡ {p = p} D X i j = trans (sym (∑-distrib-+ {p} (λ l → D i l * X l j) (λ l → (- D i l) * X l j)))
+  (trans (sum-cong-≋ {p} (λ l → trans (sym (CommutativeRing.distribʳ R (X l j) (D i l) (- D i l)))
+    (trans (*-cong (-‿inverseʳ (D i l)) refl) (zeroˡ _)))) (sum-zero′ p))
 
 -- From  K·[F ; −B] = 0  read off  X·F = Y·B  for K = [X Y].
 split-equation : ∀ {k p q n} (K : Matrix k (p ℕ.+ q)) (F : Matrix p n) (B : Matrix q n) →
@@ -166,3 +173,38 @@ module _ (WK : WeakKernel) where
 
       lift-factors : (inclusion ∘ lift) ≈P g
       lift-factors = ≋⇒≈P TX
+
+    -- Uniqueness: maps into the kernel with equal composites into A are equal.
+    module Unique {T : Obj} (h₁ h₂ : Map T kernel) (e : (inclusion ∘ h₁) ≈P (inclusion ∘ h₂)) where
+      D₁ = datum h₁
+      D₂ = datum h₂
+      Z : Matrix (gen T) (rel A)
+      Z = _≈¹_.H (≈P⇒≈¹ e)
+      e₁ : (D₁ · X) ≋ ((D₂ · X) ⊞ (Z · ρ A))
+      e₁ = _≈¹_.eq (≈P⇒≈¹ e)
+
+      D : Matrix (gen T) k₁
+      D = D₁ ⊞ negM D₂
+
+      DX : (D · X) ≋ (Z · ρ A)
+      DX i j = trans (·-distribʳ-⊞ D₁ (negM D₂) X i j)
+        (trans (+-cong (e₁ i j) refl) (trans (+-cong (+-comm _ _) refl) (trans (+-assoc _ _ _)
+          (trans (+-cong refl (neg-cancelˡ D₂ X i j)) (+-identityʳ _)))))
+
+      V : Matrix (gen T) (k₁ ℕ.+ rel A)
+      V = hcat D Z
+
+      VM : (V · stack X (negM (ρ A))) ≋ (λ _ _ → 0#)
+      VM = ≋-trans {m = gen T} {n = gen A} (hcat-product D Z X (negM (ρ A)))
+        (≋-trans {m = gen T} {n = gen A} (⊞-cong {gen T} {gen A} DX (≋-refl {gen T} {gen A} {Z · negM (ρ A)})) (neg-cancel Z (ρ A)))
+
+      fac = ker-fact (stack X (negM (ρ A))) V VM
+      N : Matrix (gen T) k₂
+      N = proj₁ fac
+
+      NP : (N · P) ≋ D
+      NP i c = trans (proj₂ fac i (c ↑ˡ rel A)) (colL-hcat D Z i c)
+
+      unique : h₁ ≈P h₂
+      unique = ≈¹⇒≈P (one N (λ i j → sym (trans (+-cong refl (NP i j)) (trans (+-comm _ _) (trans (+-assoc _ _ _)
+        (trans (+-cong refl (CommutativeRing.-‿inverseˡ R (D₂ i j))) (+-identityʳ _)))))))
