@@ -3,7 +3,7 @@
 -- An object is a matrix ρ : rel × gen.  A map A → B is a datum f : genA × genB with a witness w : relA × relB
 -- such that  ρA·f ≋ w·ρB  (f sends relations to relations).  Composition and identities are matrix products.
 -- Reference: Posur, "A constructive approach to Freyd categories", Appl. Categ. Struct. 29 (2021), Def. 3.1.
--- `≈P` is equality modulo relations (reflexive, symmetric, transitive). `∘-congˡ`, `∘-congʳ`: composition respects `≈P`. The cokernel is not yet formalized.
+-- `≈P` is equality modulo relations (reflexive, symmetric, transitive). `∘-congˡ`, `∘-congʳ`: composition respects `≈P`; identity and associativity hold on data, hence up to `≈P`. The cokernel is not yet formalized.
 open import Algebra.Bundles using (Semiring)
 module Freyd.Presentation {c ℓ} (R : Semiring c ℓ) where
 
@@ -115,3 +115,25 @@ record _≈P_ {A B : Obj} (f g : Map A B) : Set (c ⊔ ℓ) where
   step = ≋-trans (⊞-cong ≋-refl (·-assoc (datum e) h (ρ B))) (≋-sym (·-distribˡ-⊞ (datum e) (datum f) (h · ρ B)))
   step′ : (datum e · (datum g ⊞ (h′ · ρ B))) ≋ (datum (g ∘ e) ⊞ ((datum e · h′) · ρ B))
   step′ = ≋-trans (·-distribˡ-⊞ (datum e) (datum g) (h′ · ρ B)) (⊞-cong ≋-refl (≋-sym (·-assoc (datum e) h′ (ρ B))))
+
+-- Maps with equal data are equal modulo relations.
+open import Matrix.Base R using (sum-zero)
+open Semiring R using (zeroˡ; _≈_)
+
+≋⇒≈P : ∀ {A B} {f g : Map A B} → datum f ≋ datum g → f ≈P g
+≋⇒≈P {A} {B} {f} {g} e = equal Z Z (λ i j → trans (+-cong refl (zero-row i j)) (trans (+-identityʳ _) (trans (e i j) (sym (trans (+-cong refl (zero-row i j)) (+-identityʳ _))))))
+  where
+  Z : Matrix (gen A) (rel B)
+  Z _ _ = 0#
+  zero-row : ∀ i j → ((Z · ρ B) i j) ≈ 0#
+  zero-row i j = trans (sum-cong-≋ {rel B} (λ l → zeroˡ _)) (sum-zero (rel B))
+
+-- Category laws up to ≈P (they hold on data).
+∘-identityˡ : ∀ {A B} (f : Map A B) → (idM B ∘ f) ≈P f
+∘-identityˡ f = ≋⇒≈P (·-identityʳ (datum f))
+
+∘-identityʳ : ∀ {A B} (f : Map A B) → (f ∘ idM A) ≈P f
+∘-identityʳ f = ≋⇒≈P (·-identityˡ (datum f))
+
+∘-assoc : ∀ {A B C D} (f : Map A B) (g : Map B C) (k : Map C D) → ((k ∘ g) ∘ f) ≈P (k ∘ (g ∘ f))
+∘-assoc f g k = ≋⇒≈P (≋-sym (·-assoc (datum f) (datum g) (datum k)))
