@@ -56,14 +56,16 @@ module _ {n : ℕ} (M : Matrix n n) (level : Fin n → ℕ) where
     go (yes e) = ⊥-elim (ne e)
     go (no _) = refl
 
-  level-injective : Triangular → (∀ L → DiagonalInjective L) →
-    ∀ (v : Fin n → Carrier) → (∀ r → sum (λ q → M r q * v q) ≈ 0#) → ∀ q → v q ≈ 0#
-  level-injective tri diag v Mv q = below (suc (level q)) q (NP.n<1+n _)
+  -- If M v vanishes on the rows of level below N, then v vanishes on the columns of level below N.
+  -- Only the diagonal blocks of levels below N are used.
+  level-injective-below : ∀ N → Triangular → (∀ L → L < N → DiagonalInjective L) →
+    ∀ (v : Fin n → Carrier) → (∀ r → level r < N → sum (λ q → M r q * v q) ≈ 0#) → ∀ q → level q < N → v q ≈ 0#
+  level-injective-below N tri diag v Mv q lq = below (suc (level q)) (lq) q (NP.n<1+n _)
     where
-    step : ∀ L → (∀ p → level p < L → v p ≈ 0#) → ∀ p → level p < suc L → v p ≈ 0#
-    step L ih p lt with NP.<-cmp (level p) L
+    step : ∀ L → L < N → (∀ p → level p < L → v p ≈ 0#) → ∀ p → level p < suc L → v p ≈ 0#
+    step L L<N ih p lt with NP.<-cmp (level p) L
     ... | tri< a _ _ = ih p a
-    ... | tri≈ _ eq _ = trans (sym (restrict-at L v p eq)) (diag L w (restrict-off L v) w-image p)
+    ... | tri≈ _ eq _ = trans (sym (restrict-at L v p eq)) (diag L L<N w (restrict-off L v) w-image p)
       where
       w = restrict L v
       termwise : ∀ r → level r ≡.≡ L → ∀ p′ → M r p′ * w p′ ≈ M r p′ * v p′
@@ -72,9 +74,13 @@ module _ {n : ℕ} (M : Matrix n n) (level : Fin n → ℕ) where
       ... | tri≈ _ e _ = *-cong refl (restrict-at L v p′ e)
       ... | tri> _ _ b = trans (*-cong (tri r p′ (≡.subst (_< level p′) (≡.sym lr) b)) refl) (trans (zeroˡ _) (sym (trans (*-cong (tri r p′ (≡.subst (_< level p′) (≡.sym lr) b)) refl) (zeroˡ _))))
       w-image : ∀ r → level r ≡.≡ L → sum (λ p′ → M r p′ * w p′) ≈ 0#
-      w-image r lr = trans (sum-cong-≋ (termwise r lr)) (Mv r)
+      w-image r lr = trans (sum-cong-≋ (termwise r lr)) (Mv r (≡.subst (_< N) (≡.sym lr) L<N))
     ... | tri> _ _ b = ⊥-elim (NP.≤⇒≯ (NP.≤-pred lt) b)
 
-    below : ∀ L → ∀ p → level p < L → v p ≈ 0#
-    below zero p ()
-    below (suc L) = step L (below L)
+    below : ∀ L → L ≤ N → ∀ p → level p < L → v p ≈ 0#
+    below zero _ p ()
+    below (suc L) le = step L le (below L (NP.<⇒≤ le))
+
+  level-injective : Triangular → (∀ L → DiagonalInjective L) →
+    ∀ (v : Fin n → Carrier) → (∀ r → sum (λ q → M r q * v q) ≈ 0#) → ∀ q → v q ≈ 0#
+  level-injective tri diag v Mv q = level-injective-below (suc (level q)) tri (λ L _ → diag L) v (λ r _ → Mv r) q (NP.n<1+n _)
