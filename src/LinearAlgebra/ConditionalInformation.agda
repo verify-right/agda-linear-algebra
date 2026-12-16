@@ -11,11 +11,11 @@ module LinearAlgebra.ConditionalInformation {q : ℕ}
   (nontrivial : 𝟙 ≢ 𝟘) where
 
 open import Data.Nat.Base using (zero; _+_)
-open import Data.Nat.Properties using (+-assoc; +-comm; +-cancelˡ-≡; +-identityʳ)
+open import Data.Nat.Properties using (+-assoc; +-cancelˡ-≡; +-identityʳ)
 open import Data.Fin.Properties using (_≟_)
 open import Data.Product.Base using (_,_; proj₁; proj₂)
 open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
-open import Relation.Binary.PropositionalEquality using (sym; trans; cong; subst)
+open import Relation.Binary.PropositionalEquality using (sym; trans; cong)
 open import LinearAlgebra.Elimination isField _≟_ inverse using (Matrix; Field; Kernel; module Solve)
 open import LinearAlgebra.Factorization isField _≟_ inverse using (Factors; factor; factor-kernel)
 open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stackM; stack-kernel; rank-equality⇔factors)
@@ -104,3 +104,10 @@ module _ {a b c n} (A : Matrix a n) (B : Matrix b n) (C : Matrix c n) where
         (trans (rank-from-kernel conditionedIntersection C (λ x → mk⇔
           (factor-kernel conditionedIntersection C contains-condition x)
           (factor-kernel C conditionedIntersection f x))) (sym (+-identityʳ (rank C)))))
+
+  zero-information⇔rank-additive :
+    (information ≡ zero) ⇔ (rank AC + rank BC ≡ rank ABC + rank C)
+  zero-information⇔rank-additive = mk⇔
+    (λ e → trans (sym conditional-rank) (trans (cong ((rank ABC + rank C) +_) e) (+-identityʳ _)))
+    (λ e → +-cancelˡ-≡ (rank ABC + rank C) information zero
+      (trans conditional-rank (trans e (sym (+-identityʳ _)))))
