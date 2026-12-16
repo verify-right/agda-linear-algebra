@@ -25,7 +25,7 @@ open import Data.Fin.Base using (Fin)
 open import Data.Product.Base using (_×_; _,_)
 open import Relation.Nullary using (Dec; yes; no)
 
-module _ {m : ℕ} (ℓ δ : Fin m → ℕ) (Φ U Ui J : Matrix m m) (N K : ℕ)
+module Rank {m : ℕ} (ℓ δ : Fin m → ℕ) (Φ U Ui J : Matrix m m) (N K : ℕ)
          (tΦ : Triangular Φ ℓ) (dΦ : ∀ L → L < N → DiagonalInjective Φ ℓ L)
          (tU : Triangular (U ᵀ) δ) (tUi : Triangular (Ui ᵀ) δ)
          (JΦU : J ≋ Φ · U) (UUi : U · Ui ≋ I) (k : ℕ) where
