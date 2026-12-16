@@ -35,3 +35,24 @@ kernel-relations = refl
 kernel-inclusion : tabulate (λ r → tabulate (λ g → Map.datum (inclusion integerWeakKernel times2) r g))
   ≡ (+ 0 ∷ []) ∷ (+ 2 ∷ []) ∷ []
 kernel-inclusion = refl
+
+-- The subgroups 2ℤ and 3ℤ intersect in 6ℤ and generate ℤ.
+open import Freyd.SecondIsomorphism ZP.+-*-commutativeRing using (module Quotients)
+
+private
+  twice thrice : Fin 1 → Fin 1 → ℤ
+  twice _ _ = + 2
+  thrice _ _ = + 3
+  module QuotientExample = Quotients integerWeakKernel twice thrice
+
+intersection-quotient-relations : tabulate (λ r → tabulate (λ g → Obj.ρ QuotientExample.left r g))
+  ≡ (+ 0 ∷ []) ∷ (+ 3 ∷ []) ∷ []
+intersection-quotient-relations = refl
+
+quotient-inclusion : tabulate (λ r → tabulate (λ g → Map.datum QuotientExample.forward r g))
+  ≡ (+ 1 ∷ + 0 ∷ []) ∷ []
+quotient-inclusion = refl
+
+quotient-projection : tabulate (λ r → tabulate (λ g → Map.datum QuotientExample.backward r g))
+  ≡ (+ 1 ∷ []) ∷ (+ 0 ∷ []) ∷ []
+quotient-projection = refl
