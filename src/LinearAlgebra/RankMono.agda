@@ -55,15 +55,15 @@ private
     go {suc zero} Fin.zero Fin.zero ne = ⊥-elim (ne refl)
     go {suc (suc _)} _ _ _ = s≤s (s≤s z≤n)
 
-  power-cancel : ∀ a b → q ^ a ≤ q ^ b → a ≤ b
-  power-cancel a b le with a ≤? b
-  ... | yes a≤b = a≤b
-  ... | no a≰b = ⊥-elim (<-irrefl refl (<-≤-trans step (≤-trans (^-monoʳ-≤ q {{nz}} (≰⇒> a≰b)) le)))
-    where
-    nz : ℕ.NonZero q
-    nz = ℕ.>-nonZero (≤-trans (s≤s z≤n) two≤q)
-    step : q ^ b < q ^ suc b
-    step = subst (q ^ b <_) (*-comm (q ^ b) q) (m<m*n (q ^ b) q {{m^n≢0 q b {{nz}}}} two≤q)
+power-cancel : ∀ a b → q ^ a ≤ q ^ b → a ≤ b
+power-cancel a b le with a ≤? b
+... | yes a≤b = a≤b
+... | no a≰b = ⊥-elim (<-irrefl refl (<-≤-trans step (≤-trans (^-monoʳ-≤ q {{nz}} (≰⇒> a≰b)) le)))
+  where
+  nz : ℕ.NonZero q
+  nz = ℕ.>-nonZero (≤-trans (s≤s z≤n) two≤q)
+  step : q ^ b < q ^ suc b
+  step = subst (q ^ b <_) (*-comm (q ^ b) q) (m<m*n (q ^ b) q {{m^n≢0 q b {{nz}}}} two≤q)
 
 #-mono : ∀ {n} {P Q : Row n → Set} (P? : ∀ x → Dec (P x)) (Q? : ∀ x → Dec (Q x)) → (∀ x → P x → Q x) → # P? ≤ # Q?
 #-mono P? Q? inc = Σrow-mono one

@@ -25,3 +25,22 @@ repeated-coordinate = refl
 
 condition-on-coordinate : information first first first ≡ 0
 condition-on-coordinate = refl
+
+open import Data.Product.Base using (proj₁)
+open import LinearAlgebra.ConditionalGluing isField inverse nontrivial using (glue)
+
+private
+  x y : Fin 2 → F
+  x zero = i
+  x (suc zero) = o
+  y zero = o
+  y (suc zero) = i
+
+  joint : Fin 2 → F
+  joint = proj₁ (glue first second no-observation distinct-coordinates x y (λ ()))
+
+glued-first-coordinate : joint zero ≡ i
+glued-first-coordinate = refl
+
+glued-second-coordinate : joint (suc zero) ≡ i
+glued-second-coordinate = refl
