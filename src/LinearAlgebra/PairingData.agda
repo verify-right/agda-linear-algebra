@@ -3,7 +3,7 @@
 -- `Data m` bundles what the equality half of the multiplicity-code duality needs in one variable (indices Fin m):
 --   J (jets of monomials) with right inverse N, weights M and Hankel matrix H with  H = Jᵀ·(M·J)   (`Factor`),
 --   a degree δ : Fin m → ℕ and threshold T, a matrix R vanishing unless δ e + δ f = T, K = H·R lower-triangular for δ with
---   injective diagonal blocks and a right inverse G.
+--   injective diagonal blocks and a right inverse G, and H vanishing at levels δ e + δ f < T (`Hvan`).
 -- `_⊗D_` is the data of the product of two variables (index Fin (m₁·m₂), degree δ₁ + δ₂, threshold T₁ + T₂), and `⨂` the data of
 -- a list of variables, so different variables may carry different node sets and multiplicities.
 open import Algebra.Bundles using (CommutativeRing)
@@ -16,7 +16,7 @@ open import Matrix.Base semiring using (Matrix; sum; sum-cong-≋; _·_; _≋_; 
 open import Matrix.Kronecker commutativeSemiring using (_⊗_; ⊗-cong; transpose; mixed-product; identity)
 open import LinearAlgebra.LevelTriangular R using (Triangular; DiagonalInjective)
 open import LinearAlgebra.LevelTriangularPower R using (⊗level; ⊗-triangular; ⊗-diag)
-open import LinearAlgebra.TensorPairing R using (Factor; ⊗-factor; swap-middle)
+open import LinearAlgebra.TensorPairing R using (Factor; ⊗-factor; swap-middle; Vanishing; ⊗-vanishing)
 open import Data.Nat.Base as ℕ using (ℕ; zero; suc; _<_; _≤_; _^_)
 import Data.Nat.Properties as NP
 open import Data.Fin.Base using (Fin; remQuot)
@@ -38,6 +38,7 @@ record Data (m : ℕ) : Set (c Level.⊔ ℓr) where
     tK : Triangular K δ
     dK : ∀ L → DiagonalInjective K δ L
     Rsp : ∀ e f → δ e ℕ.+ δ f ≡.≢ T → Rm e f ≈ 0#
+    Hvan : Vanishing H δ T
 
 open Data public
 
@@ -73,6 +74,7 @@ _⊗D_ {m₁} {m₂} A B = record
   ; tK = ⊗-triangular (δ A) (δ B) (K A) (K B) (tK A) (tK B)
   ; dK = λ L → ⊗-diag (δ A) (δ B) (K A) (K B) (tK A) (tK B) (suc L) (λ L′ _ → dK A L′) (λ L′ _ → dK B L′) L (NP.n<1+n L)
   ; Rsp = ⊗-sparse {m₁} {m₂} {Rm A} {Rm B} {δ A} {δ B} {T A} {T B} (Rsp A) (Rsp B)
+  ; Hvan = ⊗-vanishing {m₁} {m₂} {H A} {H B} {δ A} {δ B} {T A} {T B} (Hvan A) (Hvan B)
   }
 
 -- The empty product of variables: one point.
@@ -86,6 +88,7 @@ unit = record
   ; tK = λ r q ()
   ; dK = λ L w off rows → λ { Fin.zero → by L w off rows (0 NP.≟ L) }
   ; Rsp = λ e f ne → ⊥-elim (ne ≡.refl)
+  ; Hvan = λ e f ()
   }
   where
   by : ∀ L (w : Fin 1 → Carrier) → (∀ q → 0 ≡.≢ L → w q ≈ 0#) → (∀ r → 0 ≡.≡ L → sum {1} (λ q → I r q * w q) ≈ 0#) → Dec (0 ≡.≡ L) → w Fin.zero ≈ 0#
