@@ -1,6 +1,6 @@
 {-# OPTIONS --safe --without-K #-}
 -- Cokernel of a Freyd map f : A → B is the presentation [ρB ; datum f] (relations of B together with the image of f).
--- Here: the object and the projection B → coker f; `π ∘ f ≈P 0` is the cokernel equation.
+-- Here: the object, the projection B → coker f, `π ∘ f ≈P 0`, and the factorisation (existence half of the universal property; uniqueness is not proved).
 -- Reference: Posur, "A constructive approach to Freyd categories" (2021), Section 3.
 open import Algebra.Bundles using (Semiring)
 module Freyd.Cokernel {c ℓ} (R : Semiring c ℓ) where
@@ -51,7 +51,7 @@ coker {A} {B} f = obj (gen B) (rel B ℕ.+ gen A) (stack (ρ B) (datum f))
 inclʳ : ∀ p q → Matrix q (p ℕ.+ q)
 inclʳ p q i l = [ (λ _ → 0#) , (λ k → I i k) ] (splitAt p l)
 
-open import Freyd.Presentation R using (_∘_; _≈P_; equal; _⊞_)
+open import Freyd.Presentation R using (_∘_; _≈P_; equal; _⊞_; ≋⇒≈P)
 open Semiring R using (zeroʳ)
 
 -- The zero map A → C.
@@ -81,3 +81,31 @@ zeroMap A C = map (λ _ _ → 0#) (λ _ _ → 0#) (λ i j → trans (sum-cong-�
     by-right k rewrite FP.splitAt-↑ʳ p q k = refl
   eq : ((datum f · I) ⊞ (Z · S)) ≋ ((λ _ _ → 0#) ⊞ (h · S))
   eq i j = trans (+-cong (·-identityʳ (datum f) i j) (z-row i j)) (trans (+-identityʳ _) (sym (trans (+-cong refl (h-row i j)) (+-identityˡ _))))
+
+------------------------------------------------------------------------
+-- Universal property.  If datum f · datum g = k · ρC for some k (g kills the image of f), then g factors through π:
+-- cokernel-lift g k : coker f → C  with  cokernel-lift ∘ π ≈ g.
+
+open import Matrix.Base R using (·-identityˡ)
+open import Data.Product.Base using (∃; _,_)
+
+stack-· : ∀ {p q g r} (A : Matrix p g) (B : Matrix q g) (C : Matrix g r) → (stack A B · C) ≋ stack (A · C) (B · C)
+stack-· {p} {q} {g} A B C i j = lemma (splitAt p i)
+  where
+  lemma : ∀ s → sum {g} (λ l → [ (λ k → A k l) , (λ k → B k l) ] s * C l j) ≈ [ (λ k → (A · C) k j) , (λ k → (B · C) k j) ] s
+  lemma (inj₁ k) = refl
+  lemma (inj₂ k) = refl
+
+stack-cong : ∀ {p q g} {A A′ : Matrix p g} {B B′ : Matrix q g} → A ≋ A′ → B ≋ B′ → stack A B ≋ stack A′ B′
+stack-cong {p} {q} {g} {A} {A′} {B} {B′} e e′ i j = lemma (splitAt p i)
+  where
+  lemma : ∀ s → [ (λ k → A k j) , (λ k → B k j) ] s ≈ [ (λ k → A′ k j) , (λ k → B′ k j) ] s
+  lemma (inj₁ k) = e k j
+  lemma (inj₂ k) = e′ k j
+
+cokernel-lift : ∀ {A B C} (f : Map A B) (g : Map B C) → (∃ λ k → (datum f · datum g) ≋ (k · ρ C)) → Map (coker f) C
+cokernel-lift {A} {B} {C} f g (k , kk) = map (datum g) (stack (witness g) k)
+  (≋-trans (stack-· (ρ B) (datum f) (datum g)) (≋-trans (stack-cong (respects g) kk) (≋-sym (stack-· (witness g) k (ρ C)))))
+
+cokernel-factors : ∀ {A B C} (f : Map A B) (g : Map B C) (ex : ∃ λ k → (datum f · datum g) ≋ (k · ρ C)) → (cokernel-lift f g ex ∘ π f) ≈P g
+cokernel-factors f g ex = ≋⇒≈P (·-identityˡ (datum g))
