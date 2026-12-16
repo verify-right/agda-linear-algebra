@@ -30,15 +30,20 @@ open import LinearAlgebra.KernelBasis isField inverse nontrivial using (K)
 open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stackM)
 open import LinearAlgebra.RankSubmodular isField inverse nontrivial using (same-kernel; restrict)
 
+rank-same-kernel : ∀ {p q n} (P : Matrix p n) (Q : Matrix q n) →
+  (∀ x → Kernel P x → Kernel Q x) → (∀ x → Kernel Q x → Kernel P x) →
+  Solve.rank P ≡ Solve.rank Q
+rank-same-kernel P Q in-Q in-P = +-cancelʳ-≡ (Solve.nullity P) _ _
+  (trans (Solve.rank-nullity P) (trans (sym (Solve.rank-nullity Q))
+    (cong (Solve.rank Q +_) (sym (same-kernel P Q in-Q in-P)))))
+
 -- Entrywise equal matrices have equal rank.
 rank-cong : ∀ {m n} {X Y : Matrix m n} → X ≈ Y → Solve.rank X ≡ Solve.rank Y
-rank-cong {X = X} {Y} e = +-cancelʳ-≡ _ (Solve.rank X) (Solve.rank Y)
-  (trans (Solve.rank-nullity X) (trans (sym (Solve.rank-nullity Y)) (cong (Solve.rank Y +_) (sym ν))))
+rank-cong {X = X} {Y} e = rank-same-kernel X Y
+  (λ x k i → trans (sym (row e x i)) (k i)) (λ x k i → trans (row e x i) (k i))
   where
   row : ∀ {A B : Matrix _ _} → A ≈ B → ∀ x i → dot (A i) x ≡ dot (B i) x
   row {A} {B} e x i = sum-cong-≋ (λ j → cong (λ a → CommutativeRing._*_ Field a (x j)) (e i j))
-  ν : Solve.nullity X ≡ Solve.nullity Y
-  ν = same-kernel X Y (λ x k i → trans (sym (row e x i)) (k i)) (λ x k i → trans (row e x i) (k i))
 
 rel-kernel : ∀ {p b n} (X : Matrix p n) (B : Matrix b n) →
   Solve.rank (stackM X B) ≡ Solve.rank B + Solve.rank (X ∙ K B)

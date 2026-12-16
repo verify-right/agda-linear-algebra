@@ -19,8 +19,7 @@ open import Relation.Binary.PropositionalEquality using (sym; trans; cong)
 open import LinearAlgebra.Elimination isField _≟_ inverse using (Matrix; Field; Kernel; module Solve)
 open import LinearAlgebra.Factorization isField _≟_ inverse using (Factors; factor; factor-kernel)
 open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stackM; stack-kernel; rank-equality⇔factors)
-open import LinearAlgebra.RankSubmodular isField inverse nontrivial using (same-kernel)
-open import LinearAlgebra.RankPreimage isField inverse nontrivial using (rel-kernel)
+open import LinearAlgebra.RankPreimage isField inverse nontrivial using (rel-kernel; rank-same-kernel)
 open import LinearAlgebra.ImageCount isField inverse nontrivial using (_∙_)
 open import LinearAlgebra.KernelBasis isField inverse nontrivial using (K)
 open import LinearAlgebra.Grassmann isField inverse nontrivial using (grassmann)
@@ -33,11 +32,8 @@ private
 
   rank-from-kernel : ∀ {m p n} (L : Matrix m n) (M : Matrix p n) →
     (∀ x → Kernel L x ⇔ Kernel M x) → rank L ≡ rank M
-  rank-from-kernel L M same = Data.Nat.Properties.+-cancelʳ-≡ (Solve.nullity L) _ _
-    (trans (Solve.rank-nullity L)
-      (trans (sym (Solve.rank-nullity M))
-        (cong (rank M +_) (sym (same-kernel L M (λ x → Equivalence.to (same x))
-                                              (λ x → Equivalence.from (same x)))))))
+  rank-from-kernel L M same = rank-same-kernel L M
+    (λ x → Equivalence.to (same x)) (λ x → Equivalence.from (same x))
 
 module _ {a b c n} (A : Matrix a n) (B : Matrix b n) (C : Matrix c n) where
   private
