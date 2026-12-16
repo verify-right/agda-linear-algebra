@@ -15,9 +15,9 @@ import Level
 module Freyd.Kernel {c ℓ} (R : CommutativeRing c ℓ) where
 
 open CommutativeRing R using (Carrier; _≈_; _+_; _*_; -_; 0#; semiring; refl; sym; trans; +-cong; +-identityˡ; +-identityʳ; -‿inverseʳ; -‿inverseˡ; +-assoc; +-comm; *-cong; zeroˡ; zeroʳ)
-open import Matrix.Base semiring using (Matrix; sum; sum-zero; sum-cong-≋; _·_; _≋_; ≋-refl; ≋-sym; ≋-trans)
+open import Matrix.Base semiring using (Matrix; sum; sum-zero; sum-cong-≋; _·_; _≋_; ≋-refl; ≋-sym; ≋-trans; ·-cong; ·-assoc)
 open import Algebra.Properties.CommutativeMonoid.Sum (Algebra.Bundles.Semiring.+-commutativeMonoid semiring) using (∑-distrib-+)
-open import Freyd.Presentation semiring using (Obj; obj; Map; map; _∘_; _≈P_; equal; _⊞_; ≋⇒≈P)
+open import Freyd.Presentation semiring using (Obj; obj; Map; map; _∘_; _≈P_; equal; _⊞_; ⊞-cong; ≋⇒≈P)
 open import Freyd.Cokernel semiring using (stack; sum-split; zeroMap)
 open import Freyd.RingBridge R using (negM; zero-·)
 open Obj
@@ -26,6 +26,7 @@ open import Data.Nat.Base as ℕ using (ℕ)
 open import Data.Fin.Base using (Fin; _↑ˡ_; _↑ʳ_; splitAt)
 import Data.Fin.Properties as FP
 open import Data.Product.Base using (Σ; ∃; _,_; proj₁; proj₂)
+open import Data.Sum.Base using ([_,_])
 import Relation.Binary.PropositionalEquality as ≡
 
 -- A weak kernel operation (parameter of the construction).
@@ -52,6 +53,22 @@ split-product {k} {p} {q} {n} K F G i j = trans (sum-split p q _) (+-cong (sum-c
   right : ∀ l → K i (p ↑ʳ l) * stack F G (p ↑ʳ l) j ≈ K i (p ↑ʳ l) * G l j
   right l rewrite FP.splitAt-↑ʳ p q l = refl
 
+-- Row concatenation [A | B] and its column blocks.
+hcat : ∀ {k p q} → Matrix k p → Matrix k q → Matrix k (p ℕ.+ q)
+hcat {p = p} A B i l = [ (λ x → A i x) , (λ y → B i y) ] (splitAt p l)
+
+colL-hcat : ∀ {k p q} (A : Matrix k p) (B : Matrix k q) → colL {p = p} {q = q} (hcat A B) ≋ A
+colL-hcat {p = p} {q} A B i l rewrite FP.splitAt-↑ˡ p l q = refl
+
+colR-hcat : ∀ {k p q} (A : Matrix k p) (B : Matrix k q) → colR {p = p} {q = q} (hcat A B) ≋ B
+colR-hcat {p = p} {q} A B i l rewrite FP.splitAt-↑ʳ p q l = refl
+
+hcat-product : ∀ {k p q n} (A : Matrix k p) (B : Matrix k q) (F : Matrix p n) (G : Matrix q n) →
+  (hcat A B · stack F G) ≋ ((A · F) ⊞ (B · G))
+hcat-product {k} {p} {q} {n} A B F G = ≋-trans {k} {n} (split-product (hcat A B) F G)
+  (⊞-cong {k} {n} (·-cong {k} {p} {n} {colL (hcat A B)} {A} {F} {F} (colL-hcat A B) (≋-refl {p} {n} {F}))
+                  (·-cong {k} {q} {n} {colR {p = p} (hcat A B)} {B} {G} {G} (colR-hcat A B) (≋-refl {q} {n} {G})))
+
 private
   -- a + t = 0 ⇒ a = −t.
   to-neg : ∀ {a t} → a + t ≈ 0# → a ≈ - t
@@ -60,15 +77,19 @@ private
   sum-zero′ : ∀ n → sum {n} (λ _ → 0#) ≈ 0#
   sum-zero′ n = sum-zero n
 
+-- L·B + L·(−B) = 0.
+neg-cancel : ∀ {k q n} (L : Matrix k q) (B : Matrix q n) → ((L · B) ⊞ (L · negM B)) ≋ (λ _ _ → 0#)
+neg-cancel {q = q} L B i j = trans (sym (∑-distrib-+ {q} (λ l → L i l * B l j) (λ l → L i l * (- B l j))))
+  (trans (sum-cong-≋ {q} (λ l → trans (sym (CommutativeRing.distribˡ R (L i l) (B l j) (- B l j)))
+    (trans (*-cong refl (-‿inverseʳ (B l j))) (zeroʳ _)))) (sum-zero′ q))
+
 -- From  K·[F ; −B] = 0  read off  X·F = Y·B  for K = [X Y].
 split-equation : ∀ {k p q n} (K : Matrix k (p ℕ.+ q)) (F : Matrix p n) (B : Matrix q n) →
   (K · stack F (negM B)) ≋ (λ _ _ → 0#) → (colL K · F) ≋ (colR {p = p} K · B)
 split-equation {p = p} {q = q} K F B z i j = trans (to-neg (trans (sym (split-product K F (negM B) i j)) (z i j))) (sym (to-neg (zero-sum i j)))
   where
   zero-sum : ∀ i j → (colR {p = p} K · B) i j + (colR {p = p} K · negM B) i j ≈ 0#
-  zero-sum i j = trans (sym (∑-distrib-+ {q} (λ l → colR {p = p} K i l * B l j) (λ l → colR {p = p} K i l * (- B l j))))
-    (trans (sum-cong-≋ {q} (λ l → trans (sym (CommutativeRing.distribˡ R (colR {p = p} K i l) (B l j) (- B l j)))
-      (trans (*-cong refl (-‿inverseʳ (B l j))) (zeroʳ _)))) (sum-zero′ q))
+  zero-sum = neg-cancel (colR {p = p} K) B
 
 module _ (WK : WeakKernel) where
   open WeakKernel WK
@@ -105,3 +126,43 @@ module _ (WK : WeakKernel) where
     kernel-zero : (f ∘ inclusion) ≈P zeroMap kernel B
     kernel-zero = equal (λ _ _ → 0#) Y (λ i j → trans (+-cong refl (zero-· (ρ B) i j))
       (trans (+-identityʳ _) (trans (XF≋YB i j) (sym (+-identityˡ _)))))
+
+    -- Step 5: the lift of g : T → A with  datum g · datum f = L · ρB  (g kills f).
+    module Lift {T : Obj} (g : Map T A) (L : Matrix (gen T) (rel B)) (gf : (datum g · datum f) ≋ (L · ρ B)) where
+      V₁ : Matrix (gen T) (gen A ℕ.+ rel B)
+      V₁ = hcat (datum g) L
+
+      V₁M : (V₁ · stack (datum f) (negM (ρ B))) ≋ (λ _ _ → 0#)
+      V₁M = ≋-trans {m = gen T} {n = gen B} (hcat-product (datum g) L (datum f) (negM (ρ B)))
+        (≋-trans {m = gen T} {n = gen B} (⊞-cong {gen T} {gen B} gf (≋-refl {gen T} {gen B} {L · negM (ρ B)})) (neg-cancel L (ρ B)))
+
+      fac₁ = ker-fact (stack (datum f) (negM (ρ B))) V₁ V₁M
+      Tm : Matrix (gen T) k₁
+      Tm = proj₁ fac₁
+
+      TX : (Tm · X) ≋ datum g
+      TX i l = trans (proj₂ fac₁ i (l ↑ˡ rel B)) (colL-hcat (datum g) L i l)
+
+      V₂ : Matrix (rel T) (k₁ ℕ.+ rel A)
+      V₂ = hcat (ρ T · Tm) (witness g)
+
+      ρTX : ((ρ T · Tm) · X) ≋ (witness g · ρ A)
+      ρTX = ≋-trans {m = rel T} {n = gen A} (·-assoc (ρ T) Tm X)
+        (≋-trans {m = rel T} {n = gen A} (·-cong {rel T} {gen T} {gen A} {ρ T} {ρ T} {Tm · X} {datum g} (≋-refl {rel T} {gen T} {ρ T}) TX) (respects g))
+
+      V₂M : (V₂ · stack X (negM (ρ A))) ≋ (λ _ _ → 0#)
+      V₂M = ≋-trans {m = rel T} {n = gen A} (hcat-product (ρ T · Tm) (witness g) X (negM (ρ A)))
+        (≋-trans {m = rel T} {n = gen A} (⊞-cong {rel T} {gen A} ρTX (≋-refl {rel T} {gen A} {witness g · negM (ρ A)})) (neg-cancel (witness g) (ρ A)))
+
+      fac₂ = ker-fact (stack X (negM (ρ A))) V₂ V₂M
+      Vl : Matrix (rel T) k₂
+      Vl = proj₁ fac₂
+
+      VP : (Vl · P) ≋ (ρ T · Tm)
+      VP i c = trans (proj₂ fac₂ i (c ↑ˡ rel A)) (colL-hcat (ρ T · Tm) (witness g) i c)
+
+      lift : Map T kernel
+      lift = map Tm Vl (≋-sym {rel T} {k₁} VP)
+
+      lift-factors : (inclusion ∘ lift) ≈P g
+      lift-factors = ≋⇒≈P TX
