@@ -40,17 +40,17 @@ import Algebra.Properties.Ring as RingP
 solution? : ∀ {m n} (M : Matrix m n) (b : Row m) x → Dec (Solution M b x)
 solution? M b x = all? (λ i → dot (M i) x ≟ b i)
 
-private
-  dot-sub : ∀ {n} (r x y : Row n) → dot r (λ k → x k + - y k) ≡ dot r x + - dot r y
-  dot-sub {n} r x y = trans (sum-cong-≋ {n} (λ k → solve 3 (λ a u v → a :* (u :+ :- v) := a :* u :+ :- (a :* v)) refl (r k) (x k) (y k)))
-    (trans (∑-distrib-+ {n} (λ k → r k * x k) (λ k → - (r k * y k))) (cong (dot r x +_) (neg-sum (λ k → r k * y k))))
-    where
-    neg-sum : ∀ {m} (f : Fin m → Fin q) → sum (λ i → - f i) ≡ - sum f
-    neg-sum {Data.Nat.Base.zero} f = sym (RingP.-0#≈0# (CommutativeRing.ring Field))
-    neg-sum {Data.Nat.Base.suc m} f = trans (cong (- f Data.Fin.Base.zero +_) (neg-sum (λ i → f (Data.Fin.Base.suc i)))) (RingP.-‿+-comm (CommutativeRing.ring Field) (f Data.Fin.Base.zero) _)
-      where import Data.Fin.Base
-            import Data.Nat.Base
+dot-sub : ∀ {n} (r x y : Row n) → dot r (λ k → x k + - y k) ≡ dot r x + - dot r y
+dot-sub {n} r x y = trans (sum-cong-≋ {n} (λ k → solve 3 (λ a u v → a :* (u :+ :- v) := a :* u :+ :- (a :* v)) refl (r k) (x k) (y k)))
+  (trans (∑-distrib-+ {n} (λ k → r k * x k) (λ k → - (r k * y k))) (cong (dot r x +_) (neg-sum (λ k → r k * y k))))
+  where
+  neg-sum : ∀ {m} (f : Fin m → Fin q) → sum (λ i → - f i) ≡ - sum f
+  neg-sum {Data.Nat.Base.zero} f = sym (RingP.-0#≈0# (CommutativeRing.ring Field))
+  neg-sum {Data.Nat.Base.suc m} f = trans (cong (- f Data.Fin.Base.zero +_) (neg-sum (λ i → f (Data.Fin.Base.suc i)))) (RingP.-‿+-comm (CommutativeRing.ring Field) (f Data.Fin.Base.zero) _)
+    where import Data.Fin.Base
+          import Data.Nat.Base
 
+private
   dot-resp : ∀ {n} (r : Row n) {x y : Row n} → (∀ k → x k ≡ y k) → dot r x ≡ dot r y
   dot-resp r e = sum-cong-≋ (λ k → cong (_ *_) (e k))
 
