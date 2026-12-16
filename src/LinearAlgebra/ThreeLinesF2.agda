@@ -65,3 +65,14 @@ intersection-BC = +-cancelˡ-≡ 2 _ 0 (grassmann (line b) (line c))
 
 intersection-A-BC : Solve.rank A-BC.intersection ≡ 1
 intersection-A-BC = +-cancelˡ-≡ 2 _ 1 (grassmann (line a) (pair b c))
+
+open import LinearAlgebra.ThreeSubspaceDefect isField inverse nontrivial
+  using (defectDimension; defectPresentation; defect-presentation-dimension)
+open import Algebra.Bundles using (CommutativeRing)
+open import Freyd.Presentation (CommutativeRing.semiring Field) using (Obj)
+
+defect-rank : defectDimension (line a) (line b) (line c) ≡ 1
+defect-rank = refl
+
+defect-quotient-dimension : Solve.nullity (Obj.ρ (defectPresentation (line a) (line b) (line c))) ≡ 1
+defect-quotient-dimension = defect-presentation-dimension (line a) (line b) (line c)
