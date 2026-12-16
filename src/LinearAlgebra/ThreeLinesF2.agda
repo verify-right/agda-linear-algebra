@@ -1,19 +1,17 @@
 {-# OPTIONS --safe --without-K #-}
 -- Regression: three distinct lines in 𝔽₂², A = ⟨(1,0)⟩, B = ⟨(0,1)⟩, C = ⟨(1,1)⟩.
--- Ranks are computed by `refl`; intersection dimensions follow from Grassmann's formula
--- dim(U∩W) = dim U + dim W − dim(U+W), which is assumed here, not proved.
---   pairs: rank [A;B] = rank [A;C] = rank [B;C] = 2, so all pairwise intersections are 0;
---   sum:   rank [A;B;C] = 2;
---   dim(A∩(B+C)) = 1 + 2 − 2 = 1 while dim((A∩B)+(A∩C)) = 0,
--- so the three-subspace defect D = (A∩(B+C))/((A∩B)+(A∩C)) has dimension 1, matching
--- dim(A+B+C) = 3 − 0 + 0 − 1 = 2.
+-- Pair and sum ranks compute by refl. Grassmann's formula gives the intersection ranks.
 module LinearAlgebra.ThreeLinesF2 where
 
 open import Data.Fin.Base using (Fin; zero; suc)
 open import Data.Fin.Properties using (_≟_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
-open import Freyd.F2 using (F; o; i; isField; inverse)
-open import LinearAlgebra.Elimination isField _≟_ inverse using (Matrix; module Solve)
+open import Freyd.F2 using (F; o; i; isField; inverse; nontrivial)
+open import LinearAlgebra.Elimination isField _≟_ inverse using (Matrix; Field; module Solve)
+open import Data.Nat.Properties using (+-cancelˡ-≡)
+open import LinearAlgebra.Grassmann isField inverse nontrivial using (grassmann)
+open import Freyd.FieldKernel isField inverse nontrivial using (fieldWeakKernel)
+open import Freyd.RowIntersection Field using (module Pullback)
 
 a b c : Fin 2 → F
 a zero = i
@@ -49,3 +47,21 @@ pair-BC = refl
 
 sum-ABC : Solve.rank triple ≡ 2
 sum-ABC = refl
+
+private
+  module AB = Pullback fieldWeakKernel (line a) (line b)
+  module AC = Pullback fieldWeakKernel (line a) (line c)
+  module BC = Pullback fieldWeakKernel (line b) (line c)
+  module A-BC = Pullback fieldWeakKernel (line a) (pair b c)
+
+intersection-AB : Solve.rank AB.intersection ≡ 0
+intersection-AB = +-cancelˡ-≡ 2 _ 0 (grassmann (line a) (line b))
+
+intersection-AC : Solve.rank AC.intersection ≡ 0
+intersection-AC = +-cancelˡ-≡ 2 _ 0 (grassmann (line a) (line c))
+
+intersection-BC : Solve.rank BC.intersection ≡ 0
+intersection-BC = +-cancelˡ-≡ 2 _ 0 (grassmann (line b) (line c))
+
+intersection-A-BC : Solve.rank A-BC.intersection ≡ 1
+intersection-A-BC = +-cancelˡ-≡ 2 _ 1 (grassmann (line a) (pair b c))
