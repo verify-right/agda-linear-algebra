@@ -3,7 +3,7 @@
 -- An object is a matrix ρ : rel × gen.  A map A → B is a datum f : genA × genB with a witness w : relA × relB
 -- such that  ρA·f ≋ w·ρB  (f sends relations to relations).  Composition and identities are matrix products.
 -- Reference: Posur, "A constructive approach to Freyd categories", Appl. Categ. Struct. 29 (2021), Def. 3.1.
--- `≈P` is equality modulo relations (reflexive, symmetric, transitive). Composition congruence and the cokernel are not yet formalized.
+-- `≈P` is equality modulo relations (reflexive, symmetric, transitive). `∘-congˡ`, `∘-congʳ`: composition respects `≈P`. The cokernel is not yet formalized.
 open import Algebra.Bundles using (Semiring)
 module Freyd.Presentation {c ℓ} (R : Semiring c ℓ) where
 
@@ -92,3 +92,26 @@ record _≈P_ {A B : Obj} (f g : Map A B) : Set (c ⊔ ℓ) where
           (≋-trans (⊞-assoc (datum k) (l′ · ρ′) (h′ · ρ′))
           (≋-trans (⊞-cong ≋-refl (⊞-comm (l′ · ρ′) (h′ · ρ′)))
                    (⊞-cong ≋-refl (≋-sym (·-distribʳ-⊞ h′ l′ ρ′)))))))))))
+
+·-distribˡ-⊞ : ∀ {m k n} (A : Matrix m k) (B C : Matrix k n) → A · (B ⊞ C) ≋ (A · B) ⊞ (A · C)
+·-distribˡ-⊞ {k = k} A B C i j = trans (sum-cong-≋ {k} (λ l → Semiring.distribˡ R (A i l) (B l j) (C l j))) (∑-distrib-+ (λ l → A i l * B l j) (λ l → A i l * C l j))
+  where open Semiring R using (_*_)
+
+-- Composition respects ≈P in both arguments.
+∘-congʳ : ∀ {A B C} {f g : Map A B} (k : Map B C) → f ≈P g → (k ∘ f) ≈P (k ∘ g)
+∘-congʳ {A} {B} {C} {f} {g} k (equal h h′ e) = equal (h · witness k) (h′ · witness k) (≋-trans step (≋-trans (·-cong e ≋-refl) step′))
+  where
+  move : ∀ (x : Matrix (gen A) (rel B)) → (x · witness k) · ρ C ≋ (x · ρ B) · datum k
+  move x = ≋-trans (·-assoc x (witness k) (ρ C)) (≋-trans (·-cong ≋-refl (≋-sym (respects k))) (≋-sym (·-assoc x (ρ B) (datum k))))
+  step : ((datum (k ∘ f)) ⊞ ((h · witness k) · ρ C)) ≋ ((datum f ⊞ (h · ρ B)) · datum k)
+  step = ≋-trans (⊞-cong ≋-refl (move h)) (≋-sym (·-distribʳ-⊞ (datum f) (h · ρ B) (datum k)))
+  step′ : ((datum g ⊞ (h′ · ρ B)) · datum k) ≋ ((datum (k ∘ g)) ⊞ ((h′ · witness k) · ρ C))
+  step′ = ≋-trans (·-distribʳ-⊞ (datum g) (h′ · ρ B) (datum k)) (⊞-cong ≋-refl (≋-sym (move h′)))
+
+∘-congˡ : ∀ {A′ A B} {f g : Map A B} (e : Map A′ A) → f ≈P g → (f ∘ e) ≈P (g ∘ e)
+∘-congˡ {A′} {A} {B} {f} {g} e (equal h h′ q) = equal (datum e · h) (datum e · h′) (≋-trans step (≋-trans (·-cong ≋-refl q) step′))
+  where
+  step : (datum (f ∘ e) ⊞ ((datum e · h) · ρ B)) ≋ (datum e · (datum f ⊞ (h · ρ B)))
+  step = ≋-trans (⊞-cong ≋-refl (·-assoc (datum e) h (ρ B))) (≋-sym (·-distribˡ-⊞ (datum e) (datum f) (h · ρ B)))
+  step′ : (datum e · (datum g ⊞ (h′ · ρ B))) ≋ (datum (g ∘ e) ⊞ ((datum e · h′) · ρ B))
+  step′ = ≋-trans (·-distribˡ-⊞ (datum e) (datum g) (h′ · ρ B)) (⊞-cong ≋-refl (≋-sym (·-assoc (datum e) h′ (ρ B))))
