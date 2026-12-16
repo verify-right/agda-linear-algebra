@@ -46,10 +46,9 @@ power-factor {q} {B} {J} {M} {H} (suc k) f = ⊗-factor {q} {B} {q ^ k} {B ^ k} 
 Vanishing : ∀ {B} → Matrix B B → (Fin B → ℕ) → ℕ → Set ℓr
 Vanishing H δ T = ∀ e e′ → δ e ℕ.+ δ e′ < T → H e e′ ≈ 0#
 
-private
-  swap-middle : ∀ a b c d → (a ℕ.+ b) ℕ.+ (c ℕ.+ d) ≡.≡ (a ℕ.+ c) ℕ.+ (b ℕ.+ d)
-  swap-middle a b c d = ≡.trans (NP.+-assoc a b (c ℕ.+ d)) (≡.trans (≡.cong (a ℕ.+_) (≡.sym (NP.+-assoc b c d)))
-    (≡.trans (≡.cong (λ z → a ℕ.+ (z ℕ.+ d)) (NP.+-comm b c)) (≡.trans (≡.cong (a ℕ.+_) (NP.+-assoc c b d)) (≡.sym (NP.+-assoc a c (b ℕ.+ d))))))
+swap-middle : ∀ a b c d → (a ℕ.+ b) ℕ.+ (c ℕ.+ d) ≡.≡ (a ℕ.+ c) ℕ.+ (b ℕ.+ d)
+swap-middle a b c d = ≡.trans (NP.+-assoc a b (c ℕ.+ d)) (≡.trans (≡.cong (a ℕ.+_) (≡.sym (NP.+-assoc b c d)))
+  (≡.trans (≡.cong (λ z → a ℕ.+ (z ℕ.+ d)) (NP.+-comm b c)) (≡.trans (≡.cong (a ℕ.+_) (NP.+-assoc c b d)) (≡.sym (NP.+-assoc a c (b ℕ.+ d))))))
 
 ⊗-vanishing : ∀ {B₁ B₂} {H₁ : Matrix B₁ B₁} {H₂ : Matrix B₂ B₂} {δ₁ δ₂ T₁ T₂} →
   Vanishing H₁ δ₁ T₁ → Vanishing H₂ δ₂ T₂ → Vanishing (H₁ ⊗ H₂) (⊗level δ₁ δ₂) (T₁ ℕ.+ T₂)
