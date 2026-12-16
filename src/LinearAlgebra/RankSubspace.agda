@@ -14,7 +14,7 @@ module LinearAlgebra.RankSubspace {q : ℕ}
   (nontrivial : 𝟙 ≢ 𝟘) where
 
 open import Data.Nat.Base as ℕ using (_+_; _≤_; _<_)
-open import Data.Nat.Properties using (+-cancelʳ-≤; +-monoʳ-≤; ≤-trans; ≤-reflexive; <-irrefl; +-mono-≤-<)
+open import Data.Nat.Properties using (+-cancelʳ-≤; +-monoʳ-≤; ≤-trans; ≤-reflexive; <-irrefl; +-mono-≤-<; ≤-antisym)
 open import Data.Fin.Base as Fin using (splitAt)
 open import Data.Fin.Properties using (_≟_)
 open import Data.Sum.Base using ([_,_]; inj₁; inj₂)
@@ -67,3 +67,15 @@ rank⇒factors S G le with factors-or-drop S G (stackM S G) (λ v k → Equivale
                               (λ v ks kg → Equivalence.from (stack-kernel S G v) (ks , kg))
 ... | inj₁ F = F
 ... | inj₂ lt = ⊥-elim (<-irrefl (trans (Solve.rank-nullity (stackM S G)) (sym (Solve.rank-nullity S))) (+-mono-≤-< le lt))
+
+-- Stacking cannot decrease rank, so the containment test is an equality.
+rank-equality⇔factors : ∀ {r p n} (S : Matrix r n) (G : Matrix p n) →
+  (Solve.rank (stackM S G) ≡ Solve.rank S) ⇔ Factors G S
+rank-equality⇔factors S G = mk⇔ (λ eq → rank⇒factors S G (≤-reflexive eq))
+  (λ F → ≤-antisym (factors⇒rank S G F) rank-inclusion)
+  where
+  rank-inclusion : Solve.rank S ≤ Solve.rank (stackM S G)
+  rank-inclusion = +-cancelʳ-≤ (Solve.nullity (stackM S G)) (Solve.rank S) (Solve.rank (stackM S G))
+    (≤-trans (+-monoʳ-≤ (Solve.rank S)
+      (nullity-mono (stackM S G) S (λ v k → proj₁ (Equivalence.to (stack-kernel S G v) k))))
+      (≤-reflexive (trans (Solve.rank-nullity S) (sym (Solve.rank-nullity (stackM S G))))))

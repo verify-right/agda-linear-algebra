@@ -182,6 +182,26 @@ factor S G inc = (λ i → proj₁ (fac i)) , λ i → proj₂ (fac i)
 factor-kernel : ∀ {p r d} (S : Matrix r d) (G : Matrix p d) → Factors G S → ∀ v → Kernel S v → Kernel G v
 factor-kernel S G (F , eq) v kernel i = kernel-mono S (F i) (G i) (eq i) v kernel
 
+-- Equality of S observations implies equality of G observations.
+Determines : ∀ {p r d} → Matrix r d → Matrix p d → Set
+Determines S G = ∀ x y → (∀ j → dot (S j) x ≡ dot (S j) y) →
+  (∀ i → dot (G i) x ≡ dot (G i) y)
+
+factors⇒determines : ∀ {p r d} (S : Matrix r d) (G : Matrix p d) →
+  Factors G S → Determines S G
+factors⇒determines S G (F , eq) x y same i =
+  trans (evaluate x) (trans (dot-cong (F i) same) (sym (evaluate y)))
+  where
+  evaluate : ∀ v → dot (G i) v ≡ dot (F i) (λ j → dot (S j) v)
+  evaluate v = trans (sum-cong-≋ (λ j → cong (_* v j) (eq i j)))
+    (sym (dot-dot (F i) S v))
+
+determines⇒kernel : ∀ {p r d} (S : Matrix r d) (G : Matrix p d) →
+  Determines S G → ∀ v → Kernel S v → Kernel G v
+determines⇒kernel S G determines v kernel i =
+  trans (determines v (λ _ → 0#) (λ j → trans (kernel j) (sym (dot-zero (S j)))) i)
+    (dot-zero (G i))
+
 -- Decide factorization; otherwise return v ∈ ker S and a row i with G_i·v ≠ 0.
 factor? : ∀ {p r d} (S : Matrix r d) (G : Matrix p d) → Factors G S ⊎ Σ (Fin p) λ i → Separates S (G i)
 factor? {zero} S G = inj₁ ((λ ()) , λ ())
