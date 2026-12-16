@@ -31,7 +31,10 @@ open import LinearAlgebra.Elimination isField _≟_ inverse
   using (Matrix; Row; Field; Echelon; end; free; pivot; project; free-count; dot; dot-cong; module Solve; _≐_)
 open import LinearAlgebra.EncodeLinear isField _≟_ inverse using (matrix; encode-matrix)
 open import LinearAlgebra.ImageCount isField inverse nontrivial using (_∙_)
-open import LinearAlgebra.RankTranspose isField inverse nontrivial using (Id; dot-row; dot-col)
+open import LinearAlgebra.RankTranspose isField inverse nontrivial
+  using (Id; dot-row; dot-col; rank-identity; rank≤columns; rank-cong)
+open import LinearAlgebra.RankMono isField inverse nontrivial using (rank-product)
+open import Data.Nat.Properties using (≤-antisym; ≤-trans; ≤-reflexive)
 open CommutativeRing Field using (_+_; _*_; 0#; 1#; zeroˡ; *-identityˡ; +-identityˡ; +-identityʳ)
 open import Algebra.Properties.CommutativeMonoid.Sum (CommutativeRing.+-commutativeMonoid Field)
   using (sum-cong-≋) renaming (sum-replicate-zero to zeros)
@@ -81,3 +84,9 @@ module _ {m n} (H : Matrix m n) where
   generators-span : ∀ x → (∀ i → dot (H i) x ≡ 0#) → ∀ j → dot (K j) (λ i → dot (Coord i) x) ≡ x j
   generators-span x ker j = trans (sym (dot-cong (K j) (project-smatrix e x)))
     (trans (sym (encode-matrix e (project e x) j)) (S.reconstruct x ker j))
+
+  generator-rank : Solve.rank K ≡ S.nullity
+  generator-rank = ≤-antisym (rank≤columns K)
+    (≤-trans (≤-reflexive (trans (sym (rank-identity S.nullity))
+      (sym (rank-cong {M = Coord ∙ K} {M′ = Id S.nullity} coordinates-of-generators))))
+      (rank-product Coord K))

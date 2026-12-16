@@ -11,7 +11,7 @@ module LinearAlgebra.Grassmann {q : ℕ}
   (nontrivial : 𝟙 ≢ 𝟘) where
 
 open import Data.Nat.Base using (_+_)
-open import Data.Nat.Properties using (+-assoc; +-comm; +-cancelˡ-≡; ≤-antisym; ≤-trans; ≤-reflexive)
+open import Data.Nat.Properties using (+-assoc; +-comm; +-cancelˡ-≡; ≤-antisym)
 open import Data.Fin.Properties using (_≟_)
 open import Data.Product.Base using (_,_; proj₁; proj₂)
 open import Function.Bundles using (module Equivalence)
@@ -23,13 +23,13 @@ open CommutativeRing Field using (0#; zeroʳ)
 open import Algebra.Properties.CommutativeMonoid.Sum (CommutativeRing.+-commutativeMonoid Field)
   using (sum-cong-≋) renaming (sum-replicate-zero to zeros)
 open import LinearAlgebra.ImageCount isField inverse nontrivial using (_∙_)
-open import LinearAlgebra.RankTranspose isField inverse nontrivial using (Id; _ᵀ; rank-transpose; rank-identity; rank≤columns; dot-sym)
-open import LinearAlgebra.KernelBasis isField inverse nontrivial using (K; Coord; kernel-generators; generators-span; coordinates-of-generators)
+open import LinearAlgebra.RankTranspose isField inverse nontrivial using (_ᵀ; rank-transpose; dot-sym)
+open import LinearAlgebra.KernelBasis isField inverse nontrivial using (K; Coord; kernel-generators; generators-span; generator-rank)
 open import LinearAlgebra.EncodeLinear isField _≟_ inverse using (dot-dot)
 open import LinearAlgebra.Factorization isField _≟_ inverse using (comb; row-factor; kernel-mono)
-open import LinearAlgebra.RankMono isField inverse nontrivial using (rank-factor; rank-product)
+open import LinearAlgebra.RankMono isField inverse nontrivial using (rank-factor)
 open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stackM; rank-equality⇔factors)
-open import LinearAlgebra.RankPreimage isField inverse nontrivial using (rel-kernel; rank-cong)
+open import LinearAlgebra.RankPreimage isField inverse nontrivial using (rel-kernel)
 open import Freyd.FieldKernel isField inverse nontrivial using (fieldWeakKernel)
 open import Freyd.RowIntersection Field using (module Pullback)
 
@@ -78,12 +78,7 @@ module _ {a b n} (A : Matrix a n) (B : Matrix b n) where
             (dot-sym (K H j) (λ k → dot (Coord H k) (P.preimage i)))))
       (rank-factor P.preimage (K H ᵀ) ((λ i → proj₁ (factor-preimage i) Fin.zero) ,
         λ i j → sym (proj₂ (factor-preimage i) Fin.zero j))))
-      (trans (rank-transpose (K H))
-        (≤-antisym (rank≤columns (K H))
-          (≤-trans (≤-reflexive (trans (sym (rank-identity (Solve.nullity H)))
-            (sym (rank-cong {X = Coord H ∙ K H} {Y = Id (Solve.nullity H)}
-              (coordinates-of-generators H)))))
-            (rank-product (Coord H) (K H)))))
+      (trans (rank-transpose (K H)) (generator-rank H))
 
     rank-intersection : Solve.rank D ≡ Solve.rank P.intersection
     rank-intersection = ≤-antisym
