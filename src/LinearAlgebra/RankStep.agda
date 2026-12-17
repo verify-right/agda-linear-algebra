@@ -56,3 +56,24 @@ step-up A r nf = ≤-antisym upper lower
   upper = ≤-trans (rank-stack A (row r)) (≤-trans (Data.Nat.Properties.+-monoʳ-≤ (Solve.rank A) (rank-row r)) (≤-reflexive (+-comm (Solve.rank A) 1)))
   lower : suc (Solve.rank A) ≤ Solve.rank (stackM A (row r))
   lower = ≤∧≢⇒< (inclusion A r) (λ e → nf (Equivalence.to (rank-equality⇔factors A (row r)) (sym e)))
+
+------------------------------------------------------------------------
+-- The row space of A has q^rank A elements: rows b in the row space are the values Aᵀ c (`row-space-iff`), and the
+-- image of Aᵀ has q^rank Aᵀ = q^rank A elements (`row-space-count`, from `ImageCount.image-count`).
+
+open import LinearAlgebra.ImageCount isField inverse nontrivial using (V; Σ[_]; module Fibres)
+open import Counting.Finite using (indicator)
+open import Data.Vec.Base using (lookup)
+open import Relation.Nullary using (does)
+open import Data.Product.Base using (_,_; Σ)
+open import Data.Fin.Base using () renaming (zero to f0)
+open import Function.Bundles using (_⇔_; mk⇔)
+open import LinearAlgebra.RankTranspose isField inverse nontrivial using (dot-sym)
+
+row-space-iff : ∀ {m n} (A : Matrix m n) (b : V n) → Fibres.Reachable (A ᵀ) b ⇔ Factors (row (lookup b)) A
+row-space-iff A b = mk⇔
+  (λ (c , s) → (λ _ → c) , λ _ j → trans (sym (s j)) (dot-sym (λ i → A i j) c))
+  (λ (F , e) → F f0 , λ j → trans (dot-sym (λ i → A i j) (F f0)) (sym (e f0 j)))
+
+row-space-count : ∀ {m n} (A : Matrix m n) → Σ[ n ] (λ b → indicator (does (Fibres.reach? (A ᵀ) b))) ≡ q ℕ.^ Solve.rank A
+row-space-count A = trans (Fibres.image-count (A ᵀ)) (cong (q ℕ.^_) (rank-transpose A))
