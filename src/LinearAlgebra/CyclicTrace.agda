@@ -100,9 +100,9 @@ private
   one zero = refl
   one (suc n) = trans (cong σ (one n)) σ1
 
-  product : ∀ n x y → pow n (x * y) ≡ pow n x * pow n y
-  product zero x y = refl
-  product (suc n) x y = trans (cong σ (product n x y)) (mul _ _)
+pow-product : ∀ n x y → pow n (x * y) ≡ pow n x * pow n y
+pow-product zero x y = refl
+pow-product (suc n) x y = trans (cong σ (pow-product n x y)) (mul _ _)
 
 orbit : ∀ {n} → Fin n → A → A
 orbit i = pow (toℕ i)
@@ -113,7 +113,7 @@ orbit-sum (suc n) x = cong (x +_) (trans (sum-cong-≋ {n = n}
   (λ i → sym (commute (toℕ i) x))) (orbit-sum n (σ x)))
 
 module Orbit (f : ℕ) where
-  module C = Family _*_ 1# (orbit {suc f}) (λ i → one (toℕ i)) (λ i → product (toℕ i))
+  module C = Family _*_ 1# (orbit {suc f}) (λ i → one (toℕ i)) (λ i → pow-product (toℕ i))
 
   Shorter : Set
   Shorter = ∀ i → ∃ λ x → x ≢ pow (suc (toℕ {f} i)) x
