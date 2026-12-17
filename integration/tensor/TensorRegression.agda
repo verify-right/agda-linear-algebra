@@ -46,3 +46,10 @@ allEntries = all 4 λ i → all 5 λ j → all 7 λ k →
 
 powerEntry : ℤ
 powerEntry = eval (Exact.terms squared) (zero , zero , suc (suc (suc (suc (suc (suc (suc (suc zero))))))) , tt)
+
+import Addition
+import Tensor.Formula base as Formula
+
+-- Contract with the all-ones vector on each leg. The support has 2 + 6 entries.
+mass : ℤ
+mass = Formula.run (Circuit.formula seven) (λ _ → + 1)

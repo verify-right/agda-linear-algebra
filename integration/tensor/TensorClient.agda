@@ -80,3 +80,7 @@ efficient-power {ds = ds} {h} {r} f q =
   let k , b , pos , rate , cost = good-power (length ds) h q
   in k , b , ((r ^ k) N.* (((k N.* h) N.+ length ds) C length ds)) , pos , rate ,
     NP.≤-trans (bound r k h (length ds)) (NP.*-monoʳ-≤ (r ^ k) cost) , powers f k
+
+import Tensor.Formula commutativeSemiring as F
+module Circuit {d ds h r} {T : Tensor (d ∷ ds)} (a : Approx T h r) where
+  open F.Compile (exact a) public

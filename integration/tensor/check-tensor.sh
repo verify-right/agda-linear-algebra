@@ -22,9 +22,9 @@ symbol() {
 cat > TensorTest.hs <<END
 import MAlonzo.Code.TensorRegression
 main = do
-  let tests = ($(symbol allEntries), $(symbol powerEntry))
+  let tests = ($(symbol allEntries), $(symbol powerEntry), $(symbol mass))
   print tests
-  if tests == (True,1) then pure () else fail "tensor regression"
+  if tests == (True,1,8) then pure () else fail "tensor regression"
 END
 ghc -v0 -O0 -j2 TensorTest.hs -o tensor-test
 ./tensor-test
