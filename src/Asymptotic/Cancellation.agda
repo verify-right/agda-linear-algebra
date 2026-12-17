@@ -51,3 +51,13 @@ amortized {x} {y} {z} (yes hy) stable h = lift (A.chain (stable λ nx →
 cancel-add : ∀ {x y z} → Dec (y ≼ 0#) → (¬ ¬ (x ≼ 0#) → x ≼ 0#) →
   (x + z) ≲ (y + z) → x ≲ y
 cancel-add {x} {y} {z} test stable h = amortized {x} {y} {z} test stable (amortize h)
+
+amortized-source : ∀ {x y z} → Dec (x ≼ 0#) →
+  (∀ t → (t × x) ≲ ((t × y) + z)) → x ≲ y
+amortized-source {y = y} (yes hx) h = lift (A.chain hx (A.bottom y))
+amortized-source {x} {y} {z} (no nx) h =
+  K.amortized-nonzero {x} {y} {z}
+    (λ hy → K.zero-case {x} {y} {z} h hy (λ hx → nx (zero-reflect hx))) h
+
+cancel-add-source : ∀ {x y z} → Dec (x ≼ 0#) → (x + z) ≲ (y + z) → x ≲ y
+cancel-add-source {x} {y} {z} test h = amortized-source {x} {y} {z} test (amortize h)
