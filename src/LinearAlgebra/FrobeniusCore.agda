@@ -9,6 +9,8 @@
 --     (`pow-prev`), and σ preserves dot products, so σc is again in ker M.
 --   * `core-inside`: every row of core S lies in the row space of S: it annihilates ker S
 --     (block k = 0), so `Factorization.row-factor` applies.
+--   * `core-maximal`: every σ-stable T with rows in the row space of S lies in the core:
+--     σ^m T annihilates ker T for all m, and ⟨σ^k u, t⟩ = σ^k⟨u, σ^(f+1−k) t⟩.
 -- Classically, core S = ∩_k σ^k(S), and (core S)^⊥ = ∑_k σ^k(S^⊥).
 open import Algebra.Structures using (IsCommutativeRing)
 open import Data.Nat.Base using (ℕ)
@@ -30,7 +32,7 @@ open import Algebra.Bundles using (CommutativeRing)
 open import LinearAlgebra.Elimination isField _≟_ inverse using (Matrix; Row; Field; Kernel; dot; dot-cong)
 open CommutativeRing Field using (0#; zeroʳ; *-comm) renaming (_+_ to _⊞_; _*_ to _·_)
 open import Algebra.Properties.CommutativeMonoid.Sum (CommutativeRing.+-commutativeMonoid Field) using (sum-cong-≋)
-open import LinearAlgebra.Factorization isField _≟_ inverse using (Factors; InRowSpan; comb; row-factor)
+open import LinearAlgebra.Factorization isField _≟_ inverse using (Factors; InRowSpan; comb; row-factor; kernel-mono; factor-kernel)
 open import LinearAlgebra.ImageCount isField inverse nontrivial using (_∙_)
 open import LinearAlgebra.TensorKernel isField inverse nontrivial using (∙-assoc)
 open import LinearAlgebra.RankTranspose isField inverse nontrivial using (dot-sym)
@@ -117,3 +119,47 @@ module _ (σ : Fin q → Fin q)
         where
         dot-cong′′ : ∀ {u u′ : Row n} {x : Row n} → (∀ j → u′ j ≡ u j) → dot u x ≡ dot u′ x
         dot-cong′′ {x = x} e = sum-cong-≋ (λ j → cong (_· x j) (sym (e j)))
+
+    -- Maximality: every σ-stable T whose rows lie in the row space of S lies in the core.
+    pow-0 : ∀ k → pow σ k 0# ≡ 0#
+    pow-0 zero = refl
+    pow-0 (suc k) = trans (cong σ (pow-0 k)) σ-0
+
+    pow-hom : ∀ k {m} (u w : Row m) → pow σ k (dot u w) ≡ dot (λ j → pow σ k (u j)) (λ j → pow σ k (w j))
+    pow-hom zero u w = refl
+    pow-hom (suc k) u w = trans (cong σ (pow-hom k u w)) (dot-hom (λ j → pow σ k (u j)) (λ j → pow σ k (w j)))
+
+    pow-add : ∀ a b x → pow σ (a N.+ b) x ≡ pow σ a (pow σ b x)
+    pow-add zero b x = refl
+    pow-add (suc a) b x = cong σ (pow-add a b x)
+
+    core-maximal : ∀ {p} (T : Matrix p n) → Factors (conj σ T) T → Factors T S → Factors T core
+    core-maximal T stable TS = (λ r i → dot (Coord M i) (T r)) , λ r j →
+      sym (trans (dot-sym _ (λ i → core i j)) (generators-span M (T r) (in-kernel r) j))
+      where
+      -- σ^m applied to a row of T annihilates ker T.
+      L : ∀ m r v → Kernel T v → dot (λ j → pow σ m (T r j)) v ≡ 0#
+      L zero r v kv = kv r
+      L (suc m) r v kv with row-factor T (λ j → pow σ m (T r j)) (λ v′ kv′ → L m r v′ kv′)
+      ... | G , eq = kernel-mono (conj σ T) (λ i → σ (G i)) (λ j → σ (pow σ m (T r j)))
+            (λ j → trans (cong σ (eq j)) (dot-hom G (λ i → T i j))) v (factor-kernel T (conj σ T) stable v kv)
+
+      in-kernel : ∀ r → Kernel M (T r)
+      in-kernel r t = trans (dot-cong (λ j → pow σ k (K S j i)) unfold)
+        (trans (sym (pow-hom k (λ j → K S j i) w)) (trans (cong (pow σ k) vanish) (pow-0 k)))
+        where
+        k = toℕ (proj₁ (remQuot {suc f} _ t))
+        i = proj₂ (remQuot {suc f} _ t)
+        m = suc f N.∸ k
+        w = λ j → pow σ m (T r j)
+        k≤ : k N.≤ suc f
+        k≤ = Data.Nat.Properties.<⇒≤ (Data.Fin.Properties.toℕ<n (proj₁ (remQuot {suc f} _ t)))
+          where import Data.Nat.Properties; import Data.Fin.Properties
+        unfold : ∀ j → T r j ≡ pow σ k (w j)
+        unfold j = trans (sym (period (T r j)))
+          (trans (cong (λ e → pow σ e (T r j)) (sym (Data.Nat.Properties.m+[n∸m]≡n k≤))) (pow-add k m (T r j)))
+          where import Data.Nat.Properties
+        u-kernel : Kernel S (λ j → K S j i)
+        u-kernel i′ = kernel-generators S i′ i
+        vanish : dot (λ j → K S j i) w ≡ 0#
+        vanish = trans (dot-sym _ w) (L m r (λ j → K S j i) (factor-kernel S T TS _ u-kernel))
