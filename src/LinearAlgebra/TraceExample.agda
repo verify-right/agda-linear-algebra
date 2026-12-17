@@ -80,3 +80,17 @@ detected = refl
 
 automatic : Auto.dual i ≡ i
 automatic = refl
+
+import LinearAlgebra.OrbitBasis as Orbit
+private
+  module O = Orbit isField inverse nontrivial id refl refl (λ _ _ → refl) (λ _ _ → refl) 0
+  module K = O.Periodic.ExactOrder (λ _ → refl) (λ ())
+
+computed-basis : K.basis zero ≡ i
+computed-basis = refl
+
+computed-dual : K.dual zero ≡ i
+computed-dual = refl
+
+computed-gram-inverse : K.inverse zero zero ≡ i
+computed-gram-inverse = refl
