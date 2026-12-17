@@ -30,6 +30,7 @@ open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stackM)
 open import LinearAlgebra.ImageCount isField inverse nontrivial using (V; space; Σ[_])
 open import LinearAlgebra.RankStep isField inverse nontrivial using (row; inner-same; inner-up; inner-zero)
 open import Counting.Finite using (indicator)
+import Data.List.Base
 import Probability.Finite as PF
 open import Probability.FixedWeight using (total; total-+)
 open import Probability.ListTotals using (total-scale)
@@ -83,3 +84,49 @@ recursion m n R′ =
   (cong₂ _+_ (total-scale (q ^ suc R′) (λ M → ind (rank M) (suc R′)) (PF.Finite.elements (PF.vectors (space n) m)))
              (total-scale (q ^ n ∸ q ^ R′) (λ M → ind (rank M) R′) (PF.Finite.elements (PF.vectors (space n) m)))))))
   where import Probability.Finite
+
+------------------------------------------------------------------------
+-- Base cases.
+
+open import LinearAlgebra.RankTranspose isField inverse nontrivial using (rank≤columns; rank-transpose; _ᵀ)
+
+private
+  rank≤rows : ∀ {k n} (A : Matrix k n) → Solve.rank A ℕ.≤ k
+  rank≤rows A = NP.≤-trans (NP.≤-reflexive (sym (rank-transpose A))) (rank≤columns (A ᵀ))
+
+  rank-bound : ∀ {m n} (M : Vec (V n) m) → rank M ℕ.≤ n
+  rank-bound M = rank≤columns (toM M)
+
+-- No rows: rank 0.
+N-empty : ∀ n R → N 0 n R ≡ ind 0 R
+N-empty n R = trans (NP.+-identityʳ _) (cong (λ r → indicator (does (r NP.≟ R))) (NP.n≤0⇒n≡0 (rank≤rows (toM {0} {n} []))))
+
+-- Ranks above n do not occur.
+N-big : ∀ m n R → n ℕ.< R → N m n R ≡ 0
+N-big m n R lt = trans (PF.Finite.sum-cong (PF.vectors (space n) m) zero-at) (total-zero (PF.Finite.elements (PF.vectors (space n) m)))
+  where
+  zero-at : ∀ M → indicator (does (rank M NP.≟ R)) ≡ 0
+  zero-at M = go (rank M NP.≟ R)
+    where
+    go : (d : Dec (rank M ≡ R)) → indicator (does d) ≡ 0
+    go (no _) = refl
+    go (yes e) = ⊥-elim (NP.<⇒≱ lt (NP.≤-trans (NP.≤-reflexive (sym e)) (rank-bound M)))
+  total-zero : ∀ {X : Set} (xs : Data.List.Base.List X) → total (λ _ → 0) xs ≡ 0
+  total-zero Data.List.Base.[] = refl
+  total-zero (x Data.List.Base.∷ xs) = total-zero xs
+
+-- Rank zero: appending a row keeps rank 0 only for the zero row.
+N-zero : ∀ m n → N (suc m) n 0 ≡ N m n 0
+N-zero m n =
+  trans (PF.sum-cons (space n) m (λ M → indicator (does (rank M NP.≟ 0))))
+  (trans (Probability.Finite.total-swap (λ b M → ind (Solve.rank (stackM (toM M) (row (lookup b)))) 0)
+            (PF.Finite.elements (space n)) (PF.Finite.elements (PF.vectors (space n) m)))
+  (PF.Finite.sum-cong (PF.vectors (space n) m) inner0))
+  where
+  import Probability.Finite
+  inner0 : ∀ M → Σ[ n ] (λ b → ind (Solve.rank (stackM (toM M) (row (lookup b)))) 0) ≡ ind (rank M) 0
+  inner0 M = go (rank M NP.≟ 0)
+    where
+    go : (d : Dec (rank M ≡ 0)) → Σ[ n ] (λ b → ind (Solve.rank (stackM (toM M) (row (lookup b)))) 0) ≡ indicator (does d)
+    go (yes e) = inner-same (toM M) 0 e
+    go (no ne) = inner-zero (toM M) 0 ne (λ ())
