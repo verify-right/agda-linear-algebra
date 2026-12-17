@@ -23,10 +23,10 @@ module Bounds
     module A = Tensor.Catalyst.Iterate +-commutativeMonoid _≤_ incl chain add
     module M = Tensor.Catalyst.Iterate *-commutativeMonoid _≤_ incl chain mul
 
-    copies : ∀ n {a b} → a ≤ b → (n × a) ≤ (n × b)
-    copies zero h = incl refl
-    copies (suc n) {a} {b} h = chain (add a (copies n h))
-      (chain (incl (+-comm _ _)) (chain (add (n × b) h) (incl (+-comm _ _))))
+  copies : ∀ n {a b} → a ≤ b → (n × a) ≤ (n × b)
+  copies zero h = incl refl
+  copies (suc n) {a} {b} h = chain (add a (copies n h))
+    (chain (incl (+-comm _ _)) (chain (add (n × b) h) (incl (+-comm _ _))))
 
   constant : ∀ {x y z} m r → 1# ≤ (m × z) → z ≤ (r × 1#) →
     (x * z) ≤ (y * z) → ∀ n → (x ^ n) ≤ ((m N.* r) × (y ^ n))
