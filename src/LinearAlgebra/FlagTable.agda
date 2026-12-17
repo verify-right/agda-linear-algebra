@@ -57,3 +57,49 @@ two-flag P P′ Q Q′ = subst₂ _≤_ (cong₂ _+_ e₁ e₂) (trans (+-comm (
        join (stackM P P′) (stackM Q Q′) v (join P P′ v (kp , k′) , join Q Q′ v (kq , kq′)))
     (λ v k → let (kpp , kqq) = split (stackM P P′) (stackM Q Q′) v k ; (kp , k′) = split P P′ v kpp ; (kq , kq′) = split Q Q′ v kqq in
        join (stackM P′ Q′) B v (join P′ Q′ v (k′ , kq′) , join P Q v (kp , kq)))
+
+-- Marginals by telescoping, for any table R : ℕ → ℕ → ℕ (subtraction-free):
+--   ∑_{j<J} (R(i,j) + R(i+1,j+1)) + R(i+1,0) + R(i,J) = ∑_{j<J} (R(i+1,j) + R(i,j+1)) + R(i,0) + R(i+1,J),
+-- i.e. ∑_{j<J} w(i,j) = (R(i,0) − R(i+1,0)) − (R(i,J) − R(i+1,J)).
+open import Data.Nat.Base using (zero; suc)
+open import Data.Nat.Properties using (+-assoc)
+open import Data.Nat.Tactic.RingSolver using (solve-∀)
+open import Relation.Binary.PropositionalEquality using (cong)
+
+Σ< : ℕ → (ℕ → ℕ) → ℕ
+Σ< zero g = 0
+Σ< (suc J) g = Σ< J g + g J
+
+private
+  shuffle : ∀ a b c d → (a + b) + (c + d) ≡ (a + c) + (b + d)
+  shuffle a b c d = trans (+-assoc a b (c + d)) (trans (cong (a +_) (trans (sym (+-assoc b c d))
+    (trans (cong (_+ d) (+-comm b c)) (+-assoc c b d)))) (sym (+-assoc a c (b + d))))
+
+  rearrange₁ : ∀ A B′ b₀ a → (A + B′) + (b₀ + a) ≡ (A + a) + (B′ + b₀)
+  rearrange₁ = solve-∀
+  rearrange₂ : ∀ A′ a₀ B b → (A′ + a₀) + (B + b) ≡ (B + A′) + (a₀ + b)
+  rearrange₂ = solve-∀
+  step-eq : ∀ S′ x y S z → S′ + y ≡ S + z → (S′ + x) + y ≡ (S + z) + x
+  step-eq S′ x y S z e = trans (solve₁ S′ x y) (cong (_+ x) e)
+    where
+    solve₁ : ∀ S′ x y → (S′ + x) + y ≡ (S′ + y) + x
+    solve₁ = solve-∀
+
+-- One-variable telescope: ∑_{j<J} g(j+1) + g 0 = ∑_{j<J} g j + g J.
+telescope : ∀ J (g : ℕ → ℕ) → Σ< J (λ j → g (suc j)) + g 0 ≡ Σ< J g + g J
+telescope zero g = refl
+telescope (suc J) g = step-eq (Σ< J (λ j → g (suc j))) (g (suc J)) (g 0) (Σ< J g) (g J) (telescope J g)
+
+Σ<-+ : ∀ J (g h : ℕ → ℕ) → Σ< J (λ j → g j + h j) ≡ Σ< J g + Σ< J h
+Σ<-+ zero g h = refl
+Σ<-+ (suc J) g h = trans (cong (_+ (g J + h J)) (Σ<-+ J g h)) (shuffle (Σ< J g) (Σ< J h) (g J) (h J))
+
+marginal : ∀ (R : ℕ → ℕ → ℕ) i J →
+  Σ< J (λ j → R i j + R (suc i) (suc j)) + (R (suc i) 0 + R i J)
+    ≡ Σ< J (λ j → R (suc i) j + R i (suc j)) + (R i 0 + R (suc i) J)
+marginal R i J =
+  trans (cong (_+ (R (suc i) 0 + R i J)) (Σ<-+ J (R i) (λ j → R (suc i) (suc j))))
+  (trans (rearrange₁ (Σ< J (R i)) (Σ< J (λ j → R (suc i) (suc j))) (R (suc i) 0) (R i J))
+  (trans (cong₂ _+_ (sym (telescope J (R i))) (telescope J (R (suc i))))
+  (trans (rearrange₂ (Σ< J (λ j → R i (suc j))) (R i 0) (Σ< J (R (suc i))) (R (suc i) J))
+  (cong (_+ (R i 0 + R (suc i) J)) (sym (Σ<-+ J (R (suc i)) (λ j → R i (suc j))))))))
