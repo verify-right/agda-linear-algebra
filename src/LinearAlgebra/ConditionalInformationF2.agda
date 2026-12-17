@@ -5,7 +5,7 @@ module LinearAlgebra.ConditionalInformationF2 where
 open import Data.Fin.Base using (Fin; zero; suc)
 open import Freyd.F2 using (F; o; i; isField; inverse; nontrivial)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl)
-open import LinearAlgebra.ConditionalInformation isField inverse nontrivial using (information)
+open import LinearAlgebra.ConditionalMutualInformation isField inverse nontrivial using (information)
 
 private
   first second : Fin 1 → Fin 2 → F

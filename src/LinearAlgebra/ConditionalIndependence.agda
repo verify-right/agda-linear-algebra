@@ -23,7 +23,7 @@ open import LinearAlgebra.AffineSolve isField _≟_ inverse nontrivial using (So
 open import LinearAlgebra.SolutionCount isField inverse nontrivial using (solution?; solution-count)
 open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stackM)
 open import LinearAlgebra.RankMono isField inverse nontrivial using (power-cancel)
-open import LinearAlgebra.ConditionalInformation isField inverse nontrivial
+open import LinearAlgebra.ConditionalMutualInformation isField inverse nontrivial
   using (information; zero-information⇔rank-additive)
 open import LinearAlgebra.ConditionalGluing isField inverse nontrivial using (glue)
 open import Counting.FunctionCount using (countF)

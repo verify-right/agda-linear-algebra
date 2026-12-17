@@ -27,7 +27,7 @@ open import LinearAlgebra.Factorization isField _≟_ inverse using
 open import LinearAlgebra.RankTranspose isField inverse nontrivial using (_ᵀ; dot-sym)
 open import LinearAlgebra.KernelBasis isField inverse nontrivial using (K; Coord; kernel-generators; generators-span)
 open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stackM; stack-kernel)
-open import LinearAlgebra.ConditionalInformation isField inverse nontrivial
+open import LinearAlgebra.ConditionalMutualInformation isField inverse nontrivial
   using (information; conditionedIntersection; zero-information⇔contained)
 open import LinearAlgebra.EncodeLinear isField _≟_ inverse using (dot-dot)
 open import Algebra.Properties.CommutativeMonoid.Sum (CommutativeRing.+-commutativeMonoid Field)
