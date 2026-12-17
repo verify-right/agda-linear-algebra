@@ -69,7 +69,7 @@ bounded? {p = p} A B = finish (all? {n = p} (λ j → Period.saturation? (comput
 
 -- Transporting a common denominator through an arbitrary linear combination.
 apply : (A : Matrix m n) (B : Matrix m p) → Bounded A B →
-  ∀ (Y : Matrix p 1) → Bounded A (B · Y)
+  ∀ {r} (Y : Matrix p r) → Bounded A (B · Y)
 apply A B (k , X , eq) Y = k , X · Y , λ i j →
   trans (sym (·-assoc A X Y i j)) (trans (·-cong {B = Y} eq ≋-refl i j)
     (trans (sum-cong-≋ (λ l → trans (Z.*-assoc (B i l) d (Y l j))
