@@ -88,7 +88,7 @@ import Data.Nat.Properties as NP
 open import Relation.Nullary using (Dec; yes; no)
 open import LinearAlgebra.ImageCount isField inverse nontrivial using (space; size-space)
 import Probability.Finite as PF
-open import Probability.ListTotals using (total)
+open import Probability.FixedWeight using (total; total-+)
 
 private
   stacked-rank : ∀ {m n} → Matrix m n → V n → ℕ
@@ -113,3 +113,26 @@ private
 
 count-same : ∀ {m n} (A : Matrix m n) → Σ[ n ] (λ b → indicator (does (stacked-rank A b NP.≟ Solve.rank A))) ≡ q ℕ.^ Solve.rank A
 count-same {n = n} A = trans (PF.Finite.sum-cong (space n) (ind-same A)) (row-space-count A)
+
+private
+  ind-up-same : ∀ {m n} (A : Matrix m n) b →
+    indicator (does (stacked-rank A b NP.≟ suc (Solve.rank A))) + indicator (does (stacked-rank A b NP.≟ Solve.rank A)) ≡ 1
+  ind-up-same A b = go (Fibres.reach? (A ᵀ) b) (stacked-rank A b NP.≟ suc (Solve.rank A)) (stacked-rank A b NP.≟ Solve.rank A)
+    where
+    same = λ rch → step-same A (lookup b) (Equivalence.to (row-space-iff A b) rch)
+    up = λ nr → step-up A (lookup b) (λ f → nr (Equivalence.from (row-space-iff A b) f))
+    go : Dec (Fibres.Reachable (A ᵀ) b) → (u : Dec (stacked-rank A b ≡ suc (Solve.rank A))) (s : Dec (stacked-rank A b ≡ Solve.rank A)) →
+      indicator (does u) + indicator (does s) ≡ 1
+    go _ (no _) (yes _) = refl
+    go _ (yes _) (no _) = refl
+    go _ (yes e₁) (yes e₂) = Data.Empty.⊥-elim (NP.1+n≢n (trans (sym e₁) e₂))
+    go (yes rch) (no _) (no ns) = Data.Empty.⊥-elim (ns (same rch))
+    go (no nr) (no nu) (no _) = Data.Empty.⊥-elim (nu (up nr))
+
+count-up : ∀ {m n} (A : Matrix m n) →
+  Σ[ n ] (λ b → indicator (does (stacked-rank A b NP.≟ suc (Solve.rank A)))) + q ℕ.^ Solve.rank A ≡ q ℕ.^ n
+count-up {n = n} A =
+  trans (cong (Σ[ n ] (λ b → indicator (does (stacked-rank A b NP.≟ suc (Solve.rank A)))) +_) (sym (count-same A)))
+  (trans (sym (total-+ _ _ (PF.Finite.elements (space n))))
+  (trans (PF.Finite.sum-cong (space n) (ind-up-same A))
+  (trans (PF.Finite.sum-one (space n)) (size-space n))))
