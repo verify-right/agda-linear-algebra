@@ -33,6 +33,7 @@ module Ops {c ℓ} (R : CommutativeSemiring c ℓ) where
   open Tensor.Finite R
   open Tensor.Decomposition R
   open Matrix.Kronecker R using (sum-product)
+  open import Algebra.Properties.CommutativeSemigroup *-commutativeSemigroup using (medial)
 
   kron : ∀ {ds es fs} → Zip _×ₙ_ ds es fs → Tensor ds → Tensor es → Tensor fs
   kron z T U i = T (proj₁ (unpair z i)) * U (proj₂ (unpair z i))
@@ -42,17 +43,11 @@ module Ops {c ℓ} (R : CommutativeSemiring c ℓ) where
   pair (leg {d} {e} z) (u ∷ us) (v ∷ vs) =
     (λ i → u (proj₁ (remQuot {d} e i)) * v (proj₂ (remQuot {d} e i))) ∷ pair z us vs
 
-  private
-    swap : ∀ a b c d → (a * b) * (c * d) ≈ (a * c) * (b * d)
-    swap a b c d = trans (*-assoc a b _)
-      (trans (*-cong refl (trans (sym (*-assoc b c d))
-        (trans (*-cong (*-comm b c) refl) (*-assoc c b d)))) (sym (*-assoc a c _)))
-
   pair-law : ∀ {ds es fs} (z : Zip _×ₙ_ ds es fs) (u : Pure ds) (v : Pure es) →
     value (pair z u v) ≈ᵗ kron z (value u) (value v)
   pair-law end [] [] tt = sym (*-identityˡ _)
   pair-law (leg z) (u ∷ us) (v ∷ vs) (i , is) =
-    trans (*-cong refl (pair-law z us vs is)) (swap _ _ _ _)
+    trans (*-cong refl (pair-law z us vs is)) (medial _ _ _ _)
 
   product-law : ∀ {ds es fs r s} (z : Zip _×ₙ_ ds es fs) (f : Fin r → Pure ds) (g : Fin s → Pure es) →
     eval (flatten (λ i j → pair z (f i) (g j))) ≈ᵗ kron z (eval f) (eval g)
