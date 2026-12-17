@@ -11,10 +11,11 @@ private
   twice : ∀ a → a + a ≤ 2 * a
   twice a = +-mono-≤ ≤-refl (m≤m+n a 0)
 
-  grows : ∀ a → suc a ≤ 2 ^ a
-  grows zero = ≤-refl
-  grows (suc a) = ≤-trans (+-mono-≤ (≤-trans (s≤s z≤n) (grows a)) (grows a)) (twice (2 ^ a))
+grows : ∀ a → suc a ≤ 2 ^ a
+grows zero = ≤-refl
+grows (suc a) = ≤-trans (+-mono-≤ (≤-trans (s≤s z≤n) (grows a)) (grows a)) (twice (2 ^ a))
 
+private
   small : ∀ u → (suc u + suc u) + u ≤ 2 ^ suc (suc u)
   small u = ≤-trans (+-mono-≤ h (≤-trans (n≤1+n u) (≤-trans (m≤m+n (suc u) (suc u)) h)))
     (twice (2 ^ suc u))

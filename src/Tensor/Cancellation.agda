@@ -14,13 +14,13 @@ open import Algebra.Properties.Semiring.Mult semiring using (_×_; ×-congˡ; ×
 open import Algebra.Definitions.RawSemiring rawSemiring using (_^_)
 open import Relation.Nullary using (¬_; Dec; yes; no)
 open import Tensor.CancellationBounds R _≤_ using (module Bounds)
-open import Tensor.Overhead using (good-power)
+open import Tensor.Overhead using (good-power; grows)
 
 Good : Carrier → Carrier → Set p
 Good x y = ∀ q → ∃ λ n → ∃ λ b →
   1 N.≤ n ∧ q N.* b N.≤ n ∧ (x ^ n) ≤ ((2 N.^ b) × (y ^ n))
 
-module Closed
+module WithUnit
   (incl : ∀ {a b} → a ≈ b → a ≤ b)
   (chain : ∀ {a b c} → a ≤ b → b ≤ c → a ≤ c)
   (add : ∀ a {b c} → b ≤ c → (a + b) ≤ (a + c))
@@ -28,7 +28,7 @@ module Closed
   (bottom : ∀ x → 0# ≤ x)
   (natural : ∀ {i j} → (i × 1#) ≤ (j × 1#) → i N.≤ j)
   (arch : ∀ x y → ¬ (y ≤ 0#) → ∃ λ r → x ≤ (r × y))
-  (close : ∀ {x y} → Good x y → x ≤ y) where
+  (close : ∀ {x y} → (∃ λ b → (x ^ 1) ≤ ((2 N.^ b) × (y ^ 1))) → Good x y → x ≤ y) where
 
   private
     open Bounds incl chain add mul
@@ -38,7 +38,8 @@ module Closed
     more x (s≤s h) = add x (more x h)
 
     finish : ∀ {x y} r → (∀ n → (x ^ n) ≤ (suc (n N.* r) × (y ^ n))) → x ≤ y
-    finish {x} {y} r h = close λ q →
+    finish {x} {y} r h = close
+      (1 N.* r , chain (h 1) (more (y ^ 1) (grows (1 N.* r)))) λ q →
       let n , b , pos , rate , cost = good-power 1 r q
       in n , b , pos , rate , chain (h n) (more (y ^ n)
         (NP.≤-trans (NP.≤-reflexive (E.sym
@@ -91,3 +92,16 @@ module Closed
   cancel-add : ∀ {x y z} → Dec (y ≤ 0#) → (¬ ¬ (x ≤ 0#) → x ≤ 0#) →
     (x + z) ≤ (y + z) → x ≤ y
   cancel-add {x} {y} {z} test stable h = amortized {x} {y} {z} test stable (amortize {x} {y} {z} (bottom z) h)
+
+-- Good-power closure alone suffices when it is available.
+module Closed
+  (incl : ∀ {a b} → a ≈ b → a ≤ b)
+  (chain : ∀ {a b c} → a ≤ b → b ≤ c → a ≤ c)
+  (add : ∀ a {b c} → b ≤ c → (a + b) ≤ (a + c))
+  (mul : ∀ a {b c} → b ≤ c → (a * b) ≤ (a * c))
+  (bottom : ∀ x → 0# ≤ x)
+  (natural : ∀ {i j} → (i × 1#) ≤ (j × 1#) → i N.≤ j)
+  (arch : ∀ x y → ¬ (y ≤ 0#) → ∃ λ r → x ≤ (r × y))
+  (close : ∀ {x y} → Good x y → x ≤ y) where
+
+  open WithUnit incl chain add mul bottom natural arch (λ _ h → close h) public
