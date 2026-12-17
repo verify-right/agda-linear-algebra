@@ -17,7 +17,7 @@ open import Data.Nat.Base using (zero; suc)
 open import Data.Fin.Base using (toℕ)
 open import Data.Fin.Properties using (_≟_; any?)
 open import Relation.Nullary using (yes; no; ¬_; ¬?)
-open import Relation.Binary.PropositionalEquality using (refl; sym; trans; cong; cong₂)
+open import Relation.Binary.PropositionalEquality using (refl; sym; trans; cong)
 open import Data.Empty using (⊥-elim)
 open import LinearAlgebra.Elimination isField _≟_ inverse using (Field; dot)
 open import Algebra.Bundles using (CommutativeRing)
@@ -56,14 +56,16 @@ enumerated = record
 module Compute (short : Shorter) where
   open Reconstruction (separate inverse short) elements enumerated public
 
-  -- Transport to a client with its own recursive trace definition.
-  module _ (T : ℕ → Fin q → Fin q) (base : ∀ x → T zero x ≡ 𝟘)
-    (step : ∀ n x → T (suc n) x ≡ x ⊕ T n (σ x)) where
-    private
-      agree : ∀ n x → T n x ≡ tr n x
-      agree zero x = base x
-      agree (suc n) x = trans (step n x) (cong (x ⊕_) (agree n (σ x)))
+-- Transport to a client with its own recursive trace definition.
+module _ (T : ℕ → Fin q → Fin q) (base : ∀ x → T zero x ≡ 𝟘)
+  (step : ∀ n x → T (suc n) x ≡ x ⊕ T n (σ x)) where
+  private
+    agree : ∀ n x → T n x ≡ tr n x
+    agree zero x = base x
+    agree (suc n) x = trans (step n x) (cong (x ⊕_) (agree n (σ x)))
 
-    transfer : ∀ x → dot elements (λ j → T (suc f) (dual j ⊗ x)) ≡ x
-    transfer x = trans (sum-cong-≋ {n = q} (λ j → cong (j ⊗_) (agree (suc f) (dual j ⊗ x))))
-      (reconstruct x)
+  transfer : ∀ {m} (b c : Fin m → Fin q) →
+    (∀ x → dot b (λ j → Tr (c j ⊗ x)) ≡ x) →
+    ∀ x → dot b (λ j → T (suc f) (c j ⊗ x)) ≡ x
+  transfer {m} b c h x = trans
+    (sum-cong-≋ {n = m} (λ j → cong (b j ⊗_) (agree (suc f) (c j ⊗ x)))) (h x)
