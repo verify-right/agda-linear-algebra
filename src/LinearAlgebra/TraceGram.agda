@@ -30,13 +30,13 @@ Independent : ∀ {m} → (Fin m → A) → Set
 Independent {m} b = ∀ (u v : Fin m → A) → (∀ i → Fixed (u i)) → (∀ i → Fixed (v i)) →
   sum (λ i → b i * u i) ≡ sum (λ i → b i * v i) → ∀ i → u i ≡ v i
 
-private
-  fixed-I : ∀ {m} (i j : Fin m) → Fixed (I i j)
-  fixed-I zero zero = σ1
-  fixed-I zero (s j) = σ0
-  fixed-I (s i) zero = σ0
-  fixed-I (s i) (s j) = fixed-I i j
+fixed-I : ∀ {m} (i j : Fin m) → Fixed (I i j)
+fixed-I zero zero = σ1
+fixed-I zero (s j) = σ0
+fixed-I (s i) zero = σ0
+fixed-I (s i) (s j) = fixed-I i j
 
+private
   tr-zero : ∀ n → tr n 0# ≡ 0#
   tr-zero Data.Nat.Base.zero = refl
   tr-zero (suc n) = trans (+-identityˡ _) (trans (cong (tr n) σ0) (tr-zero n))
