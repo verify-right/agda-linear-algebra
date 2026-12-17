@@ -98,6 +98,7 @@ private
 open import Data.Product.Base using (_×_; proj₂)
 import Data.Sum.Base
 import Data.Empty
+import Data.List.Base
 
 -- Pointwise indicators.
 private
@@ -136,3 +137,27 @@ count-up {n = n} A =
   (trans (sym (total-+ _ _ (PF.Finite.elements (space n))))
   (trans (PF.Finite.sum-cong (space n) (ind-up-same A))
   (trans (PF.Finite.sum-one (space n)) (size-space n))))
+
+-- The number of rows taking A to rank R, by cases.
+inner-same : ∀ {m n} (A : Matrix m n) R → Solve.rank A ≡ R →
+  Σ[ n ] (λ b → indicator (does (stacked-rank A b NP.≟ R))) ≡ q ℕ.^ R
+inner-same A R refl = count-same A
+
+inner-up : ∀ {m n} (A : Matrix m n) R → suc (Solve.rank A) ≡ R →
+  Σ[ n ] (λ b → indicator (does (stacked-rank A b NP.≟ R))) + q ℕ.^ Solve.rank A ≡ q ℕ.^ n
+inner-up A R refl = count-up A
+
+inner-zero : ∀ {m n} (A : Matrix m n) R → ¬ (Solve.rank A ≡ R) → ¬ (suc (Solve.rank A) ≡ R) →
+  Σ[ n ] (λ b → indicator (does (stacked-rank A b NP.≟ R))) ≡ 0
+inner-zero {n = n} A R ne₁ ne₂ = trans (PF.Finite.sum-cong (space n) zero-at) (total-zero (PF.Finite.elements (space n)))
+  where
+  total-zero : ∀ {X : Set} (xs : Data.List.Base.List X) → total (λ _ → 0) xs ≡ 0
+  total-zero Data.List.Base.[] = refl
+  total-zero (x Data.List.Base.∷ xs) = total-zero xs
+  zero-at : ∀ b → indicator (does (stacked-rank A b NP.≟ R)) ≡ 0
+  zero-at b = go (Fibres.reach? (A ᵀ) b) (stacked-rank A b NP.≟ R)
+    where
+    go : Dec (Fibres.Reachable (A ᵀ) b) → (d : Dec (stacked-rank A b ≡ R)) → indicator (does d) ≡ 0
+    go _ (no _) = refl
+    go (yes rch) (yes e) = Data.Empty.⊥-elim (ne₁ (trans (sym (step-same A (lookup b) (Equivalence.to (row-space-iff A b) rch))) e))
+    go (no nr) (yes e) = Data.Empty.⊥-elim (ne₂ (trans (sym (step-up A (lookup b) (λ f → nr (Equivalence.from (row-space-iff A b) f)))) e))
