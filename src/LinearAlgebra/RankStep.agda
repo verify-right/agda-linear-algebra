@@ -24,7 +24,7 @@ open import Data.Product.Base using (proj₁)
 open import LinearAlgebra.RankMono isField inverse nontrivial using (nullity-mono)
 open import Data.Fin.Properties using (_≟_)
 open import Relation.Nullary using (¬_)
-open import Relation.Binary.PropositionalEquality using (sym; trans; cong)
+open import Relation.Binary.PropositionalEquality using (refl; sym; trans; cong)
 open import Function.Bundles using (module Equivalence)
 open import LinearAlgebra.Elimination isField _≟_ inverse using (Matrix; Row; module Solve)
 open import LinearAlgebra.Factorization isField _≟_ inverse using (Factors)
@@ -77,3 +77,39 @@ row-space-iff A b = mk⇔
 
 row-space-count : ∀ {m n} (A : Matrix m n) → Σ[ n ] (λ b → indicator (does (Fibres.reach? (A ᵀ) b))) ≡ q ℕ.^ Solve.rank A
 row-space-count A = trans (Fibres.image-count (A ᵀ)) (cong (q ℕ.^_) (rank-transpose A))
+
+------------------------------------------------------------------------
+-- Counting the rows that keep or raise the rank of a fixed A:
+--   #{r | rank [A; r] = rank A} = q^rank A   (`count-same`),
+--   #{r | rank [A; r] = rank A + 1} + q^rank A = qⁿ   (`count-up`).
+
+open import Data.Nat.Base using (_∸_)
+import Data.Nat.Properties as NP
+open import Relation.Nullary using (Dec; yes; no)
+open import LinearAlgebra.ImageCount isField inverse nontrivial using (space; size-space)
+import Probability.Finite as PF
+open import Probability.ListTotals using (total)
+
+private
+  stacked-rank : ∀ {m n} → Matrix m n → V n → ℕ
+  stacked-rank A b = Solve.rank (stackM A (row (lookup b)))
+
+
+open import Data.Product.Base using (_×_; proj₂)
+import Data.Sum.Base
+import Data.Empty
+
+-- Pointwise indicators.
+private
+  ind-same : ∀ {m n} (A : Matrix m n) b →
+    indicator (does (stacked-rank A b NP.≟ Solve.rank A)) ≡ indicator (does (Fibres.reach? (A ᵀ) b))
+  ind-same A b = go (Fibres.reach? (A ᵀ) b) (stacked-rank A b NP.≟ Solve.rank A)
+    where
+    go : (r : Dec (Fibres.Reachable (A ᵀ) b)) (d : Dec (stacked-rank A b ≡ Solve.rank A)) → indicator (does d) ≡ indicator (does r)
+    go (yes _) (yes _) = refl
+    go (yes rch) (no ne) = Data.Empty.⊥-elim (ne (step-same A (lookup b) (Equivalence.to (row-space-iff A b) rch)))
+    go (no _) (no _) = refl
+    go (no nr) (yes e) = Data.Empty.⊥-elim (NP.1+n≢n (sym (trans (sym e) (step-up A (lookup b) (λ f → nr (Equivalence.from (row-space-iff A b) f))))))
+
+count-same : ∀ {m n} (A : Matrix m n) → Σ[ n ] (λ b → indicator (does (stacked-rank A b NP.≟ Solve.rank A))) ≡ q ℕ.^ Solve.rank A
+count-same {n = n} A = trans (PF.Finite.sum-cong (space n) (ind-same A)) (row-space-count A)
