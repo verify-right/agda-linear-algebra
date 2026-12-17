@@ -57,3 +57,37 @@ module _ (σ : Fin q → Fin q) (σ0 : σ 𝟘 ≡ 𝟘) (σ1 : σ 𝟙 ≡ 𝟙
     (λ h → Equivalence.to (T.criterion M) (unpack (Equivalence.to leg h)))
     (λ h → Equivalence.from leg (pack (Equivalence.from (T.criterion M) h)))
     where leg = stable⇔leg-zero σ M
+
+open import Data.Product.Properties using (,-injectiveʳ-UIP)
+open import Data.Nat.Properties using (≡-irrelevant; ≤-antisym; ≤-trans; ≤-reflexive)
+open import Relation.Binary.PropositionalEquality using (trans; cong)
+open import LinearAlgebra.ReducedEchelon isField nontrivial using (RREF; unique; at-pivot)
+open import LinearAlgebra.Elimination isField _≟_ inverse using (Kernel; dot)
+open import LinearAlgebra.Factorization isField _≟_ inverse using (factor)
+open import LinearAlgebra.RankTranspose isField inverse nontrivial
+  using (_ᵀ; Id; dot-row; dot-sym; rank-identity; rank-transpose; rank≤columns)
+open import LinearAlgebra.RankMono isField inverse nontrivial using (rank-factor)
+
+-- Natural-number equality has unique proofs by decidable equality.
+entrywise : (E F : RREF n a) → Factors (row E) (row F) → Factors (row F) (row E) →
+  ∀ i j → row E i j ≡ row F i j
+entrywise E F h g i j = cong (λ D → row D i j)
+  (,-injectiveʳ-UIP ≡-irrelevant (unique E F (unpack h) (unpack g)))
+
+full-row-rank : (M : Matrix a n) → (∀ v → Kernel (M ᵀ) v → ∀ i → v i ≡ 𝟘) →
+  Solve.rank M ≡ a
+full-row-rank {a} M trivial = trans (sym (rank-transpose M))
+  (≤-antisym (rank≤columns (M ᵀ)) (≤-trans (≤-reflexive (sym (rank-identity a)))
+    (rank-factor (M ᵀ) (Id a) (factor (M ᵀ) (Id a) λ v h i →
+      trans (dot-row i v) (trivial v h i)))))
+
+height : (M : Matrix a n) → proj₁ (form M) ≡ Solve.rank M
+height M = trans (sym (full-row-rank (basis M) trivial))
+  (≤-antisym (rank-factor M (basis M) (proj₂ (preserves M)))
+    (rank-factor (basis M) M (proj₁ (preserves M))))
+  where
+  open import LinearAlgebra.ReducedEchelon isField nontrivial using (pivot-column)
+  E = proj₂ (form M)
+  trivial : ∀ v → Kernel (basis M ᵀ) v → ∀ i → v i ≡ 𝟘
+  trivial v h i = trans (sym (at-pivot E v i))
+    (trans (dot-sym v ((basis M ᵀ) (pivot-column E i))) (h (pivot-column E i)))
