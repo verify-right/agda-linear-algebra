@@ -145,6 +145,8 @@ import LinearAlgebra.FieldIntegral
 import LinearAlgebra.FiniteFieldFrobenius
 import LinearAlgebra.FrobeniusEmbedding
 import LinearAlgebra.FrobeniusFixedField
+import LinearAlgebra.PrimeCharacteristic
+import LinearAlgebra.FrobeniusAdditive
 import LinearAlgebra.FiniteImageBound
 import LinearAlgebra.FixedField
 import LinearAlgebra.FlagTable
