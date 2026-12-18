@@ -35,6 +35,12 @@ import Matrix.CauchyBinet
 import Matrix.Compound
 import Matrix.Compound.BaseChange
 import Matrix.CompoundExample
+import Matrix.Evaluation
+import Matrix.CayleyHamilton
+import Matrix.CayleyHamiltonExample
+import Algebra.Polynomial.Base
+import Algebra.Polynomial.Congruence
+import Algebra.Polynomial.Degree
 import Matrix.Determinant
 import Matrix.Determinant.Sign
 import Matrix.Determinant.Transpose

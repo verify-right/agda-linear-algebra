@@ -10,6 +10,8 @@ counting).
 
 ## Main results
 
+See `docs/THEOREM-INDEX.md` for every module.
+
 | Module | Result |
 |---|---|
 | `LinearAlgebra.Elimination` | Gaussian elimination: echelon shape, kernel parametrization, `rank + nullity = n` |
@@ -18,6 +20,7 @@ counting).
 | `LinearAlgebra.RankTranspose` | rank factorization `A = C E`, `rank Aᵀ = rank A`, `rank I = k` |
 | `LinearAlgebra.RankMinors`, `Matrix.CauchyBinet` | rank by nonzero minors; right inverse of a matrix with nonzero determinant |
 | `Matrix.Compound`, `Matrix.Compound.BaseChange` | minors `det A_{I,J}`, Cauchy–Binet for arbitrary minors, `C_d(AB) = C_d(A) ⊛ C_d(B)`, identity and transpose laws, vanishing of wide minors, base change, Gram identity `det(AᵀA) = Σ_K det(A_K)²` |
+| `Matrix.CayleyHamilton`, `Matrix.Evaluation` | Cayley–Hamilton over a commutative ring; polynomials coprime to the characteristic polynomial are invertible at the matrix |
 | `LinearAlgebra.RankCertificate` | `Certificate A r`: factorization through `r` dimensions and a nonzero `r × r` minor give `rank A = r` |
 | `Matrix.Kronecker`, `Matrix.KroneckerVec` | mixed-product law, vectorization and Roth's column lemma |
 | `LinearAlgebra.TensorKernel` | `{C | A C = 0, C B = 0}` is parametrized by `ν(A) × ν(Bᵀ)` matrices |
