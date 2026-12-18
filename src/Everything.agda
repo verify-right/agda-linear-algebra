@@ -34,6 +34,8 @@ import Matrix.Adjugate
 import Matrix.CauchyBinet
 import Algebra.FiniteFree
 import Algebra.EuclideanDomain
+import Algebra.EuclideanMeasure
+import Algebra.EuclideanSmith
 import Algebra.GoldenInteger
 import Algebra.GoldenEuclid
 import Algebra.GoldenBridge
@@ -189,6 +191,7 @@ import LinearAlgebra.TraceExample
 import LinearAlgebra.TraceGram
 import LinearAlgebra.UnitTriangularInverse
 import Matrix.Block
+import Matrix.RingOperations
 import Matrix.Corner
 import Matrix.Determinant.Block
 import Matrix.Determinant.Hom
