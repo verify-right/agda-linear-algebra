@@ -49,9 +49,10 @@ open import Probability.ConstantFibreUnionBound using (incidence-bound)
 import Probability.Finite as PF
 open CommutativeRing Field using (0#; 1#)
 
+Nz : ∀ {M} → V M → Set
+Nz {M} v = ∃ λ i → lookup v i ≢ 0#
+
 private
-  Nz : ∀ {M} → V M → Set
-  Nz {M} v = ∃ λ i → lookup v i ≢ 0#
 
   all-filter : ∀ {A : Set} {P : A → Set} (p : A → Bool) (xs : List A) → (∀ x → p x ≡ true → P x) → All P (filterᵇ p xs)
   all-filter p [] h = []
@@ -91,12 +92,27 @@ private
   ind≤ zero = NP.≤-refl
   ind≤ (suc n) = Data.Nat.Base.s≤s Data.Nat.Base.z≤n
 
-module _ (m L : ℕ) (pred : V (suc m) → Bool) where
+-- Public data of the bound: all M × M matrices, the square-zero rank-L ones, and the bad ones.
+Mats : ∀ m → List (Mat (suc m))
+Mats m = PF.Finite.elements (PF.vectors≡ (space (suc m)) (suc m))
+
+-- #S = number of square-zero matrices of rank L.
+sizeS : ℕ → ℕ → ℕ
+sizeS m L = total (λ X → indicator (does (SZ? L X))) (Mats m)
+
+-- κ = q^{M−L} − 1.
+kappa : ℕ → ℕ → ℕ
+kappa m L = q ^ (suc m ∸ L) ∸ 1
+
+-- #bad: the members of S with a kernel vector in {v : pred v}.
+badCount : ∀ m L → (V (suc m) → Bool) → ℕ
+badCount m L pred = total (λ X → indicator (does (0 NP.<? total (λ v → indicator (does (Q? L X v))) (filterᵇ pred (Vs (suc m)))))) (Mats m)
+
+module _ (m L : ℕ) (pred : V (suc m) → Bool) (pred-nz : ∀ v → pred v ≡ true → Nz v) where
   private
     M = suc m
-    FM = PF.vectors≡ (space M) M
-    Xs = PF.Finite.elements FM
-    Bd = filterᵇ pred (Z M)
+    Xs = Mats m
+    Bd = filterᵇ pred (Vs M)
     k : Mat M → V M → ℕ
     k X v = indicator (does (Q? L X v))
     e0 : V M
@@ -104,14 +120,14 @@ module _ (m L : ℕ) (pred : V (suc m) → Bool) where
     e0nz : lookup e0 zero ≢ 0#
     e0nz e = nontrivial (trans (sym (Id-diag {M} zero)) (trans (sym (lookup∘tabulate (λ j → Id M j zero) zero)) e))
     P = total (λ X → k X e0) Xs
-    κ = q ^ (M ∸ L) ∸ 1
-    S = total (λ X → indicator (does (SZ? L X))) Xs
+    κ = kappa m L
+    S = sizeS m L
     bad : Mat M → ℕ
     bad X = indicator (does (0 NP.<? total (k X) Bd))
 
-  random-kernel-bound : total bad Xs * length (Z M) ≤ length Bd * (κ * S)
+  random-kernel-bound : badCount m L pred * length (Z (suc m)) ≤ length (filterᵇ pred (Vs (suc m))) * (kappa m L * sizeS m L)
   random-kernel-bound = NP.≤-trans
-    (incidence-bound Xs k Nz P hP (Z M) Bd (λ X → κ * indicator (does (SZ? L X))) bad (Z-nz M) (all-sub pred (Z-nz M)) hc hb)
+    (incidence-bound Xs k Nz P hP (Z M) Bd (λ X → κ * indicator (does (SZ? L X))) bad (Z-nz M) (all-filter pred (Vs M) pred-nz) hc hb)
     (NP.≤-reflexive (cong (length Bd *_) (total-scale κ (λ X → indicator (does (SZ? L X))) Xs)))
     where
     hP : ∀ v → Nz v → total (λ X → k X v) Xs ≡ P
