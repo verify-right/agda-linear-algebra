@@ -41,6 +41,8 @@ Modules of `agda-linear-algebra` with the first line of each module header; the 
 | Abel summation (first and second order) | `Algebra.AbelSummation.abel`, `abel₂` |
 | Trace form is bilinear: Tr(xy) = Σ xᵢ Gᵢⱼ yⱼ with Gᵢⱼ = Σₖₗ cᵢₗₖ cⱼₖₗ | `Algebra.FiniteFree.TraceForm.trace-form` |
 | Change of basis: Gram(f) = PᵀGP and disc f = det(P)²·disc e (P arbitrary) | `Algebra.FiniteFree.Discriminant.gram-change`, `disc-change` |
+| Companion matrix of a monic f annihilates f over any commutative ring, without Cayley–Hamilton | `Matrix.Companion.companion-annihilates`, `H-comm`, `C-left`, `C-right` |
+| Hankel matrices of u·Aᵏ·v have rank ≤ n over a finite field | `Matrix.HankelRank.hankel-factors`, `hankel-rank` |
 | rank by nonzero minors over a finite field | `LinearAlgebra.RankMinors` |
 
 Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Matrix.Krylov*`, `Algebra.Polynomial.RecurrenceSynthesis` and `LinearAlgebra.WideKernel`, `Algebra.{LagrangeIdentity,OrderedSums,SaturatedQuadratic,RationalOrder,AbelSummation,RangeSum}`, `Matrix.{DivisibilityBudget,UltrametricBound}`, `Certificate.IntervalSum` and `Combinatorics.InvolutionSum` are ported unchanged from `agda-math` (fc4e258). `agda-math`'s `Matrix.GramDeterminant` (det(AAᵀ) = Σ det(A^S)²) is not ported: it is `Matrix.Compound.gram-determinant` applied to Aᵀ. The univariate polynomial modules `Algebra.Polynomial.*` live in `agda-polynomial-algebra` (pinned d9a277b on branch atg12-recurrence, base fe8875a on origin/develop). `Matrix.Compound` is new.
@@ -278,6 +280,7 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Matrix.Krylov*`, `Alg
 
 | Module | Summary |
 |---|---|
+| `Matrix.Companion` | The companion matrix of a monic polynomial and f(C) = 0. |
 | `Matrix.HankelRank` | Hankel matrices of a matrix-generated sequence have rank at most n. |
 | `Matrix.HadamardField` | Orthogonal projection coefficients over ordered discrete fields, and |
 | `Matrix.Hadamard` | Hadamard's inequality for Gram determinants over ordered commutative |

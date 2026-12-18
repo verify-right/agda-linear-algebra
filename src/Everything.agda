@@ -223,3 +223,5 @@ import Algebra.FiniteFree.TraceForm
 import Algebra.FiniteFree.Discriminant
 import Matrix.HankelRank
 import Matrix.HankelRankExample
+import Matrix.Companion
+import Matrix.CompanionExample
