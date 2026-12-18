@@ -45,6 +45,13 @@ Modules of `agda-linear-algebra` with the first line of each module header; the 
 | Tr : K → F is F-linear and surjective (no division by d) | `LinearAlgebra.TraceSurjective.tr-add`, `tr-scale`, `tr-surjective` |
 | Artin–Schreier / additive Hilbert 90: Tr(Φx − x) = 0; Tr y = 0 ⇒ Φx − x = y (explicit x); solution sets are F-cosets | `LinearAlgebra.ArtinSchreier.trace-difference`, `solve`, `Fibre` |
 | Coordinates: T·D = 0, im D = ker T, ker D = F·[1] | `LinearAlgebra.ArtinSchreierMatrix.trace-after-difference`, `image-exact`, `kernel-scalar` |
+| σ-semilinear F(x) = A·σ(x): composition, iteration Aₙ = A σ(A)…σⁿ⁻¹(A), twisted basis change, det transport | `Semilinear.Matrix.compose`, `iterate`, `change`, `det-change`, `det-iterate` |
+| Every σ-semilinear map of free modules is x ↦ A·σ(x) for a unique A | `Semilinear.Map.represent`, `rep-act` |
+| Iteration commutes with tensor products and direct sums | `Semilinear.Tensor.pow-⊗`, `pow-⊕` |
+| Cyclic descent: F_A^d = id ⟺ A·σ(A)·…·σ^(d−1)(A) = I (σ^d = id) | `Semilinear.Cocycle.cocycle`, `from-cocycle` |
+| Invertibility does not imply descent: A = [[0,1],[ω,0]] over 𝔽₄ | `Semilinear.CocycleF4.no-descent` |
+| Smith normal form over an effective Euclidean domain: U·A·V = D diagonal with a divisibility chain | `Algebra.EuclideanSmith.smith`, `chain`, `off-diagonal` |
+| Instances: ℤ with the absolute value, F[X] with the degree | `Integer.EuclideanInstance.measure`, `Algebra.PolynomialEuclidean.measure` |
 | Trace form is bilinear: Tr(xy) = Σ xᵢ Gᵢⱼ yⱼ with Gᵢⱼ = Σₖₗ cᵢₗₖ cⱼₖₗ | `Algebra.FiniteFree.TraceForm.trace-form` |
 | Change of basis: Gram(f) = PᵀGP and disc f = det(P)²·disc e (P arbitrary) | `Algebra.FiniteFree.Discriminant.gram-change`, `disc-change` |
 | Companion matrix of a monic f annihilates f over any commutative ring, without Cayley–Hamilton | `Matrix.Companion.companion-annihilates`, `H-comm`, `C-left`, `C-right` |
@@ -207,6 +214,19 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Matrix.Krylov*`, `Alg
 | `LinearAlgebra.FrobeniusTrace` | The trace Σ_{i<d} x^(q^i): additivity, fixed values, polynomial of degree q^(d−1). |
 | `LinearAlgebra.TraceSurjective` | The trace K → F is F-linear and surjective. |
 | `LinearAlgebra.ArtinSchreier` | Additive Hilbert 90 with an explicit solution; fibres of Φ − id are F-cosets. |
+| `Semilinear.Map` | Semilinear maps of free modules and their matrix representation. |
+| `Semilinear.Matrix` | The matrix calculus of semilinear maps: composition, iteration, basis change, determinants. |
+| `Semilinear.Tensor` | Tensor products and direct sums of semilinear maps; the block sum with its product law. |
+| `Semilinear.Cocycle` | Finite cyclic descent is equivalent to the cocycle condition on the iterate matrix. |
+| `Semilinear.CocycleF4` | An invertible matrix over 𝔽₄ whose semilinear map has no descent datum. |
+| `Algebra.EuclideanMeasure` | Conditions on a Euclidean measure needed for Smith normal form. |
+| `Algebra.EuclideanSmith` | Smith normal form over an effective Euclidean domain. |
+| `Algebra.PolynomialEuclidean` | F[X] as an effective Euclidean domain; Smith form over it. |
+| `Algebra.PolynomialSmithExample` | The Smith form of [[X, 1], [X², X]] over 𝔽₂. |
+| `Algebra.F4` | The field 𝔽₄ on Fin 4, with its laws decided by evaluation. |
+| `Integer.EuclideanInstance` | ℤ as an effective Euclidean domain; the integer Smith form as an instance. |
+| `Integer.EuclideanSmithExample` | The Smith form of [[2, 4], [6, 8]] from the generic algorithm. |
+| `Matrix.RingOperations` | Elementary row and column pairs over a commutative ring. |
 | `LinearAlgebra.ArtinSchreierF4` | Executable regression for 𝔽₂ ⊂ 𝔽₄: Tr 1 = 0, Tr ω = 1, matrices D and T, solutions of x² + x = 1. |
 | `LinearAlgebra.ArtinSchreierMatrix` | Artin–Schreier exactness for the coordinate matrices of Φ − id and Tr. |
 | `LinearAlgebra.FiniteImageBound.fixed-image-equivalence` | An injection from `Fin q` onto a decidable predicate subset, given a distinct-root bound of `q`. |
