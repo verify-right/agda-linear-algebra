@@ -18,7 +18,12 @@ module LinearAlgebra.SquareZeroSymmetry {q : ℕ}
 open import Data.Nat.Base using (ℕ)
 open import Data.Fin.Properties using (_≟_)
 open import Relation.Nullary using (does)
-open import Relation.Binary.PropositionalEquality using (refl; sym; trans; cong)
+open import Relation.Binary.PropositionalEquality using (refl; sym; trans; cong; subst)
+open import Data.Fin.Base using (Fin)
+open import Data.Vec.Base using (lookup)
+open import Data.Vec.Properties using (tabulate∘lookup; tabulate-cong)
+open import Data.Product.Base using (_,_)
+open import LinearAlgebra.Transitive isField inverse nontrivial using (transitive)
 open import Algebra.Bundles using (CommutativeRing)
 open import LinearAlgebra.Elimination isField _≟_ inverse using (Matrix; Field)
 open import LinearAlgebra.ImageCount isField inverse nontrivial using (V; space; _∙_)
@@ -26,6 +31,7 @@ open import LinearAlgebra.RankTranspose isField inverse nontrivial using (Id)
 open import LinearAlgebra.TensorKernel isField inverse nontrivial using (_≈_)
 open import LinearAlgebra.MatrixVec isField inverse nontrivial using (Mat; cj; cj-cj)
 open import LinearAlgebra.SquareZero isField inverse nontrivial using (Q; Q?; Q-conj; Q-conj⁻¹; acts)
+open CommutativeRing Field using (0#)
 open import Counting.Finite using (indicator; does-⇔)
 open import Probability.FixedWeight using (count; total)
 import Probability.Finite as PF
@@ -46,3 +52,13 @@ count-acts {M} g h GH HG L v = trans
   _≟X_ = PF.Finite._≟_ FM
   once′ : ∀ X → count (λ Y → does (Y ≟X X)) Xs ≡ 1
   once′ X = trans (Probability.FixedWeight.count-cong (λ Y → PF.Finite.does-sym FM Y X) Xs) (PF.Finite.once FM X)
+
+-- All nonzero vectors kill the same number of square-zero matrices of rank L.
+count-nonzero : ∀ {M} L (v w : V M) (i j : Fin M) → lookup v i ≢ 0# → lookup w j ≢ 0# →
+  total (λ X → indicator (does (Q? L X w))) (PF.Finite.elements (PF.vectors≡ (space M) M))
+  ≡ total (λ X → indicator (does (Q? L X v))) (PF.Finite.elements (PF.vectors≡ (space M) M))
+count-nonzero L v w i j vi wj with transitive i j (lookup v) (lookup w) vi wj
+... | g , h , (GH , HG) , act-eq =
+  subst (λ u → total (λ X → indicator (does (Q? L X u))) Xs ≡ total (λ X → indicator (does (Q? L X v))) Xs)
+    (trans (tabulate-cong act-eq) (tabulate∘lookup w)) (count-acts g h GH HG L v)
+  where Xs = PF.Finite.elements (PF.vectors≡ (space _) _)
