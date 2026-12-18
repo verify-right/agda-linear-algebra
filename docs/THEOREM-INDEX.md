@@ -39,6 +39,12 @@ Modules of `agda-linear-algebra` with the first line of each module header; the 
 | Ultrametric bound for sums and matrix–vector products | `Matrix.UltrametricBound.sum-bound`, `mulVec-bound` |
 | Interval enclosure of linear combinations, certificate checker | `Certificate.IntervalSum.combination-sound`, `check-sound` |
 | Abel summation (first and second order) | `Algebra.AbelSummation.abel`, `abel₂` |
+| Fix(x ↦ x^q) on K equals the embedded base field F (root bound for X^q − X) | `LinearAlgebra.FrobeniusFixedField.fixed-preimage`, `fixed-equivalence` |
+| q = p^k, p·1 = 0 ⇒ x ↦ x^q is additive and multiplicative; Φ^d = id | `LinearAlgebra.FrobeniusAdditive.Φ-add`, `Φ-mul`, `Φᵈ` |
+| Trace polynomial Σ_{i<d} X^(q^i) has degree q^(d−1) | `LinearAlgebra.FrobeniusTrace.Tpoly-degree`, `eval-Tpoly` |
+| Tr : K → F is F-linear and surjective (no division by d) | `LinearAlgebra.TraceSurjective.tr-add`, `tr-scale`, `tr-surjective` |
+| Artin–Schreier / additive Hilbert 90: Tr(Φx − x) = 0; Tr y = 0 ⇒ Φx − x = y (explicit x); solution sets are F-cosets | `LinearAlgebra.ArtinSchreier.trace-difference`, `solve`, `Fibre` |
+| Coordinates: T·D = 0, im D = ker T, ker D = F·[1] | `LinearAlgebra.ArtinSchreierMatrix.trace-after-difference`, `image-exact`, `kernel-scalar` |
 | Trace form is bilinear: Tr(xy) = Σ xᵢ Gᵢⱼ yⱼ with Gᵢⱼ = Σₖₗ cᵢₗₖ cⱼₖₗ | `Algebra.FiniteFree.TraceForm.trace-form` |
 | Change of basis: Gram(f) = PᵀGP and disc f = det(P)²·disc e (P arbitrary) | `Algebra.FiniteFree.Discriminant.gram-change`, `disc-change` |
 | Companion matrix of a monic f annihilates f over any commutative ring, without Cayley–Hamilton | `Matrix.Companion.companion-annihilates`, `H-comm`, `C-left`, `C-right` |
@@ -194,6 +200,14 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Matrix.Krylov*`, `Alg
 | `LinearAlgebra.EffectiveFiniteExtension.Extension` | Explicit field embedding and linear coordinates for an extension of size `q ^ d`. |
 | `LinearAlgebra.FiniteFieldFrobenius.frobenius` | Every element `x` of a field with `q` elements satisfies `x^q = x`; constructive port of `Algebra.FiniteField.Frobenius.frobenius`. |
 | `LinearAlgebra.FrobeniusEmbedding.embedded-fixed` | Every element in an embedded field of size `q` is fixed by the extension field's `q`-power map. |
+| `LinearAlgebra.FieldIntegral.integral` | A commutative ring with inverses of nonzero elements has no zero divisors. |
+| `LinearAlgebra.FrobeniusFixedField` | The q-power fixed points of a finite extension are exactly the embedded base field. |
+| `LinearAlgebra.PrimeCharacteristic` | Characteristic data q = p^k, p·1 = 0 for an extension (explicit hypothesis). |
+| `LinearAlgebra.FrobeniusAdditive` | x ↦ x^q is a ring endomorphism of K with Φ^d = id. |
+| `LinearAlgebra.FrobeniusTrace` | The trace Σ_{i<d} x^(q^i): additivity, fixed values, polynomial of degree q^(d−1). |
+| `LinearAlgebra.TraceSurjective` | The trace K → F is F-linear and surjective. |
+| `LinearAlgebra.ArtinSchreier` | Additive Hilbert 90 with an explicit solution; fibres of Φ − id are F-cosets. |
+| `LinearAlgebra.ArtinSchreierMatrix` | Artin–Schreier exactness for the coordinate matrices of Φ − id and Tr. |
 | `LinearAlgebra.FiniteImageBound.fixed-image-equivalence` | An injection from `Fin q` onto a decidable predicate subset, given a distinct-root bound of `q`. |
 | `LinearAlgebra.FiniteTrace` |  |
 | `LinearAlgebra.FixedField` | Compare fixed scalars by their underlying values. Equality of evidence |
