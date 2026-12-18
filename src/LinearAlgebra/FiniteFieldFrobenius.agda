@@ -53,17 +53,9 @@ open import Algebra.Properties.CommutativeMonoid.Sum *-commutativeMonoid
   using (sum-permute; sum-replicate-zero; ∑-distrib-+; sum-cong-≋)
   renaming (sum to prod)
 
-private
-  integral : ∀ {a b} → a ≢ 0# → b ≢ 0# → a * b ≢ 0#
-  integral {a} {b} a≢0 b≢0 ab≡0 = a≢0 (begin
-    a                ≡⟨ sym (*-identityʳ a) ⟩
-    a * 1#           ≡⟨ cong (a *_) (sym (proj₂ (inverse b b≢0))) ⟩
-    a * (b * b′)     ≡⟨ sym (*-assoc a b b′) ⟩
-    (a * b) * b′     ≡⟨ cong (_* b′) ab≡0 ⟩
-    0# * b′          ≡⟨ zeroˡ b′ ⟩
-    0#               ∎)
-    where b′ = proj₁ (inverse b b≢0)
+open import LinearAlgebra.FieldIntegral isField inverse using (integral)
 
+private
   -- a · P = P with P ≠ 0 forces a = 1.
   cancel : ∀ {a p} → p ≢ 0# → a * p ≡ p → a ≡ 1#
   cancel {a} {p} p≢0 e = begin

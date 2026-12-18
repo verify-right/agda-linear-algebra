@@ -141,6 +141,7 @@ import LinearAlgebra.CyclicTrace
 import LinearAlgebra.EffectiveFiniteExtension
 import LinearAlgebra.DataDuality
 import LinearAlgebra.FiniteTrace
+import LinearAlgebra.FieldIntegral
 import LinearAlgebra.FiniteFieldFrobenius
 import LinearAlgebra.FrobeniusEmbedding
 import LinearAlgebra.FiniteImageBound
