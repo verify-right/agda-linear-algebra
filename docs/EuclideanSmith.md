@@ -56,4 +56,15 @@ The algorithm returns nonzero pivots, but cannot choose among associates: over �
 
 Over ℤ the units are ±1 and P is positivity ([SmithPositive](../src/Integer/SmithPositive.agda)): `smith-normal positive` returns diag(2, 4) on [[2,4],[6,8]], with its certificate checked by evaluation.
 
+## Uniqueness of the invariant factors
+
+Smith forms are not unique as matrices, but their pivots are determined up to units. The proof is by **determinantal divisors** ([SmithDivisors](../src/Algebra/SmithDivisors.agda)). Write prefix k = d₀·d₁·…·d_{k−1}, the product of the first k pivots, and 0 past the rank. Then prefix k is a greatest common divisor of the k × k minors of A:
+
+- **it divides them all** (`Divisors.divides`). A k × k minor of A = X·D·Y is a compression L·D·R, which the Cauchy–Binet formula expands into a sum of terms, each a product of k entries taken from k distinct rows of D in increasing order. The i-th pivot divides every entry of D from row i on (`row`), so each term is divisible by d₀·…·d_{k−1} (`terms`), and so is the sum (`compression`).
+- **every common divisor divides it** (`Divisors.greatest`). The leading k × k minor of a Smith form is exactly prefix k (`leading`, by repeated block expansion along the corner), and it is a compression of A, so any common divisor of the minors divides it (`transport`).
+
+A gcd depends only on the matrix. Hence two Smith forms of one matrix have prefix products that divide each other — they are associates (`associate`). Taking ratios, the invariant factors themselves are determined up to units.
+
+This reuses the generic Cauchy–Binet formula of `Matrix.CauchyBinet` and the minors of `Matrix.Compound`; both were already stated over an arbitrary commutative ring.
+
 ## Relation to `Integer.Smith`

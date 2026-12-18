@@ -52,6 +52,7 @@ Modules of `agda-linear-algebra` with the first line of each module header; the 
 | Invertibility does not imply descent: A = [[0,1],[ω,0]] over 𝔽₄ | `Semilinear.CocycleF4.no-descent` |
 | Smith normal form over an effective Euclidean domain: U·A·V = D diagonal with a divisibility chain | `Algebra.EuclideanSmith.smith`, `chain`, `off-diagonal` |
 | Pivots normalized by units: the integer form comes out positive | `Algebra.EuclideanSmithNormal.smith-normal`, `Integer.SmithPositive.positive` |
+| The product of the first k pivots is a gcd of the k × k minors; invariant factors unique up to units | `Algebra.SmithDivisors.Divisors.divides`, `greatest`, `associate` |
 | Instances: ℤ with the absolute value, F[X] with the degree | `Integer.EuclideanInstance.measure`, `Algebra.PolynomialEuclidean.measure` |
 | Trace form is bilinear: Tr(xy) = Σ xᵢ Gᵢⱼ yⱼ with Gᵢⱼ = Σₖₗ cᵢₗₖ cⱼₖₗ | `Algebra.FiniteFree.TraceForm.trace-form` |
 | Change of basis: Gram(f) = PᵀGP and disc f = det(P)²·disc e (P arbitrary) | `Algebra.FiniteFree.Discriminant.gram-change`, `disc-change` |
@@ -222,6 +223,7 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Matrix.Krylov*`, `Alg
 | `Semilinear.CocycleF4` | An invertible matrix over 𝔽₄ whose semilinear map has no descent datum. |
 | `Algebra.EuclideanMeasure` | Conditions on a Euclidean measure needed for Smith normal form. |
 | `Algebra.EuclideanSmith` | Smith normal form over an effective Euclidean domain. |
+| `Algebra.SmithDivisors` | Determinantal divisors; uniqueness of the invariant factors. |
 | `Algebra.EuclideanSmithNormal` | Normalizing the pivots by units against a chosen predicate. |
 | `Integer.SmithPositive` | The integer Smith form with positive pivots, from the generic algorithm. |
 | `Algebra.PolynomialEuclidean` | F[X] as an effective Euclidean domain; Smith form over it. |
