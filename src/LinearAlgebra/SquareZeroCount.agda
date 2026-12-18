@@ -138,3 +138,56 @@ module _ (M L : ℕ) (d0 : RREF M L) where
     wEq : tabulate (λ l → tabulate (λ j → (mat Y ∙ SE E) j l)) ≡ W
     wEq = vec-ext (λ l → trans (lookup∘tabulate _ l) (vec-ext (λ j → trans (lookup∘tabulate _ j)
       (trans (∙-congˡ (SE E) e j l) (XSE (Wt W) (row E) Lc (SE E) LcC (E-SE E) j l)))))
+
+  open import LinearAlgebra.ReducedEchelon.Finite isField inverse nontrivial using (height; preserves)
+  open import LinearAlgebra.ReducedEchelon.Existence isField nontrivial _≟_ inverse using (form)
+  open import LinearAlgebra.ReducedEchelon.Transport isField nontrivial _≟_ inverse using (basis)
+  open import LinearAlgebra.ImageCount isField inverse nontrivial using (module Product)
+
+  -- Every X of rank L has a reduced echelon matrix of height L with its row space.
+  exists-same : ∀ (X : Matrix M M) → Solve.rank X ≡ L → Σ (RREF M L) (Same X)
+  exists-same X rk = subst (λ k → Σ (RREF M k) (Same X)) (trans (height X) rk) (proj₂ (form X) , preserves X)
+
+  -- Square-zero matrices of rank L come from admissible pairs.
+  pf : ∀ X → pA X ≡ true → fmap (hmap X) ≡ X × qB (hmap X) ≡ true
+  pf X px = fm , qx
+    where
+    sz = true⇒ (SZ? L X) px
+    hz = proj₁ (SZ-elim X sz)
+    rkX = proj₂ (SZ-elim X sz)
+    ex = exists-same (mat X) rkX
+    E′ = find d0 (mat X)
+    same′ = find-same d0 (mat X) (proj₁ ex) (proj₂ ex)
+    Fm = proj₁ (proj₁ same′)
+    xe : ∀ i j → mat X i j ≡ (Fm ∙ row E′) i j
+    xe i j = proj₂ (proj₁ same′) i j
+    C : Matrix M L
+    C = mat X ∙ SE E′
+    cF : C ≈ Fm
+    cF = ≈-trans (∙-congˡ (SE E′) (λ i j → xe i j)) (≈-trans (∙-assoc Fm (row E′) (SE E′)) (≈-trans (∙-congʳ Fm (E-SE E′)) (Id-right Fm)))
+    xc : mat X ≈ C ∙ row E′
+    xc = ≈-trans (λ i j → xe i j) (≈-sym (∙-congˡ (row E′) cF))
+    rkC : Solve.rank C ≡ L
+    rkC = NP.≤-antisym (rank≤columns C) (NP.≤-trans (NP.≤-reflexive (trans (sym rkX) (rank-cong xc))) (Product.rank-productʳ C (row E′)))
+    LcP = left-inverse C (nullity-zero C rkC)
+    Lc = proj₁ LcP
+    LcC = proj₂ LcP
+    xx0 : ∀ i j → ((C ∙ row E′) ∙ (C ∙ row E′)) i j ≡ 0#
+    xx0 i j = trans (∙-congˡ (C ∙ row E′) (≈-sym xc) i j) (trans (∙-congʳ (mat X) (≈-sym xc) i j) (hz i j))
+    ec0 : ∀ i l → (row E′ ∙ C) i l ≡ 0#
+    ec0 = square-zero⇒ C (row E′) Lc (SE E′) LcC (E-SE E′) xx0
+    W′ : Vec (V M) L
+    W′ = tabulate (λ l → tabulate (λ j → C j l))
+    WtC : Wt W′ ≈ C
+    WtC i l = trans (cong (λ r → lookup r i) (lookup∘tabulate _ l)) (lookup∘tabulate _ i)
+    fm : fmap (hmap X) ≡ X
+    fm = trans (unmat-cong (≈-trans (∙-congˡ (row E′) WtC) (≈-sym xc))) (unmat-mat X)
+    kerW : ∀ l → Kernel (row E′) (lookup (lookup W′ l))
+    kerW l i = trans (dot-cong (row E′ i) (λ j → trans (cong (λ r → lookup r j) (lookup∘tabulate _ l)) (lookup∘tabulate _ j))) (ec0 i l)
+    rkW : Solve.rank (matR W′) ≡ L
+    rkW = trans (sym (rank-transpose (matR W′))) (trans (rank-cong (λ i l → WtC i l)) rkC)
+    qx : qB (hmap X) ≡ true
+    qx = and-intro (⇒true (rowsKer? E′ W′) kerW) (⇒true (rank? W′) rkW)
+      where
+      and-intro : ∀ {a b} → a ≡ true → b ≡ true → (a ∧ b) ≡ true
+      and-intro refl refl = refl
