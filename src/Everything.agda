@@ -32,6 +32,10 @@ import LinearAlgebra.TensorKernel
 import LinearAlgebra.TensorKernelNullity
 import Matrix.Adjugate
 import Matrix.CauchyBinet
+import Algebra.FiniteFree
+import Algebra.QuadraticAlgebra
+import Algebra.QuadraticAlgebraExample
+import Matrix.Determinant.Two
 import Matrix.Compound
 import Matrix.Compound.BaseChange
 import Matrix.CompoundExample

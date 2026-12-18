@@ -16,6 +16,11 @@ Modules of `agda-linear-algebra` with the first line of each module header; the 
 | det(AᵀA) = Σ_K det(A_K)² (Gram identity) | `Matrix.Compound.gram-determinant` |
 | Cayley–Hamilton: χ_A(A) = 0 over a commutative ring | `Matrix.CayleyHamilton.cayley-hamilton` |
 | 1 = s·p + t·χ implies s(A) is a left inverse of p(A) | `Matrix.CayleyHamilton.coprime-inverse` |
+| Regular representation: M(a⊙b) = M a · M b, M 1 = I, a ↦ M a linear | `Algebra.FiniteFree.M-mul`, `M-one`, `M-+`, `M-scale` |
+| Tr(a+b) = Tr a + Tr b; N(a⊙b) = N a · N b; N 1 = 1 | `Algebra.FiniteFree.trace-+`, `norm-mul`, `norm-one` |
+| N a invertible ⇒ a is invertible (adjugate formula) | `Algebra.FiniteFree.unit-criterion` |
+| det of a 2 × 2 matrix | `Matrix.Determinant.Two.det-2` |
+| Quadratic algebra θ² = Aθ + B: Tr(u+vθ) = 2u + Av, N = u² + Auv − Bv², z·z̄ = N, N z̄ = N z, disc = A² + 4B | `Algebra.QuadraticAlgebra.trace-quad`, `norm-quad`, `conj-product₀`, `conj-product₁`, `norm-conj`, `disc-quad` |
 | rank by nonzero minors over a finite field | `LinearAlgebra.RankMinors` |
 
 Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Algebra.Polynomial.Base`, `Congruence` and `Degree` are ported unchanged from `agda-math` (fc4e258). `Matrix.Compound` is new.
@@ -26,6 +31,8 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Algebra.Polynomial.Ba
 
 | Module | Summary |
 |---|---|
+| `Algebra.QuadraticAlgebra` | Quadratic algebras R[θ]/(θ² − Aθ − B) as finite free algebras. |
+| `Algebra.FiniteFree` | The regular representation of a finite free commutative algebra. |
 | `Algebra.Alternating` | Alternating and symmetric functions of words. |
 | `Algebra.Polynomial.Base` | Univariate polynomials with coefficient-level equality. |
 | `Algebra.Polynomial.Congruence` | Congruences of polynomials, quotient rings A[X]/(f) and the Chinese |
@@ -232,6 +239,7 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Algebra.Polynomial.Ba
 
 | Module | Summary |
 |---|---|
+| `Matrix.Determinant.Two` | The determinant of a 2 × 2 matrix: det M = M₀₀ M₁₁ − M₀₁ M₁₀. |
 | `Matrix.Adjugate` | Cofactors and the adjugate over a commutative ring. |
 | `Matrix.Block` | Elementary operations on two rows (or columns) p ≠ q of a matrix, |
 | `Matrix.CauchyBinet` | The Cauchy–Binet formula. |
