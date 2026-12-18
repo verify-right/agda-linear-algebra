@@ -140,6 +140,8 @@ import LinearAlgebra.ConditionalInformationF2
 import LinearAlgebra.CyclicTrace
 import LinearAlgebra.DataDuality
 import LinearAlgebra.FiniteTrace
+import LinearAlgebra.FiniteFieldFrobenius
+import LinearAlgebra.FiniteImageBound
 import LinearAlgebra.FixedField
 import LinearAlgebra.FlagTable
 import LinearAlgebra.FrobeniusCore

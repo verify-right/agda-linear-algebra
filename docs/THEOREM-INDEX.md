@@ -191,6 +191,8 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Matrix.Krylov*`, `Alg
 | `LinearAlgebra.Factorization` | Linear factorization through a matrix: G = F·S iff ker S ⊆ ker G. |
 | `LinearAlgebra.FactorizationTorsor` | Full-rank factorizations of a matrix differ by GL_r (atg_11_2 §2 B). |
 | `LinearAlgebra.FiniteFieldTransport` | Every finite field is a field on Fin q. |
+| `LinearAlgebra.FiniteFieldFrobenius.frobenius` | Every element `x` of a field with `q` elements satisfies `x^q = x`; constructive port of `Algebra.FiniteField.Frobenius.frobenius`. |
+| `LinearAlgebra.FiniteImageBound.fixed-image-equivalence` | An injection from `Fin q` onto a decidable predicate subset, given a distinct-root bound of `q`. |
 | `LinearAlgebra.FiniteTrace` |  |
 | `LinearAlgebra.FixedField` | Compare fixed scalars by their underlying values. Equality of evidence |
 | `LinearAlgebra.FlagTable` | Nonnegativity of the two-flag table over a finite field 𝔽_q. |
