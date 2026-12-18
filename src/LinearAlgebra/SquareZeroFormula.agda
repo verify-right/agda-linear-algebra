@@ -26,11 +26,12 @@ open import Data.List.Base using (List; length; cartesianProduct)
 open import Data.Fin.Properties using (_≟_)
 open import Data.Product.Base using (_,_; _×_; proj₁; proj₂)
 open import Data.Integer.Base as ℤ using (ℤ; +_; _*_)
+open import Data.Nat.Base using (_∸_)
 import Data.Integer.Properties as ZP
 open import Data.Integer.Tactic.RingSolver using (solve-∀)
 open import Relation.Nullary using (does)
-open import Relation.Binary.PropositionalEquality using (refl; sym; trans; cong; cong₂)
-open import LinearAlgebra.Elimination isField _≟_ inverse using (Solve)
+open import Relation.Binary.PropositionalEquality using (refl; sym; trans; cong; cong₂; subst)
+open import LinearAlgebra.Elimination isField _≟_ inverse using (module Solve)
 open import LinearAlgebra.ImageCount isField inverse nontrivial using (V; space)
 open import LinearAlgebra.RankCount isField inverse nontrivial using (N)
 open import LinearAlgebra.RankCountClosed isField inverse nontrivial using (F)
@@ -79,3 +80,55 @@ module _ (m L : ℕ) (d0 : RREF (suc m) L) where
   -- #S = Σ_{(E,W)} [W ∈ ker E, rank W = L].
   sizeS≡pairs : total (λ X → indicator (does (SZ? L X))) (PF.Finite.elements (PF.vectors≡ (space (suc m)) (suc m))) ≡ total (λ b → if qB M L d0 b then 1 else 0) ys
   sizeS≡pairs = PB.partial-bijection-sum (λ _ → 1) xs ys (λ a → once′ FA a) ey
+
+  private
+    ind-∧ : ∀ a b → (if (a ∧ b) then 1 else 0) ≡ (if a then (if b then 1 else 0) else 0)
+    ind-∧ true b = refl
+    ind-∧ false b = refl
+
+    total-const : ∀ {X : Set} (c : ℕ) (zs : List X) → total (λ _ → c) zs ≡ length zs ℕ.* c
+    total-const c Data.List.Base.[] = refl
+    total-const c (z Data.List.Base.∷ zs) = cong (c ℕ.+_) (total-const c zs)
+
+    ν≡ : ∀ (E : RREF M L) → Solve.nullity (row E) ≡ M ∸ L
+    ν≡ E = trans (sym (NP.m+n∸m≡n L (Solve.nullity (row E)))) (cong (_∸ L) (trans (cong (ℕ._+ Solve.nullity (row E)) (sym (rank-row E))) (Solve.rank-nullity (row E))))
+
+    c : ℕ
+    c = N L (M ∸ L) L
+
+    -- For fixed E the inner sum over W is N L (M−L) L.
+    inner : ∀ E → total (λ W → if qB M L d0 (E , W) then 1 else 0) Ws ≡ c
+    inner E = trans (total-cong (λ W → ind-∧ (does (rowsKer? M L d0 E W)) (does (rank? M L d0 W))) Ws)
+      (trans (kernel-rows-count (row E) L L) (cong (λ ν → N L ν L) (ν≡ E)))
+
+  sizeS-count : total (λ X → indicator (does (SZ? L X))) xs ≡ rref-count M L ℕ.* c
+  sizeS-count = trans sizeS≡pairs (trans (total-cartesian (λ b → if qB M L d0 b then 1 else 0) Es Ws)
+    (trans (total-cong inner Es) (trans (total-const c Es) (cong (ℕ._* c) (rref-cardinality M L)))))
+
+  -- N_{M,L}·|GL_L| = ∏(q^M − q^i)·∏(q^{M−L} − q^i) over ℤ.
+  square-zero-count : + (total (λ X → indicator (does (SZ? L X))) xs) * F L L ≡ F M L * F (M ∸ L) L
+  square-zero-count = trans (cong (λ t → + t * F L L) sizeS-count)
+    (trans (cong (_* F L L) (ZP.pos-* (rref-count M L) c))
+      (trans (ring (+ rref-count M L) (+ c) (F L L))
+        (cong₂ _*_ (grassmann-count M L) (full-row L (M ∸ L)))))
+    where
+    ring : ∀ a b f → (a * b) * f ≡ (a * f) * b
+    ring = solve-∀
+
+-- A reduced echelon shape of height L exists in M columns when L ≤ M: pivots first, then free zero columns.
+open import Data.Vec.Base using (replicate)
+open import LinearAlgebra.ReducedEchelon.Shape (Fin q) using (pivot; free) renaming ([] to nil)
+open import Data.Nat.Base using (_+_; _≤_)
+
+private
+  idShape : ∀ L → RREF L L
+  idShape zero = nil
+  idShape (suc L) = pivot (idShape L)
+
+  padShape : ∀ L j → RREF (L + j) L
+  padShape L zero = subst (λ n → RREF n L) (sym (NP.+-identityʳ L)) (idShape L)
+  padShape L (suc j) = subst (λ n → RREF n L) (sym (NP.+-suc L j)) (free (replicate L 𝟘) (padShape L j))
+
+default-shape : ∀ L M → L ≤ M → RREF M L
+default-shape L M le with NP.m≤n⇒∃[o]m+o≡n le
+... | j , refl = padShape L j
