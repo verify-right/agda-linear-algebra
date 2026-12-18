@@ -36,6 +36,7 @@ import Algebra.FiniteFree
 import Algebra.EuclideanDomain
 import Algebra.EuclideanMeasure
 import Algebra.EuclideanSmith
+import Algebra.EuclideanSmithNormal
 import Algebra.PolynomialEuclidean
 import Algebra.PolynomialSmithExample
 import Algebra.GoldenInteger
@@ -131,6 +132,7 @@ import Integer.SaturationLaws
 import Integer.Smith
 import Integer.EuclideanInstance
 import Integer.EuclideanSmithExample
+import Integer.SmithPositive
 import Integer.SmithDivisors
 import Integer.SmithPrefix
 import Integer.SmithUnique
