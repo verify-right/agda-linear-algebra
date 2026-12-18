@@ -26,7 +26,6 @@ open import Algebra.GoldenEuclid using (N; N-mul)
 open import Data.Nat.Base as ℕ using (ℕ; zero; suc; _≤_; _<_; z≤n; s≤s)
 import Data.Nat.Properties as ℕP
 open import Data.Nat.Induction using (<-rec)
-open import Data.Nat.Tactic.RingSolver using () renaming (solve-∀ to solveℕ)
 open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
 open import Relation.Nullary using (yes; no)
 import Ring.IntegerSolver ring as GS
@@ -37,7 +36,7 @@ open import Relation.Binary.PropositionalEquality as P using (_≡_; refl; sym; 
 
 private
   split : ∀ x → 11 ℕ.* x ≡ 4 ℕ.* x ℕ.+ 7 ℕ.* x
-  split = solveℕ
+  split x = ℕP.*-distribʳ-+ x 4 7
 
 -- A ≤ B, t ≤ A, 11 t ≤ A + B, A·B ≤ 2 t² and 25 ≤ t² is impossible.
 core′ : ∀ t A B → t ≤ A → A ≤ B → 11 ℕ.* t ≤ A ℕ.+ B → 25 ≤ t ℕ.* t → A ℕ.* B ≤ 2 ℕ.* (t ℕ.* t) → ⊥
@@ -46,7 +45,7 @@ core′ t A B tA AB far big prod = contradiction
   2B : 11 ℕ.* t ≤ 2 ℕ.* B
   2B = ℕP.≤-trans far (ℕP.≤-trans (ℕP.+-monoˡ-≤ B AB) (ℕP.≤-reflexive (solveℕ-2B B)))
     where solveℕ-2B : ∀ y → y ℕ.+ y ≡ 2 ℕ.* y
-          solveℕ-2B = solveℕ
+          solveℕ-2B y = cong (y ℕ.+_) (sym (ℕP.+-identityʳ y))
   tB≤AB : t ℕ.* B ≤ A ℕ.* B
   tB≤AB = ℕP.*-monoˡ-≤ B tA
   chain : 11 ℕ.* (t ℕ.* t) ≤ 4 ℕ.* (t ℕ.* t)
@@ -61,11 +60,13 @@ core′ t A B tA AB far big prod = contradiction
     where
     open ℕP.≤-Reasoning
     solveℕ-a : ∀ y → 11 ℕ.* (y ℕ.* y) ≡ y ℕ.* (11 ℕ.* y)
-    solveℕ-a = solveℕ
+    solveℕ-a y = sym (trans (sym (ℕP.*-assoc y 11 y))
+      (trans (cong (ℕ._* y) (ℕP.*-comm y 11)) (ℕP.*-assoc 11 y y)))
     solveℕ-b : ∀ y z → y ℕ.* (2 ℕ.* z) ≡ 2 ℕ.* (y ℕ.* z)
-    solveℕ-b = solveℕ
+    solveℕ-b y z = trans (sym (ℕP.*-assoc y 2 z))
+      (trans (cong (ℕ._* z) (ℕP.*-comm y 2)) (ℕP.*-assoc 2 y z))
     solveℕ-c : ∀ y → 2 ℕ.* (2 ℕ.* (y ℕ.* y)) ≡ 4 ℕ.* (y ℕ.* y)
-    solveℕ-c = solveℕ
+    solveℕ-c y = sym (ℕP.*-assoc 2 2 (y ℕ.* y))
   tt : ℕ
   tt = t ℕ.* t
   cancel : 7 ℕ.* tt ≤ 0
@@ -74,7 +75,7 @@ core′ t A B tA AB far big prod = contradiction
   tt≤7tt : tt ≤ 7 ℕ.* tt
   tt≤7tt = ℕP.≤-trans (ℕP.m≤m+n tt (6 ℕ.* tt)) (ℕP.≤-reflexive (solveℕ-d tt))
     where solveℕ-d : ∀ y → y ℕ.+ 6 ℕ.* y ≡ 7 ℕ.* y
-          solveℕ-d = solveℕ
+          solveℕ-d y = refl
   contradiction : ⊥
   contradiction with ℕP.≤-trans big (ℕP.≤-trans tt≤7tt cancel)
   ... | ()
@@ -107,7 +108,7 @@ private
   diff-eq = solveℤ
 
   two : ∀ y → y ℕ.+ y ≡ 2 ℕ.* y
-  two = solveℕ
+  two y = cong (y ℕ.+_) (sym (ℕP.+-identityʳ y))
 
 unit-reduce : ∀ a b → UnitNorm (a , b) → 5 ≤ ∣ b ∣ → ∣ α a b ∣ < ∣ b ∣ ⊎ ∣ β a b ∣ < ∣ b ∣
 unit-reduce a b un 5≤t = core t A B big prod far
