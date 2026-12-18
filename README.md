@@ -37,3 +37,7 @@ Mathlib, textbooks).
 
     agda --library-file=<file listing standard-library, agda-probability,
          agda-linear-algebra> src/Everything.agda
+
+## ATG work
+
+The ATG library uses `Integer.Smith.smith` to enumerate images and inhabited fibres modulo prime powers, including rectangular matrices and zero blocks. It also constructs saturation bases and finite quotient representatives from the Smith certificate. Rank and minor certificates are also inputs to the planned integer-matrix comparison.
