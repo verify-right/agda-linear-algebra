@@ -151,6 +151,7 @@ import LinearAlgebra.FrobeniusTrace
 import LinearAlgebra.TraceSurjective
 import LinearAlgebra.ArtinSchreier
 import LinearAlgebra.ArtinSchreierMatrix
+import LinearAlgebra.ArtinSchreierF4
 import LinearAlgebra.FiniteImageBound
 import LinearAlgebra.FixedField
 import LinearAlgebra.FlagTable
