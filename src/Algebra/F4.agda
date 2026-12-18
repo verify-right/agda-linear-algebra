@@ -52,14 +52,15 @@ kω+1 *₄ kω+1 = kω
 -₄_ : K → K
 -₄ x = x
 
-private
-  law1 : (f g : K → K) → {True (all? λ x → f x ≟ g x)} → ∀ x → f x ≡ g x
-  law1 f g {w} = toWitness w
-  law2 : (f g : K → K → K) → {True (all? λ x → all? λ y → f x y ≟ g x y)} → ∀ x y → f x y ≡ g x y
-  law2 f g {w} = toWitness w
-  law3 : (f g : K → K → K → K) → {True (all? λ x → all? λ y → all? λ z → f x y z ≟ g x y z)}
-    → ∀ x y z → f x y z ≡ g x y z
-  law3 f g {w} = toWitness w
+-- Decide an identity of one, two or three variables by evaluating it
+-- everywhere; the witness is found by `all?` at type-checking time.
+law1 : (f g : K → K) → {True (all? λ x → f x ≟ g x)} → ∀ x → f x ≡ g x
+law1 f g {w} = toWitness w
+law2 : (f g : K → K → K) → {True (all? λ x → all? λ y → f x y ≟ g x y)} → ∀ x y → f x y ≡ g x y
+law2 f g {w} = toWitness w
+law3 : (f g : K → K → K → K) → {True (all? λ x → all? λ y → all? λ z → f x y z ≟ g x y z)}
+  → ∀ x y z → f x y z ≡ g x y z
+law3 f g {w} = toWitness w
 
 isField₄ : IsCommutativeRing _≡_ _+₄_ _*₄_ -₄_ k0 k1
 isField₄ = record
