@@ -33,6 +33,9 @@ import LinearAlgebra.TensorKernelNullity
 import Matrix.Adjugate
 import Matrix.CauchyBinet
 import Algebra.FiniteFree
+import Algebra.CoprimePower
+import Algebra.CoprimePowerInteger
+import Algebra.CoprimePowerIntegerExample
 import Algebra.QuadraticAlgebra
 import Algebra.QuadraticAlgebraExample
 import Matrix.Determinant.Two

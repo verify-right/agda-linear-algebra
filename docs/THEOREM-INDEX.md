@@ -21,6 +21,8 @@ Modules of `agda-linear-algebra` with the first line of each module header; the 
 | N a invertible ⇒ a is invertible (adjugate formula) | `Algebra.FiniteFree.unit-criterion` |
 | det of a 2 × 2 matrix | `Matrix.Determinant.Two.det-2` |
 | Quadratic algebra θ² = Aθ + B: Tr(u+vθ) = 2u + Av, N = u² + Auv − Bv², z·z̄ = N, N z̄ = N z, disc = A² + 4B | `Algebra.QuadraticAlgebra.trace-quad`, `norm-quad`, `conj-product₀`, `conj-product₁`, `norm-conj`, `disc-quad` |
+| Coprime a, b with a·b = cⁿ⁺¹ ⇒ a = dⁿ⁺¹·η, η a unit (gcd argument, no unique factorization) | `Algebra.CoprimePower.coprime-power` |
+| Coprime integers with product an odd power are odd powers | `Algebra.CoprimePowerInteger.integer-coprime-odd-power` |
 | rank by nonzero minors over a finite field | `LinearAlgebra.RankMinors` |
 
 Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Algebra.Polynomial.Base`, `Congruence` and `Degree` are ported unchanged from `agda-math` (fc4e258). `Matrix.Compound` is new.
@@ -31,6 +33,8 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Algebra.Polynomial.Ba
 
 | Module | Summary |
 |---|---|
+| `Algebra.CoprimePowerInteger` | Coprime integers whose product is an odd power are odd powers. |
+| `Algebra.CoprimePower` | Coprime factors of a power are associated to powers. |
 | `Algebra.QuadraticAlgebra` | Quadratic algebras R[θ]/(θ² − Aθ − B) as finite free algebras. |
 | `Algebra.FiniteFree` | The regular representation of a finite free commutative algebra. |
 | `Algebra.Alternating` | Alternating and symmetric functions of words. |
