@@ -162,6 +162,10 @@ import LinearAlgebra.TraceSurjective
 import LinearAlgebra.ArtinSchreier
 import LinearAlgebra.ArtinSchreierMatrix
 import LinearAlgebra.ArtinSchreierF4
+import LinearAlgebra.TwistedTrace
+import LinearAlgebra.FrobeniusDescent
+import LinearAlgebra.FrobeniusDescentExact
+import LinearAlgebra.FrobeniusDescentCocycle
 import LinearAlgebra.FiniteImageBound
 import LinearAlgebra.FixedField
 import LinearAlgebra.FlagTable
