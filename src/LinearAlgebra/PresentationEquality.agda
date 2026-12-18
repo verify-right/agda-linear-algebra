@@ -5,7 +5,7 @@
 --   * `Equal`: factorizations H₂ = G·H₁ and H₁ = G′·H₂;
 --   * `sound`, `complete`: a certificate exists iff the kernels are equal;
 --   * `decide`: a certificate, or a vector in exactly one of the two kernels;
---   * `same-form`: equal kernels have the same reduced echelon form (`ReducedEchelon.Existence.canonical`).
+--   * `same-form`, `from-form`: kernels are equal iff the reduced echelon forms are (`ReducedEchelon.Existence`).
 -- The factorization criterion is `LinearAlgebra.Factorization`; nothing here eliminates again.
 open import Algebra.Structures using (IsCommutativeRing)
 open import Data.Product.Base using (∃)
@@ -26,7 +26,9 @@ open import Data.Fin.Base as Fin using (Fin)
 open import Relation.Nullary using (¬_)
 open import LinearAlgebra.Elimination isField _≟_ inverse using (Matrix; Kernel; dot)
 open import LinearAlgebra.Factorization isField _≟_ inverse using (Factors; factor; factor-kernel; alternative)
-open import LinearAlgebra.ReducedEchelon.Existence isField nontrivial _≟_ inverse using (form; canonical)
+open import LinearAlgebra.ReducedEchelon.Existence isField nontrivial _≟_ inverse using (form; canonical; reduce; compose; InSpan)
+open import LinearAlgebra.ReducedEchelon isField nontrivial using (RREF; row; Spans)
+open import Relation.Binary.PropositionalEquality using (refl; sym)
 
 module _ {a b d} (H₁ : Matrix a d) (H₂ : Matrix b d) where
 
@@ -66,3 +68,17 @@ decide H₁ H₂ with inclusion H₁ H₂ | inclusion H₂ H₁
 ... | inj₂ w | _ = inj₂ (inj₁ w)
 ... | inj₁ _ | inj₂ w = inj₂ (inj₂ w)
 ... | inj₁ f | inj₁ g = inj₁ (record { forth = f ; back = g })
+
+-- Converse: equal reduced echelon forms give a certificate.
+private
+  transfer : ∀ {n d e} {rs : Fin d → Fin n → A} {ts : Fin e → Fin n → A} (p p′ : Σ ℕ (RREF n)) → p ≡ p′ →
+    (∀ r → Spans (proj₂ p) (rs r)) → (∀ i → InSpan ts (row (proj₂ p′) i)) → ∀ r → InSpan ts (rs r)
+  transfer p .p refl down up r = compose (down r) up
+
+  rows-in : ∀ {n d e} (rs : Fin d → Fin n → A) (ts : Fin e → Fin n → A) → form rs ≡ form ts → ∀ r → InSpan ts (rs r)
+  rows-in rs ts eq = transfer (form rs) (form ts) eq (proj₁ (proj₂ (proj₂ (reduce rs)))) (proj₂ (proj₂ (proj₂ (reduce ts))))
+
+from-form : ∀ {a b d} (H₁ : Matrix a d) (H₂ : Matrix b d) → form H₁ ≡ form H₂ → Equal H₁ H₂
+from-form H₁ H₂ eq = record
+  { forth = (λ r → proj₁ (rows-in H₂ H₁ (sym eq) r)) , λ r → proj₂ (rows-in H₂ H₁ (sym eq) r)
+  ; back = (λ r → proj₁ (rows-in H₁ H₂ eq r)) , λ r → proj₂ (rows-in H₁ H₂ eq r) }
