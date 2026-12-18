@@ -33,6 +33,12 @@ import LinearAlgebra.TensorKernelNullity
 import Matrix.Adjugate
 import Matrix.CauchyBinet
 import Algebra.FiniteFree
+import Algebra.EuclideanDomain
+import Algebra.GoldenInteger
+import Algebra.GoldenEuclid
+import Algebra.GoldenEuclidExample
+import Integer.SqrtFive
+import Integer.BalancedDivision
 import Algebra.CoprimePower
 import Algebra.CoprimePowerInteger
 import Algebra.CoprimePowerIntegerExample

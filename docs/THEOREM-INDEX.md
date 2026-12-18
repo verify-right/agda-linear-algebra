@@ -23,6 +23,11 @@ Modules of `agda-linear-algebra` with the first line of each module header; the 
 | Quadratic algebra θ² = Aθ + B: Tr(u+vθ) = 2u + Av, N = u² + Auv − Bv², z·z̄ = N, N z̄ = N z, disc = A² + 4B | `Algebra.QuadraticAlgebra.trace-quad`, `norm-quad`, `conj-product₀`, `conj-product₁`, `norm-conj`, `disc-quad` |
 | Coprime a, b with a·b = cⁿ⁺¹ ⇒ a = dⁿ⁺¹·η, η a unit (gcd argument, no unique factorization) | `Algebra.CoprimePower.coprime-power` |
 | Coprime integers with product an odd power are odd powers | `Algebra.CoprimePowerInteger.integer-coprime-odd-power` |
+| Extended Euclid from division with remainder and a measure: g = s·a + t·b with cofactors | `Algebra.EuclideanDomain.gcd-cert` |
+| x² = 5y² in ℕ forces x = y = 0; u² + uv − v² = 0 forces u = v = 0 | `Integer.SqrtFive.sq5`, `norm-zero` |
+| Balanced division: 2·\|t − q·m\| ≤ m | `Integer.BalancedDivision.balanced`, `balanced-signed` |
+| ℤ[φ] is a commutative ring; N(zw) = N z · N w; b ≠ 0 ⇒ N b ≠ 0 | `Algebra.GoldenInteger.isRing`, `Algebra.GoldenEuclid.N-mul`, `norm-nonzero` |
+| Norm-Euclidean division in ℤ[φ]: a = bq + r, \|N r\| < \|N b\|; extended gcd | `Algebra.GoldenEuclid.divide`, `golden-euclidean`, `golden-gcd` |
 | rank by nonzero minors over a finite field | `LinearAlgebra.RankMinors` |
 
 Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Algebra.Polynomial.Base`, `Congruence` and `Degree` are ported unchanged from `agda-math` (fc4e258). `Matrix.Compound` is new.
@@ -33,6 +38,9 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Algebra.Polynomial.Ba
 
 | Module | Summary |
 |---|---|
+| `Algebra.GoldenEuclid` | Norm-Euclidean division in G = ℤ[φ]. |
+| `Algebra.GoldenInteger` | The ring G = ℤ[φ], φ² = φ + 1, as pairs u + vφ of integers. |
+| `Algebra.EuclideanDomain` | Extended Euclidean algorithm over an effective Euclidean domain. |
 | `Algebra.CoprimePowerInteger` | Coprime integers whose product is an odd power are odd powers. |
 | `Algebra.CoprimePower` | Coprime factors of a power are associated to powers. |
 | `Algebra.QuadraticAlgebra` | Quadratic algebras R[θ]/(θ² − Aθ − B) as finite free algebras. |
@@ -97,6 +105,8 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Algebra.Polynomial.Ba
 
 | Module | Summary |
 |---|---|
+| `Integer.BalancedDivision` | Division with a balanced remainder: for t ∈ ℤ and m > 0 there is q ∈ ℤ |
+| `Integer.SqrtFive` | √5 is irrational, constructively: x² = 5y² in ℕ forces x = y = 0. |
 | `Integer.BatchMembership` | A single positive multiplier for all columns, with a matrix of lifts. |
 | `Integer.Bezout` | Extended Euclidean algorithm with a Bézout certificate. |
 | `Integer.ColumnBudget` |  |
