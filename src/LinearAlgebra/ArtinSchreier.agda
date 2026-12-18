@@ -13,8 +13,8 @@
 -- so Φ sᵢ + y = sᵢ₊₁ and s₀ = s_d = 0. Put S = Σ_{i<d} sᵢ·Φⁱθ. Then
 -- Φ S = Σ (sᵢ₊₁ − y) Φⁱ⁺¹θ = S − y·Tr(Φθ) = S − y, so x = −S satisfies
 -- Φ x − x = y. The formula uses no division, so it also covers p ∣ d.
--- Reference: S. Lang, Algebra, rev. 3rd ed., GTM 211, Chapter VI, §8,
---   Theorem 8.3 (additive Hilbert 90, in the form of Artin–Schreier theory);
+-- Reference: S. Lang, Algebra, rev. 3rd ed., GTM 211, Chapter VI, §6,
+--   Theorem 6.3 (additive Hilbert 90) and Theorem 6.4 (Artin–Schreier);
 --   R. Lidl and H. Niederreiter, Finite Fields, 2nd ed., 1997, Theorem 2.25.
 open import Data.Nat.Base using (ℕ)
 open import LinearAlgebra.EffectiveFiniteExtension using (Extension)

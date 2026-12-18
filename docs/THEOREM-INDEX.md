@@ -207,6 +207,7 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Matrix.Krylov*`, `Alg
 | `LinearAlgebra.FrobeniusTrace` | The trace Σ_{i<d} x^(q^i): additivity, fixed values, polynomial of degree q^(d−1). |
 | `LinearAlgebra.TraceSurjective` | The trace K → F is F-linear and surjective. |
 | `LinearAlgebra.ArtinSchreier` | Additive Hilbert 90 with an explicit solution; fibres of Φ − id are F-cosets. |
+| `LinearAlgebra.ArtinSchreierF4` | Executable regression for 𝔽₂ ⊂ 𝔽₄: Tr 1 = 0, Tr ω = 1, matrices D and T, solutions of x² + x = 1. |
 | `LinearAlgebra.ArtinSchreierMatrix` | Artin–Schreier exactness for the coordinate matrices of Φ − id and Tr. |
 | `LinearAlgebra.FiniteImageBound.fixed-image-equivalence` | An injection from `Fin q` onto a decidable predicate subset, given a distinct-root bound of `q`. |
 | `LinearAlgebra.FiniteTrace` |  |

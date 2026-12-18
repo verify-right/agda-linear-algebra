@@ -14,6 +14,7 @@ See `docs/THEOREM-INDEX.md` for every module.
 
 | Module | Result |
 |---|---|
+| `LinearAlgebra.ArtinSchreier`, `ArtinSchreierMatrix` | `0 → F → K → K → F → 0` exact for finite fields, explicit solutions of x^q − x = y; tutorial `docs/ArtinSchreier.md` |
 | `LinearAlgebra.Elimination` | Gaussian elimination: echelon shape, kernel parametrization, `rank + nullity = n` |
 | `LinearAlgebra.EncodeLinear`, `KernelBasis` | kernel generators `K` and coordinates `S` as matrices: `H K = 0`, `S K = I`, `K S x = x` on the kernel |
 | `LinearAlgebra.ImageCount`, `KernelCount`, `RankMono` | image and kernel sizes, `rank (M A) ≤ rank A` |
