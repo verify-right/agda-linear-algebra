@@ -193,6 +193,7 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Matrix.Krylov*`, `Alg
 | `LinearAlgebra.FiniteFieldTransport` | Every finite field is a field on Fin q. |
 | `LinearAlgebra.EffectiveFiniteExtension.Extension` | Explicit field embedding and linear coordinates for an extension of size `q ^ d`. |
 | `LinearAlgebra.FiniteFieldFrobenius.frobenius` | Every element `x` of a field with `q` elements satisfies `x^q = x`; constructive port of `Algebra.FiniteField.Frobenius.frobenius`. |
+| `LinearAlgebra.FrobeniusEmbedding.embedded-fixed` | Every element in an embedded field of size `q` is fixed by the extension field's `q`-power map. |
 | `LinearAlgebra.FiniteImageBound.fixed-image-equivalence` | An injection from `Fin q` onto a decidable predicate subset, given a distinct-root bound of `q`. |
 | `LinearAlgebra.FiniteTrace` |  |
 | `LinearAlgebra.FixedField` | Compare fixed scalars by their underlying values. Equality of evidence |

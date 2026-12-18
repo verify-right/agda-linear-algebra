@@ -142,6 +142,7 @@ import LinearAlgebra.EffectiveFiniteExtension
 import LinearAlgebra.DataDuality
 import LinearAlgebra.FiniteTrace
 import LinearAlgebra.FiniteFieldFrobenius
+import LinearAlgebra.FrobeniusEmbedding
 import LinearAlgebra.FiniteImageBound
 import LinearAlgebra.FixedField
 import LinearAlgebra.FlagTable
