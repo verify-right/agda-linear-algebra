@@ -21,30 +21,7 @@ open import Probability.ListTotals using (total-filterᵇ)
 open import Probability.Multiset _≟A_ using (mult; reorder-map)
 open import Counting.Finite using (does-⇔)
 
-private
-  both0 : ∀ (p r : Bool) → (if p then 0 else 0) ≡ (if r then 0 else 0)
-  both0 true true = refl
-  both0 true false = refl
-  both0 false true = refl
-  both0 false false = refl
-
-  -- Occurrences of a in a filtered list.
-  mult-filter : ∀ (p : A → Bool) a xs → mult a (filterᵇ p xs) ≡ (if p a then mult a xs else 0)
-  mult-filter p a xs = trans (count-total (λ y → does (y ≟A a)) (filterᵇ p xs))
-    (trans (total-filterᵇ p (λ y → if does (y ≟A a) then 1 else 0) xs)
-      (trans (total-cong pw xs) (trans (scale (p a)) (cong (λ c → if p a then c else 0) (sym (count-total (λ y → does (y ≟A a)) xs))))))
-    where
-    pw : ∀ x → (if p x then (if does (x ≟A a) then 1 else 0) else 0) ≡ (if p a then (if does (x ≟A a) then 1 else 0) else 0)
-    pw x with x ≟A a
-    ... | yes refl = refl
-    ... | no _ = both0 (p x) (p a)
-    scale : ∀ r → total (λ x → if r then (if does (x ≟A a) then 1 else 0) else 0) xs ≡ (if r then total (λ x → if does (x ≟A a) then 1 else 0) xs else 0)
-    scale true = refl
-    scale false = total-zero xs
-      where
-      total-zero : ∀ (ys : List A) → total (λ _ → 0) ys ≡ 0
-      total-zero [] = refl
-      total-zero (y ∷ ys) = total-zero ys
+open import Counting.FilterLemmas _≟A_ using (mult-filter)
 
 -- The main lemma. p decides the image of f; xs and ys list A and B with every element once.
 module _ (p : A → Bool) (pf : ∀ a → p a ≡ true → f (h a) ≡ a) (pt : ∀ a → f (h a) ≡ a → p a ≡ true) where
