@@ -7,7 +7,7 @@
 -- [A | B] is nonzero" (`IntDim≥`). `MinorLifting.has-minor-lifts` lifts a nonzero minor of the specialization f ∘ [A | B] to
 -- [A | B]; contrapositively, a lower bound on the intersection dimension over R persists over S (`intersection-usc`).
 -- This is a statement about minors only; it identifies the dimension with the determinantal rank, which for fields is
--- the rank of `LinearAlgebra.Elimination` but is not proved equal here.
+-- the rank of `LinearAlgebra.Elimination` (`LinearAlgebra.MinorRank`, `LinearAlgebra.IntersectionRank.intdim⇔rank`).
 open import Algebra.Bundles using (CommutativeRing)
 open import Algebra.Morphism.Structures using (IsRingHomomorphism)
 module Matrix.IntersectionSemicontinuity {a b ℓa ℓb} (R : CommutativeRing a ℓa) (S : CommutativeRing b ℓb)
