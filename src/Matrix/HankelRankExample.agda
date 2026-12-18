@@ -55,3 +55,7 @@ hankel-entry = refl
 
 rank-bound : Solve.rank (hankel 3 3) ≤ 2
 rank-bound = hankel-rank 3 3
+
+-- Some nonzero c ∈ 𝔽₇³ annihilates every window of the first 6 terms.
+window-relation : _
+window-relation = realization-dependence 4

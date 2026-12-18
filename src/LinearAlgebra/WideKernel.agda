@@ -41,16 +41,22 @@ free-fits (free e) _ = encode (free e) (λ _ → 1#) , valid (free e) (λ _ → 
 free-fits (pivot r e) pos with free-fits e pos
 ... | x , fit , i , nz = cons (dot r x) x , (refl , fit) , Fin.suc i , nz
 
+-- A matrix of rank below its number of columns has a nonzero kernel vector.
+rank-deficient-kernel : ∀ {m n} (M : Matrix m n) → Solve.rank M < n →
+  Σ (Row n) λ x → Kernel M x × Σ (Fin n) λ i → x i ≢ 0#
+rank-deficient-kernel {m} {n} M lt with free-fits (Solve.e M) pos
+  where
+  pos : 0 < Solve.nullity M
+  pos = positive (Solve.rank M) (Solve.nullity M) lt (Solve.rank-nullity M)
+    where
+    positive : ∀ r k → r < n → r ℕ.+ k ≡ n → 0 < k
+    positive r zero lt′ eq = ⊥-elim (<⇒≱ lt′ (≤-reflexive (sym (trans (sym (Data.Nat.Properties.+-identityʳ r)) eq))))
+    positive r (suc k) lt′ eq = s≤s ℕ.z≤n
+... | x , fit , i , nz = x , backward (Solve.reduction M) x fit , i , nz
+
 -- m equations in n > m unknowns have a nonzero solution.
 wide-kernel : ∀ {m n} (M : Matrix m n) → m < n → Σ (Row n) λ x → Kernel M x × Σ (Fin n) λ i → x i ≢ 0#
-wide-kernel {m} {n} M lt with free-fits (Solve.e M) pos
+wide-kernel {m} {n} M lt = rank-deficient-kernel M (≤-trans (s≤s rank≤m) lt)
   where
   rank≤m : Solve.rank M ≤ m
   rank≤m = ≤-trans (≤-reflexive (sym (rank-transpose M))) (rank≤columns (M ᵀ))
-  pos : 0 < Solve.nullity M
-  pos = positive (Solve.rank M) (Solve.nullity M) rank≤m (Solve.rank-nullity M)
-    where
-    positive : ∀ r k → r ≤ m → r ℕ.+ k ≡ n → 0 < k
-    positive r zero le eq = ⊥-elim (<⇒≱ lt (≤-trans (≤-reflexive (sym (trans (sym (Data.Nat.Properties.+-identityʳ r)) eq))) le))
-    positive r (suc k) le eq = s≤s ℕ.z≤n
-... | x , fit , i , nz = x , backward (Solve.reduction M) x fit , i , nz

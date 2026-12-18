@@ -71,3 +71,35 @@ hankel-factors N M i j = lkry-kry (toℕ i) (toℕ j)
 hankel-rank : ∀ N M → Solve.rank (hankel N M) ≤ n
 hankel-rank N M = ℕP.≤-trans (ℕP.≤-reflexive (sym (rank-cong (hankel-factors N M))))
   (ℕP.≤-trans (rank-product (L N) (K M)) (rank≤rows (K M)))
+
+------------------------------------------------------------------------
+-- Finite-prefix converse.
+--
+-- `hankel M (L+1)` has rows (s_j, …, s_{j+L}) for j < M. If its rank is at
+-- most L, some nonzero c ∈ 𝔽^{L+1} satisfies Σᵢ cᵢ s_{i+j} = 0 for all
+-- j < M (`hankel-dependence`): a relation of length ≤ L that holds on the
+-- first M + L terms only. It says nothing about later terms, and cₗ may be 0
+-- (the relation may be shorter). Turning it into a connection polynomial
+-- of `Algebra.Polynomial.LinearRecurrence` and extending it to an infinite
+-- sequence needs M large enough (M ≥ 2L terms determine the minimal
+-- recurrence, `RecurrenceSynthesis.synthesize`); that step is not proved.
+
+open import Data.Nat.Base using (_<_)
+open import Data.Product.Base using (Σ; _×_; _,_)
+open import LinearAlgebra.Elimination isField _≟_ inverse using (Kernel)
+open import LinearAlgebra.WideKernel isField inverse nontrivial using (rank-deficient-kernel)
+open import Relation.Binary.PropositionalEquality using (_≢_)
+open import Algebra.Bundles using (CommutativeRing)
+open import LinearAlgebra.Elimination isField _≟_ inverse using (Field)
+open CommutativeRing Field using (0#)
+
+hankel-dependence : ∀ M L → Solve.rank (hankel M (suc L)) ≤ L →
+  Σ (Row (suc L)) λ c → (∀ j → dot (λ i → s (toℕ j + toℕ i)) c ≡ 0#) × Σ (Fin (suc L)) λ i → c i ≢ 0#
+hankel-dependence M L le with rank-deficient-kernel (hankel M (suc L)) (ℕ.s≤s le)
+... | c , ker , i , nz = c , ker , i , nz
+
+-- A sequence u·Aʲ·v with A of size n satisfies a nonzero relation of
+-- length n on every finite prefix (a prefix form of Cayley–Hamilton).
+realization-dependence : ∀ M →
+  Σ (Row (suc n)) λ c → (∀ j → dot (λ i → s (toℕ j + toℕ i)) c ≡ 0#) × Σ (Fin (suc n)) λ i → c i ≢ 0#
+realization-dependence M = hankel-dependence M n (hankel-rank M (suc n))
