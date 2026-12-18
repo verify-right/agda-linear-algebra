@@ -14,6 +14,9 @@ open import Data.Product.Base using (∃)
 open import Relation.Binary.PropositionalEquality using (_≡_; _≢_)
 
 record Extension (q d Q : ℕ) : Set₁ where
+  infixl 6 _+F_ _+K_
+  infixl 7 _*F_ _*K_
+  infix 8 -F_ -K_
   field
     card-K : Q ≡ q ^ d
 
