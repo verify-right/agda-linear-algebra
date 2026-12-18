@@ -219,3 +219,5 @@ import Matrix.GramDeterminantExample
 import Matrix.Hadamard
 import Matrix.HadamardExample
 import Matrix.HadamardField
+import Algebra.FiniteFree.TraceForm
+import Algebra.FiniteFree.Discriminant

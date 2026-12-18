@@ -39,6 +39,8 @@ Modules of `agda-linear-algebra` with the first line of each module header; the 
 | Ultrametric bound for sums and matrix–vector products | `Matrix.UltrametricBound.sum-bound`, `mulVec-bound` |
 | Interval enclosure of linear combinations, certificate checker | `Certificate.IntervalSum.combination-sound`, `check-sound` |
 | Abel summation (first and second order) | `Algebra.AbelSummation.abel`, `abel₂` |
+| Trace form is bilinear: Tr(xy) = Σ xᵢ Gᵢⱼ yⱼ with Gᵢⱼ = Σₖₗ cᵢₗₖ cⱼₖₗ | `Algebra.FiniteFree.TraceForm.trace-form` |
+| Change of basis: Gram(f) = PᵀGP and disc f = det(P)²·disc e (P arbitrary) | `Algebra.FiniteFree.Discriminant.gram-change`, `disc-change` |
 | rank by nonzero minors over a finite field | `LinearAlgebra.RankMinors` |
 
 Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Matrix.Krylov*`, `Algebra.Polynomial.RecurrenceSynthesis` and `LinearAlgebra.WideKernel`, `Algebra.{LagrangeIdentity,OrderedSums,SaturatedQuadratic,RationalOrder,AbelSummation,RangeSum}`, `Matrix.{DivisibilityBudget,UltrametricBound}`, `Certificate.IntervalSum` and `Combinatorics.InvolutionSum` are ported unchanged from `agda-math` (fc4e258). `agda-math`'s `Matrix.GramDeterminant` (det(AAᵀ) = Σ det(A^S)²) is not ported: it is `Matrix.Compound.gram-determinant` applied to Aᵀ. The univariate polynomial modules `Algebra.Polynomial.*` live in `agda-polynomial-algebra` (pinned d9a277b on branch atg12-recurrence, base fe8875a on origin/develop). `Matrix.Compound` is new.
@@ -49,6 +51,8 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Matrix.Krylov*`, `Alg
 
 | Module | Summary |
 |---|---|
+| `Algebra.FiniteFree.Discriminant` | Discriminant of a finite free commutative algebra and change of basis. |
+| `Algebra.FiniteFree.TraceForm` | The trace form of a finite free commutative algebra. |
 | `Algebra.RangeSum` | Sums and products over ranges of naturals, Σ_{j<n} f j and ∏_{j<n} f j, |
 | `Algebra.AbelSummation` | Abel summation with tail sums. |
 | `Algebra.RationalOrder` | The rationals as an ordered ring for `Algebra.OrderedSums` and |
