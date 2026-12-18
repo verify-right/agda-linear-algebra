@@ -67,4 +67,12 @@ A gcd depends only on the matrix. Hence two Smith forms of one matrix have prefi
 
 This reuses the generic Cauchy–Binet formula of `Matrix.CauchyBinet` and the minors of `Matrix.Compound`; both were already stated over an arbitrary commutative ring.
 
+## Presentations
+
+A matrix A presents the module coker A = Rⁿ / (rows of A). Two matrices presenting the same module need not be equivalent — they may have different numbers of rows — so their Smith forms need not even have the same shape. What is invariant is the sequence of determinantal divisors ([SmithPresentation](../src/Algebra/SmithPresentation.agda)).
+
+`Through A B` says B = U·A: every relation of B follows from the relations of A. Then every minor of B is a compression of A, so the divisors of A divide those of B (`monotone`). When each presents the other, the divisors are associates (`same-prefix`).
+
+Going from the divisors to the individual invariant factors means cancelling the products, which needs cancellation in the ring and a canonical choice among associates. Neither is available in an arbitrary Euclidean domain. `Integer.PresentationFactors` takes that step for ℤ, where the factors are natural numbers.
+
 ## Relation to `Integer.Smith`
