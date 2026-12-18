@@ -242,6 +242,7 @@ import Matrix.Resultant
 import Matrix.ResultantExample
 import Algebra.GoldenUnitRoot
 import Algebra.GoldenUnitRootExample
+import Algebra.F4
 import Semilinear.Map
 import Semilinear.Matrix
 import Semilinear.Tensor
