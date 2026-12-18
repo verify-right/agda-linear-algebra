@@ -98,6 +98,9 @@ D = weighted ε
 det : ∀ {n} → Matrix n n → Carrier
 det A = D (tabulate A)
 
+box-const-zero : ∀ {d} → box {m = m} {d = d} (λ _ → 0#) ≈ 0#
+box-const-zero {d = d} = trans (box-cong {d = d} {F = λ _ → 0#} {G = λ _ → 0# * 0#} (λ _ → sym (zeroˡ 0#))) (trans (box-scale {d = d} 0# (λ _ → 0#)) (zeroˡ _))
+
 private
   sum-neg : ∀ {n} (f : Fin n → Carrier) → sum (λ a → - f a) ≈ - sum f
   sum-neg {zero} f = sym (trans (sym (+-identityˡ (- 0#))) (-‿inverseʳ 0#))
@@ -106,9 +109,6 @@ private
   box-neg : ∀ {d} (F : Vec (Fin m) d → Carrier) → box (λ σ → - F σ) ≈ - box F
   box-neg F = trans (box-cong (λ σ → solve 1 (λ x → :- x := (:- con (+ 1)) :* x) refl (F σ)))
     (trans (box-scale (- 1#) F) (solve 1 (λ x → (:- con (+ 1)) :* x := :- x) refl _))
-
-  box-zero : ∀ {d} → box {m = m} {d = d} (λ _ → 0#) ≈ 0#
-  box-zero {d = d} = trans (box-cong {d = d} {F = λ _ → 0#} {G = λ _ → 0# * 0#} (λ _ → sym (zeroˡ 0#))) (trans (box-scale {d = d} 0# (λ _ → 0#)) (zeroˡ _))
 
   -- Σ_a Σ_b g(a, b) = 0 if g is antisymmetric with zero diagonal.
   pair-zero : ∀ {n} (g : Fin n → Fin n → Carrier) → (∀ a b → g b a ≈ - g a b) → (∀ a → g a a ≈ 0#) →
@@ -163,7 +163,7 @@ weighted-alternating {m = m} {d = suc (suc d)} {W} ((ws , wz) , w) =
     (λ a b → trans (box-cong (λ σ → trans (*-cong (ws b a σ) (solve 3 (λ x y t → y :* (x :* t) := x :* (y :* t)) refl (r a) (r b) _))
                                          (solve 2 (λ w q → (:- w) :* q := :- (w :* q)) refl _ _)))
                (box-neg {d = d} (λ σ → W (a ∷ b ∷ σ) * (r a * (r b * term v σ)))))
-    (λ a → trans (box-cong (λ σ → trans (*-congʳ (wz a σ)) (zeroˡ _))) (box-zero {d = d}))
+    (λ a → trans (box-cong (λ σ → trans (*-congʳ (wz a σ)) (zeroˡ _))) (box-const-zero {d = d}))
 
 D-alternating : ∀ d → Alternating {X = Row m} {d = d} D
 D-alternating d = weighted-alternating (ε-alternating d)

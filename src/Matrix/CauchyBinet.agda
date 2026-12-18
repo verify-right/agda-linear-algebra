@@ -199,6 +199,11 @@ private
     ...   | no σ≢id = trans (*-congˡ (term-units-diff w _ ne)) (trans (zeroʳ _) (sym (trans (*-congʳ
               (term-units-diff (allFin d) σ (λ eq → σ≢id (P.sym eq)))) (zeroˡ _))))
 
+-- For increasing S and w, det(δ(wᵢ, s_j)) = δ(w, S).
+unit-minor-increasing : ∀ {d} (S w : Vec (Fin k) d) → Increasing 0 S → Increasing 0 w →
+  D (map (restrict S) (map I w)) ≈ term (map I w) S
+unit-minor-increasing = unit-minor
+
 ------------------------------------------------------------------------
 -- Cauchy–Binet
 

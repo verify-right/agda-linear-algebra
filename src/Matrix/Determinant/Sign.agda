@@ -221,6 +221,10 @@ private
   bound {m = m} {d = suc d} ℓ (a ∷ v) (ℓ≤a , inc) _ = P.subst (ℕ._≤ m) (P.sym (NP.+-suc ℓ d))
     (NP.≤-trans (s≤s (NP.+-monoˡ-≤ d ℓ≤a)) (bound (suc (toℕ a)) v inc (toℕ<n a)))
 
+-- An increasing word of length d in Fin m has d ≤ m.
+increasing-bound : ∀ {d} (v : Vec (Fin m) d) → Increasing 0 v → d ℕ.≤ m
+increasing-bound v inc = bound 0 v inc ℕ.z≤n
+
 -- An increasing word with ℓ + d = m letters ≥ ℓ is ℓ, ℓ + 1, …, m − 1.
 increasing-tight : ∀ {d} ℓ (v : Vec (Fin m) d) → Increasing ℓ v → ℓ ℕ.+ d P.≡ m → ∀ i → toℕ (lookup v i) P.≡ ℓ ℕ.+ toℕ i
 increasing-tight {d = suc d} ℓ (a ∷ v) (ℓ≤a , inc) eq i = go i
