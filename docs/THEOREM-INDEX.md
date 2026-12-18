@@ -274,6 +274,9 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Matrix.Krylov*`, `Alg
 
 | Module | Summary |
 |---|---|
+| `Matrix.HadamardField` | Orthogonal projection coefficients over ordered discrete fields, and |
+| `Matrix.Hadamard` | Hadamard's inequality for Gram determinants over ordered commutative |
+| `Matrix.GramDeterminant` | The Gram determinant as a sum of squared minors. |
 | `Matrix.UltrametricBound` | Ultrametric bounds for matrix–vector products. |
 | `Matrix.DivisibilityBudget` | Divisibility budgets for matrix products. |
 | `Matrix.KrylovPrefix` | Finite-prefix certification of recurrences for matrix-generated sequences. |
