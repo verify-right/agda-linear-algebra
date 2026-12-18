@@ -45,6 +45,7 @@ Modules of `agda-linear-algebra` with the first line of each module header; the 
 | Hankel matrices of u·Aᵏ·v have rank ≤ n over a finite field | `Matrix.HankelRank.hankel-factors`, `hankel-rank` |
 | Resultant with a monic f as norm in R[X]/(f): Res(f,p) = det p(C_f) is multiplicative, 1 ↦ 1 and invariant under p ↦ p + h·f | `Matrix.Resultant.res-mul`, `res-one`, `res-reduce`, `ev-monic` |
 | Rank-deficient matrix has a nonzero kernel vector (generalizes wide systems); finite-prefix Hankel dependence: rank ≤ L ⇒ nonzero c with Σ cᵢ s_{i+j} = 0 for j < M | `LinearAlgebra.WideKernel.rank-deficient-kernel`, `Matrix.HankelRank.hankel-dependence`, `realization-dependence` |
+| A unit a + bφ of ℤ[φ] with 5 ∣ b is a fifth power, by descent on |b| (multiply by φ⁵ or ψ⁵); no classification of units | `Algebra.GoldenUnitRoot.unit-reduce`, `unit-root`, `core` |
 | rank by nonzero minors over a finite field | `LinearAlgebra.RankMinors` |
 
 Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Matrix.Krylov*`, `Algebra.Polynomial.RecurrenceSynthesis` and `LinearAlgebra.WideKernel`, `Algebra.{LagrangeIdentity,OrderedSums,SaturatedQuadratic,RationalOrder,AbelSummation,RangeSum}`, `Matrix.{DivisibilityBudget,UltrametricBound}`, `Certificate.IntervalSum` and `Combinatorics.InvolutionSum` are ported unchanged from `agda-math` (fc4e258). `agda-math`'s `Matrix.GramDeterminant` (det(AAᵀ) = Σ det(A^S)²) is not ported: it is `Matrix.Compound.gram-determinant` applied to Aᵀ. The univariate polynomial modules `Algebra.Polynomial.*` live in `agda-polynomial-algebra` (pinned d9a277b on branch atg12-recurrence, base fe8875a on origin/develop). `Matrix.Compound` is new.
@@ -55,6 +56,7 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Matrix.Krylov*`, `Alg
 
 | Module | Summary |
 |---|---|
+| `Algebra.GoldenUnitRoot` | Fifth roots of units of ℤ[φ] with 5 ∣ im, without classifying units. |
 | `Algebra.FiniteFree.Discriminant` | Discriminant of a finite free commutative algebra and change of basis. |
 | `Algebra.FiniteFree.TraceForm` | The trace form of a finite free commutative algebra. |
 | `Algebra.RangeSum` | Sums and products over ranges of naturals, Σ_{j<n} f j and ∏_{j<n} f j, |

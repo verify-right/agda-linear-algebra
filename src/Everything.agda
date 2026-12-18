@@ -227,3 +227,5 @@ import Matrix.Companion
 import Matrix.CompanionExample
 import Matrix.Resultant
 import Matrix.ResultantExample
+import Algebra.GoldenUnitRoot
+import Algebra.GoldenUnitRootExample
