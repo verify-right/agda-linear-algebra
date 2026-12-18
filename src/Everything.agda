@@ -46,6 +46,14 @@ import Algebra.QuadraticAlgebra
 import Algebra.QuadraticAlgebraExample
 import Matrix.Determinant.Two
 import Matrix.Compound
+import LinearAlgebra.WideKernel
+import Matrix.Krylov
+import Matrix.KrylovSequence
+import Matrix.KrylovPrefix
+import Matrix.KrylovExample
+import Matrix.KrylovSequenceExample
+import Algebra.Polynomial.RecurrenceSynthesis
+import Algebra.Polynomial.RecurrenceSynthesisExample
 import Matrix.Compound.BaseChange
 import Matrix.CompoundExample
 import Matrix.Evaluation
