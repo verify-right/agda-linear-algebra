@@ -1,3 +1,3 @@
 name: agda-linear-algebra
 include: src
-depend: standard-library-2.4 agda-probability
+depend: standard-library-2.4 agda-probability agda-polynomial-algebra

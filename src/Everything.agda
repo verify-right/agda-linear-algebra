@@ -51,15 +51,11 @@ import Matrix.CompoundExample
 import Matrix.Evaluation
 import Matrix.CayleyHamilton
 import Matrix.CayleyHamiltonExample
-import Algebra.Polynomial.Base
-import Algebra.Polynomial.Congruence
-import Algebra.Polynomial.Degree
 import Matrix.Determinant
 import Matrix.Determinant.Sign
 import Matrix.Determinant.Transpose
 import Matrix.Kronecker
 import Matrix.KroneckerVec
-import Ring.FiniteTable
 import Ring.IntegerSolver
 import Tensor.Index
 import Tensor.Finite
