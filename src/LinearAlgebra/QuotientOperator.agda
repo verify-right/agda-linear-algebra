@@ -24,7 +24,7 @@ open import Algebra.Bundles using (CommutativeRing)
 open import LinearAlgebra.Elimination isField _≟_ inverse using (Matrix; Row; Field; dot; dot-cong; dot-add; dot-scale; Kernel)
 open import LinearAlgebra.ImageCount isField inverse nontrivial using (_∙_; module Product)
 open import LinearAlgebra.RankTranspose isField inverse nontrivial using (Id; dot-row; dot-col; dot-sym)
-open import LinearAlgebra.TensorKernel isField inverse nontrivial using (_≈_; ≈-trans; ≈-sym; ∙-assoc; ∙-congˡ; ∙-congʳ; Id-right; zero-left; zero-right)
+open import LinearAlgebra.TensorKernel isField inverse nontrivial using (_≈_; ≈-trans; ≈-sym; ∙-assoc; ∙-congˡ; ∙-congʳ; Id-right; Id-left; zero-left; zero-right)
 open CommutativeRing Field using (_+_; _*_; -_; 0#; 1#; +-identityˡ; -‿inverseʳ)
 open import Ring.IntegerSolver Field using (solve; _:=_; _:+_; _:*_; :-_)
 
@@ -114,3 +114,15 @@ module _ {r n} (Q : Matrix r n) (S : Matrix n r) (d : Matrix n n) (QS : Q ∙ S 
       (≈-trans (≈-sym (∙-assoc dbar Q d)) (≈-trans (∙-congˡ d (≈-sym intertwine)) (∙-assoc Q d d))))
     chain : ∀ i j → (dbar ∙ dbar) i j ≡ 0#
     chain i j = trans (step1 i j) (trans (step2 i j) (trans (step3 i j) (trans (∙-congˡ S step4 i j) (zeroQ i j))))
+
+-- Change of quotient coordinates: Q′ = G·Q, S′ = S·H with G·H = I gives d̄′ = G·d̄·H (`change-coordinates`) and
+-- Q′·S′ = I (`change-section`).
+module _ {r n} (G H : Matrix r r) (Q : Matrix r n) (S : Matrix n r) (d : Matrix n n) where
+
+  change-coordinates : ((G ∙ Q) ∙ d) ∙ (S ∙ H) ≈ (G ∙ ((Q ∙ d) ∙ S)) ∙ H
+  change-coordinates = ≈-trans (≈-sym (∙-assoc ((G ∙ Q) ∙ d) S H))
+    (∙-congˡ H (≈-trans (∙-congˡ S (∙-assoc G Q d)) (∙-assoc G (Q ∙ d) S)))
+
+  change-section : Q ∙ S ≈ Id r → G ∙ H ≈ Id r → (G ∙ Q) ∙ (S ∙ H) ≈ Id r
+  change-section QS GH = ≈-trans (∙-assoc G Q (S ∙ H))
+    (≈-trans (∙-congʳ G (≈-trans (≈-sym (∙-assoc Q S H)) (≈-trans (∙-congˡ H QS) (Id-left H)))) GH)
