@@ -56,7 +56,7 @@ Hilbert's Theorem 90 states that such a cocycle is a coboundary, A = B⁻¹·σ(
 
 is invertible — A·A = ω·I and ω is a unit — but A·σ(A) = [[ω², 0], [0, ω]] ≠ I, so F_A² ≠ id and A carries no descent datum ([CocycleF4](../src/Semilinear/CocycleF4.agda): `invertible`, `no-cocycle`, `no-descent`). Every entry is checked by evaluation.
 
-For 1 × 1 matrices over 𝔽₄ no such example exists: x·σ(x) = x³ = 1 for every x ≠ 0, which is Hilbert 90 for 𝔽₄/𝔽₂. The obstruction is a matter of size, not of units.
+Over 𝔽₄ this needs a 2 × 2 matrix: in the 1 × 1 case x·σ(x) = x³ = 1 for every x ≠ 0, which is Hilbert 90 for 𝔽₄/𝔽₂. That is special to 𝔽₄, not a general fact about size. Over 𝔽₉ with σ(x) = x³ a 1 × 1 example exists: the norm a ↦ a·σ(a) = a⁴ is onto 𝔽₃ˣ, so some a has a⁴ = −1, and then F(x) = a·σ(x) satisfies F² = −id, which is bijective with no nonzero fixed vector. Only the 𝔽₄ example is formalized here.
 
 ## What is not covered
 
