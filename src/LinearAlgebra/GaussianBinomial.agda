@@ -8,8 +8,8 @@
 -- k-dimensional subspaces of 𝔽_qⁿ (`ReducedEchelon.Existence.canonical`, `ReducedEchelon.unique`), so rref-count n k is
 -- #Gr(k, n). `grassmann-count` proves  rref-count n r · ∏_{i<r}(qʳ − qⁱ) = ∏_{i<r}(qⁿ − qⁱ)  over ℤ: the full-row-rank
 -- r × n matrices are the ordered bases of the r-dimensional subspaces (`RankCountFull.full-row`). The recursion is
--- the structural count of the constructors; that `rref-count` is the cardinality of the type (list of constructor terms
--- with no repetition) is not proved here.
+-- the structural count of the constructors; that `rref-count` is the cardinality of the type is `rref-cardinality`: the enumeration of
+-- `ReducedEchelon.Enumeration` lists every shape exactly once (`once-all`) and has length `rref-count`.
 open import Algebra.Structures using (IsCommutativeRing)
 open import Data.Nat.Base using (ℕ)
 open import Data.Fin.Base using (Fin)
@@ -75,3 +75,29 @@ grassmann-count (suc n) (suc k) = trans (cong (_* F (suc k) (suc k)) cast) (tran
       where
       finRing′ : ∀ c y x f → f * ((c * y - + 1) * y) + (c * y) * (f * (x - y)) ≡ (c * x - + 1) * y * f
       finRing′ = solve-∀
+
+-- `rref-count` is the number of shapes: the enumeration of `ReducedEchelon.Enumeration` over Fin q lists each shape once
+-- (`Enumeration.once-all`) and has this length.
+import Probability.Finite as PF
+open import LinearAlgebra.ReducedEchelon.Enumeration (Fin q) (PF.fin q) using (all; once-all; length-all; shape-count)
+open import Data.List.Base using (length)
+
+private
+  length-map′ : ∀ {X Y : Set} (f : X → Y) (xs : Data.List.Base.List X) → length (Data.List.Base.map f xs) ≡ length xs
+  length-map′ f Data.List.Base.[] = refl
+  length-map′ f (x Data.List.Base.∷ xs) = cong suc (length-map′ f xs)
+  import Data.List.Base
+
+  fin-size : ∀ k → PF.Finite.size (PF.fin k) ≡ k
+  fin-size zero = refl
+  fin-size (suc k) = cong suc (trans (length-map′ Data.Fin.Base.suc (PF.Finite.elements (PF.fin k))) (fin-size k))
+    where import Data.Fin.Base
+
+  shape≡rref : ∀ n k → shape-count n k ≡ rref-count n k
+  shape≡rref zero zero = refl
+  shape≡rref zero (suc k) = refl
+  shape≡rref (suc n) zero = trans (NP.+-identityʳ _) (shape≡rref n 0)
+  shape≡rref (suc n) (suc k) = cong₂ ℕ._+_ (shape≡rref n k) (cong₂ ℕ._*_ (cong (ℕ._^ suc k) (fin-size q)) (shape≡rref n (suc k)))
+
+rref-cardinality : ∀ n k → length (all n k) ≡ rref-count n k
+rref-cardinality n k = trans (length-all n k) (shape≡rref n k)
