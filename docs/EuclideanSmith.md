@@ -45,8 +45,15 @@ Then recurse on the interior block, and prepend the pivot with `corner`.
 
 **F[X]** for a discrete field F ([PolynomialEuclidean](../src/Algebra/PolynomialEuclidean.agda)) with ν = 1 + degree. Division is `Algebra.Polynomial.Euclid.divide`; `ν-mul` and `strict` follow from deg(a·b) = deg a + deg b over a domain, together with the fact that a nonzero constant is a unit. [PolynomialSmithExample](../src/Algebra/PolynomialSmithExample.agda) computes the Smith form of [[X, 1], [X², X]] over 𝔽₂, which is diag(1, 0) since the determinant vanishes and the entry 1 is a unit.
 
+## Normalizing the pivots
+
+The algorithm returns nonzero pivots, but cannot choose among associates: over ℤ it may return −4 where 4 is wanted. A **normalizer** repairs this ([EuclideanSmithNormal](../src/Algebra/EuclideanSmithNormal.agda)). Fix a predicate P on the ring. A `Normalizer` gives, for each nonzero a, a unit u with u·a nonzero and satisfying P.
+
+`normalize` then turns any Smith form into one whose pivots all satisfy P, and `smith-normal` composes it with the algorithm. Two facts make this work:
+
+- scaling the pivot row by a unit is an invertible row operation (`scale-row`), so the equivalence certificate survives;
+- an associate of a divisor is a divisor — from x = d·y and u·u⁻¹ = 1, x = (u·d)·(u⁻¹·y) (`∥-unit`) — so the divisibility chain survives.
+
+Over ℤ the units are ±1 and P is positivity ([SmithPositive](../src/Integer/SmithPositive.agda)): `smith-normal positive` returns diag(2, 4) on [[2,4],[6,8]], with its certificate checked by evaluation.
+
 ## Relation to `Integer.Smith`
-
-`Integer.Smith` is an independent development specific to ℤ. It returns **positive** pivots, because over ℤ one can choose a canonical representative among associates. The generic algorithm cannot: over an arbitrary Euclidean domain there is no such choice, so its pivots are only guaranteed nonzero. Concretely, on [[2, 4], [6, 8]] the generic algorithm returns diag(2, −4) where `Integer.Smith` returns diag(2, 4). Both are valid Smith forms.
-
-The two developments are not merged; `Integer.Smith` is not re-derived from the generic one.
