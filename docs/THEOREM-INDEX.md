@@ -1,0 +1,293 @@
+# Theorem index
+
+Modules of `agda-linear-algebra` with the first line of each module header; the header states the theorem, proof idea and references. Executable examples are in the `*Example` modules. All modules check with `--safe --without-K`; there are no postulates.
+
+## Key theorems by topic
+
+| Statement | Module.name |
+|---|---|
+| det(AB) = det A · det B | `Matrix.Determinant.det-mul` |
+| det(Aᵀ) = det A | `Matrix.Determinant.Transpose.det-transpose` |
+| Cauchy–Binet: det(AB) = Σ_S det(B_S) det(A^S) | `Matrix.CauchyBinet.cauchy-binet` |
+| Cauchy–Binet for arbitrary minors, rectangular A, B | `Matrix.Compound.minor-product` |
+| C_d(AB) = C_d(A) ⊛ C_d(B); C_d(I) = δ; C_d(Aᵀ) = C_d(A)ᵀ | `Matrix.Compound.compound-product`, `compound-identity`, `minor-transpose` |
+| d × d minors of a product through Fin k vanish for d > k | `Matrix.Compound.minor-wide` |
+| f(det A_{I,J}) = det (f A)_{I,J} for ring homomorphisms f | `Matrix.Compound.BaseChange.minor-hom` |
+| det(AᵀA) = Σ_K det(A_K)² (Gram identity) | `Matrix.Compound.gram-determinant` |
+| Cayley–Hamilton: χ_A(A) = 0 over a commutative ring | `Matrix.CayleyHamilton.cayley-hamilton` |
+| 1 = s·p + t·χ implies s(A) is a left inverse of p(A) | `Matrix.CayleyHamilton.coprime-inverse` |
+| rank by nonzero minors over a finite field | `LinearAlgebra.RankMinors` |
+
+Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Algebra.Polynomial.Base`, `Congruence` and `Degree` are ported unchanged from `agda-math` (fc4e258). `Matrix.Compound` is new.
+
+## All modules
+
+### Algebra
+
+| Module | Summary |
+|---|---|
+| `Algebra.Alternating` | Alternating and symmetric functions of words. |
+| `Algebra.Polynomial.Base` | Univariate polynomials with coefficient-level equality. |
+| `Algebra.Polynomial.Congruence` | Congruences of polynomials, quotient rings A[X]/(f) and the Chinese |
+| `Algebra.Polynomial.Degree` | Degrees of polynomials with coefficient-level equality. |
+
+### Asymptotic
+
+| Module | Summary |
+|---|---|
+| `Asymptotic.Cancellation` |  |
+| `Asymptotic.Flatten` |  |
+| `Asymptotic.Interval` |  |
+| `Asymptotic.Logic` |  |
+| `Asymptotic.Naturals` | A strict increase from m to m+1 doubles the mth power for m>0. |
+| `Asymptotic.Order` |  |
+| `Asymptotic.Preorder` |  |
+| `Asymptotic.Rate` | A modulus at precision q guarantees q f(n) ≤ n beyond the threshold. |
+| `Asymptotic.Selection` |  |
+| `Asymptotic.Strassen` |  |
+
+### Counting
+
+| Module | Summary |
+|---|---|
+| `Counting.FilterLemmas` | Occurrences in filtered lists. |
+| `Counting.Finite` | Counting on finite types, invariance under bijections. |
+| `Counting.FiniteBridge` | From enumerations to agda-probability finite setoids. |
+| `Counting.FunctionCount` | Counting finite functions without function extensionality. |
+| `Counting.InjectionSum` | Sums along an injection with decidable image. |
+| `Counting.Parametrized` | Counting a subset through a parametrization. |
+| `Counting.PartialBijectionSum` | Sums along a bijection between decidable subsets. |
+| `Counting.ProductOnce` | Products of enumerations: if xs lists A and ys lists B (each element once), `cartesianProduct xs ys` lists A × B once. |
+| `Counting.WeightedFinite` | Weighted sums over enumerated finite types, in a commutative monoid. |
+
+### Freyd
+
+| Module | Summary |
+|---|---|
+| `Freyd.Cokernel` | Cokernel of a Freyd map f : A → B is the presentation [ρB ; datum f] (relations of B together with the image of f). |
+| `Freyd.ColumnImage` | Column coordinates for the relative presentation. No injectivity of B |
+| `Freyd.Division` | CoqEAL theory/coherent.v, dvdmxP, and theory/fpmod.v, eqmor. |
+| `Freyd.F2` | The field 𝔽₂ on Fin 2 and a worked kernel: the left kernel of a 2×2 matrix of rank 1. |
+| `Freyd.Factor` | CoqEAL fpmod.v factorP, with monicity expressed on arbitrary rows. |
+| `Freyd.FieldKernel` | Weak kernels over a finite field Fin q (`LinearAlgebra.KernelBasis`): the left kernel of M is the transpose of the |
+| `Freyd.Homology` |  |
+| `Freyd.HomologyPresentation` |  |
+| `Freyd.Kernel` | Kernel of a Freyd map from two weak kernels (row-matrix form of Posur's construction, Appl. Categ. Struct. 29 (2021), §3). |
+| `Freyd.Monic` |  |
+| `Freyd.Presentation` | Finitely presented modules as presentation matrices and the maps between them (Freyd-category style). |
+| `Freyd.RelativeImage` | A presentation of row(B)/(row(B) ∩ row(A)), allowing redundant B. |
+| `Freyd.RelativeQuotient` | Quotient a relative image by lifted rows, or impose the rows first. |
+| `Freyd.RingBridge` | Over a ring, equality of Freyd maps modulo relations has the one-sided form  datum f = datum g + H·ρB. |
+| `Freyd.RowIntersection` |  |
+| `Freyd.RowIntersectionF2` |  |
+| `Freyd.SecondIsomorphism` |  |
+
+### Integer
+
+| Module | Summary |
+|---|---|
+| `Integer.BatchMembership` | A single positive multiplier for all columns, with a matrix of lifts. |
+| `Integer.Bezout` | Extended Euclidean algorithm with a Bézout certificate. |
+| `Integer.ColumnBudget` |  |
+| `Integer.Division` |  |
+| `Integer.Hermite` | Hermite normal form of integer matrices of any shape and rank, by row |
+| `Integer.HomologyFactors` |  |
+| `Integer.ImageMembership` | For a column Y, compute the nonnegative generator of |
+| `Integer.Kernel` | Integer kernel vectors from the Hermite normal form of the transpose: |
+| `Integer.Operations` | Elementary operations on integer matrices with their inverses: |
+| `Integer.PresentationFactors` | Relation matrices may have different numbers of rows. |
+| `Integer.PrincipalIdeal` | A generator of a finitely generated integer ideal with coefficients |
+| `Integer.RelativeSmith` | Saturation and preimage commute, with the same multiplier. |
+| `Integer.Restored` |  |
+| `Integer.Retention` |  |
+| `Integer.SaturationLaws` | Saturated image inclusion is a preorder preserved by linear maps. |
+| `Integer.Smith` | Smith normal form of integer matrices of any shape and rank. |
+| `Integer.SmithDivisors` | Determinantal divisors, compare CoqEAL Smith_gcdr_spec. |
+| `Integer.SmithPrefix` | Every k-row by k-column compression is divisible by the first |
+| `Integer.SmithUnique` | CoqEAL Smith_unicity specialized to nonnegative integer pivots. |
+| `Integer.TwoError` | All matrices are numerators. Store the corrected approximation C. |
+| `Integer.WeakKernel` | Weak (left) kernels of integer matrices from the Smith certificate U·A·V = D, any shape. |
+
+### LinearAlgebra
+
+| Module | Summary |
+|---|---|
+| `LinearAlgebra.AdaptedBasis` | Adapted basis of a square-zero matrix (atg_11_2 §2 E). |
+| `LinearAlgebra.AdaptedBasisReindex` | The adapted basis in the standard index set (atg_11_2 §2 E). |
+| `LinearAlgebra.AffineSolve` | Deciding A·x = b and parametrizing its solutions. |
+| `LinearAlgebra.AffineView` | Laws of affine views of a uniform vector. |
+| `LinearAlgebra.BasisCompletion` | Completing independent columns to a basis (atg_11_2 §2 E, first step). |
+| `LinearAlgebra.BivariantRank` | Finite-field counterparts of Li, Theorem 3.4 and Corollary 6.4. |
+| `LinearAlgebra.BivariantRankF2` |  |
+| `LinearAlgebra.BlockIdentity` | Block calculus for matrices indexed by Fin (a + b): column concatenation, the identity in blocks, and case analysis. |
+| `LinearAlgebra.CharacterIndependence` | Artin–Dedekind independence by interpolation on a finite family. |
+| `LinearAlgebra.ColumnReplace` | Replacing one column of the identity: an invertible matrix sending e_i to x. |
+| `LinearAlgebra.ConditionalAffine` | Uniform vectors conditioned on a linear system, seen through an affine map. |
+| `LinearAlgebra.ConditionalFibre` | Fibre sizes of a conditioned affine view. |
+| `LinearAlgebra.ConditionalGluing` |  |
+| `LinearAlgebra.ConditionalIndependence` |  |
+| `LinearAlgebra.ConditionalInformation` | Conditional information of linear observations over 𝔽_q, in q-ary symbols, without logarithms. |
+| `LinearAlgebra.ConditionalInformationF2` |  |
+| `LinearAlgebra.ConditionalMutualInformation` |  |
+| `LinearAlgebra.Conjugation` | Conjugation by an invertible matrix: δ ↦ g·δ·h with g·h = h·g = I. |
+| `LinearAlgebra.CyclicTrace` | The trace recurrence agrees with the additive twisted trace. A period |
+| `LinearAlgebra.DataDuality` | Equality half of the multiplicity-code duality for arbitrary `PairingData.Data` (a product of heterogeneous variables). |
+| `LinearAlgebra.DotAlgebra` | Linearity of the dot product over sums and differences of rows. |
+| `LinearAlgebra.Elimination` | Gaussian elimination over a discrete field and the kernel parametrization. |
+| `LinearAlgebra.EncodeLinear` | The kernel parametrization is linear. |
+| `LinearAlgebra.FactoredSquareZero` | Square-zero matrices X = C·E with C left invertible and E right invertible. |
+| `LinearAlgebra.Factorization` | Linear factorization through a matrix: G = F·S iff ker S ⊆ ker G. |
+| `LinearAlgebra.FactorizationTorsor` | Full-rank factorizations of a matrix differ by GL_r (atg_11_2 §2 B). |
+| `LinearAlgebra.FiniteFieldTransport` | Every finite field is a field on Fin q. |
+| `LinearAlgebra.FiniteTrace` |  |
+| `LinearAlgebra.FixedField` | Compare fixed scalars by their underlying values. Equality of evidence |
+| `LinearAlgebra.FlagTable` | Nonnegativity of the two-flag table over a finite field 𝔽_q. |
+| `LinearAlgebra.FrobeniusCore` | The σ-stable core of a row space, for a ring endomorphism σ of 𝔽_q with σ^(f+1) = id |
+| `LinearAlgebra.FrobeniusLeg` | The leg of a row space under an entrywise map σ (e.g. a Frobenius x ↦ x^p of 𝔽_q): |
+| `LinearAlgebra.GaussianBinomial` | Counting reduced echelon matrices: the Gaussian-binomial recursion and #Gr(r, n) · \|GL_r\| = ∏_{i<r}(qⁿ − qⁱ). |
+| `LinearAlgebra.GeneralLinear` | The general linear group over 𝔽_q: invertible matrices, their enumeration and cardinality (atg_11_2 §2 A). |
+| `LinearAlgebra.Grassmann` |  |
+| `LinearAlgebra.HidingCertificate` | Factorization certificates for witness hiding by constrained coins. |
+| `LinearAlgebra.HidingCertificateF2` | A one-time pad with a parity constraint on the coins. |
+| `LinearAlgebra.HypergraphDimension` | Ranks of the boundary maps of a hypergraph product over any finite field. |
+| `LinearAlgebra.ImageCount` | Fibres and images of linear maps over a finite field; Sylvester's rank |
+| `LinearAlgebra.InnerDimension` | An identity matrix factors only through an inner dimension at least its size. |
+| `LinearAlgebra.IntersectionRank` | Intersection dimensions over a finite field in terms of the computed rank. |
+| `LinearAlgebra.KernelBasis` | Kernel generators and coordinates of a matrix as matrices. |
+| `LinearAlgebra.KernelCoordinates` | Matrices whose rows lie in a kernel, in kernel coordinates. |
+| `LinearAlgebra.KernelCount` | The number of solutions of Hx = 0 over a finite field: q^(n − rank). |
+| `LinearAlgebra.KernelDimension` | The nullity of H is the dimension r of any parametrization of its kernel |
+| `LinearAlgebra.KernelEquality` | Over a finite field, nested kernels of equal dimension are equal (`kernel-⊇`): |
+| `LinearAlgebra.KernelFactor` | Vectors annihilated by H factor through the kernel basis of H. |
+| `LinearAlgebra.KernelRowCount` | Matrices with rows in a kernel: counted by their kernel coordinates. |
+| `LinearAlgebra.KroneckerRank` | rank (A ⊗ B) = rank A · rank B over a finite field 𝔽_q. |
+| `LinearAlgebra.LevelTriangular` | Block-triangular injectivity. Index the rows and columns of a square matrix M by the same finite set and give each |
+| `LinearAlgebra.LevelTriangularPower` | Kronecker products and powers of level-triangular matrices with injective diagonal blocks. |
+| `LinearAlgebra.LevelTriangularTensor` | Tensor products of level-triangular matrices (the bounded form of `LinearAlgebra.LevelTriangular`). |
+| `LinearAlgebra.LogicalSupport` |  |
+| `LinearAlgebra.MatrixVec` | Square matrices as vectors of rows (the enumerated carrier of `Probability.Finite.vectors`), with conjugation as a |
+| `LinearAlgebra.MinorRank` | The rank of a matrix over a finite field is its determinantal rank, with minors taken at arbitrary index functions. |
+| `LinearAlgebra.NonzeroVectors` | Sums over the nonzero vectors of 𝔽_qⁿ: Σ_v g v = g 0 + Σ_{v ≠ 0} g v. |
+| `LinearAlgebra.ObservationCalculus` | Laws of linear observations over 𝔽_q in rank form. |
+| `LinearAlgebra.OrbitBasis` | Columns of the orbit matrix are indexed by field elements. |
+| `LinearAlgebra.PairingData` | One-variable duality data and its tensor product. |
+| `LinearAlgebra.PowerFootprint` | Footprint injectivity for Kronecker powers (any number k of variables). |
+| `LinearAlgebra.PowerFootprintRank` | Exact rank of the k-variable jet map, for any degree bound K and jet order N (no K ≤ s·N assumption). |
+| `LinearAlgebra.PresentationEquality` | Equality certificates for kernel presentations of subspaces and linear relations. |
+| `LinearAlgebra.QuotientOperator` | The operator induced on a quotient (atg_11 §3.4, §7 Case A). |
+| `LinearAlgebra.QuotientPresentation` | Quotient coordinates for W = ker A (atg_11_2 §1 Case A). |
+| `LinearAlgebra.RankCertificate` | Independently checkable rank certificates over a finite field. |
+| `LinearAlgebra.RankCount` | The number of matrices of a given rank over 𝔽_q: the row recursion. |
+| `LinearAlgebra.RankCountClosed` | The number of matrices of a given rank over 𝔽_q, in closed form. |
+| `LinearAlgebra.RankCountFull` | Counts of full-rank matrices and of invertible matrices over 𝔽_q. |
+| `LinearAlgebra.RankMinors` | Rank and minors over a finite field. |
+| `LinearAlgebra.RankMono` | Rank does not increase under row combinations, over a finite field. |
+| `LinearAlgebra.RankPreimage` | Relative rank through kernel generators, over a finite field 𝔽_q. |
+| `LinearAlgebra.RankRelative` | Relative dimension of row spaces over a finite field 𝔽_q: |
+| `LinearAlgebra.RankSemicontinuity` | Semicontinuity under specialization to a finite field, in terms of the computed rank. |
+| `LinearAlgebra.RankStep` | Appending one row changes rank by zero or one. |
+| `LinearAlgebra.RankStrict` | Strict monotonicity of counting over Row n. |
+| `LinearAlgebra.RankSubmodular` | Submodularity of rank over a finite field 𝔽_q (in nullity form): |
+| `LinearAlgebra.RankSubspace` | Row-space containment over a finite field, measured by rank: |
+| `LinearAlgebra.RankSum` | Subadditivity of rank over a finite field 𝔽_q. |
+| `LinearAlgebra.RankTranspose` | Rank factorization and rank of the transpose over a finite field. |
+| `LinearAlgebra.ReducedEchelon` | Reduced echelon matrices and the uniqueness of the reduced echelon form. |
+| `LinearAlgebra.Reindex` | Reindexing a matrix along a bijection of index sets (atg_11_2 §2 E). |
+| `LinearAlgebra.RestrictedKronecker` | Rank of a restricted Kronecker-type term over a finite field 𝔽_q. |
+| `LinearAlgebra.RowBasis` | Rank factorization over a finite field 𝔽_q. |
+| `LinearAlgebra.SolutionCount` | The number of solutions of M·x = b over a finite field. |
+| `LinearAlgebra.SquareInverse` | Over a commutative ring a one-sided inverse of a square matrix is two-sided:  B·A = I ⇒ A·B = I. |
+| `LinearAlgebra.SquareZero` | Square-zero matrices of a given rank with a given vector in the kernel, and their invariance under conjugation. |
+| `LinearAlgebra.SquareZeroCount` | The number of square-zero matrices of rank L (atg_11 §6, N_{M,L}): the bijection with pairs (E, W). |
+| `LinearAlgebra.SquareZeroExists` | A square-zero matrix of rank L exists in dimension n = L + (L + H). |
+| `LinearAlgebra.SquareZeroFormula` | The number of square-zero matrices of rank L over 𝔽_q (atg_11 §6): N_{M,L}(q)·∏_{i<L}(q^L − q^i) = ∏_{i<L}(q^M − q^i)·∏_{i<L}(q^{M−L} − q^i). |
+| `LinearAlgebra.SquareZeroGroupOrder` | The group-order form of the square-zero count (atg_11 §6, N_{M,L}(q)):  for M = 2L + H, |
+| `LinearAlgebra.SquareZeroKernelBound` | Random-kernel bound for square-zero matrices (atg_11 §6), in counting form. |
+| `LinearAlgebra.SquareZeroKernelCount` | For a square-zero M × M matrix X of rank L, the number of nonzero vectors in ker X is q^{M−L} − 1; for any other X it |
+| `LinearAlgebra.SquareZeroKernelProbability` | Rational form of the random-kernel bound (atg_11 §6). |
+| `LinearAlgebra.SquareZeroKernelWeight` | The random-kernel bound with Bd = the nonzero vectors of Hamming weight ≤ t (atg_11 §6). |
+| `LinearAlgebra.SquareZeroNonempty` | The set S of square-zero matrices of rank L is nonempty when 2L ≤ M, so uniform sampling on S is defined (atg_11 §6). |
+| `LinearAlgebra.SquareZeroSymmetry` | Conjugation-invariance of the number of square-zero matrices of rank L that kill a vector. |
+| `LinearAlgebra.TensorDuality` | Equality half of the multiplicity-code duality, any number n of variables (Kronecker powers). |
+| `LinearAlgebra.TensorKernel` | The common kernel {C \| A·C = 0, C·B = 0} is parametrized by |
+| `LinearAlgebra.TensorKernelNullity` | Nullity of the stacked map C ↦ (A·C, C·B). |
+| `LinearAlgebra.TensorPairing` | Tensor products of factorised Hankel-type pairings. |
+| `LinearAlgebra.ThreeFlagCounterexample` | Regression: three flags have no nonnegative joint table. |
+| `LinearAlgebra.ThreeLinesF2` | Regression: three distinct lines in 𝔽₂², A = ⟨(1,0)⟩, B = ⟨(0,1)⟩, C = ⟨(1,1)⟩. |
+| `LinearAlgebra.ThreeSubspaceDefect` |  |
+| `LinearAlgebra.TraceDual` | Interpolation expresses the identity as a sum of translated traces. |
+| `LinearAlgebra.TraceGram` |  |
+| `LinearAlgebra.Transitive` | Invertible matrices act transitively on nonzero vectors. |
+| `LinearAlgebra.UnitTriangularInverse` | A triangular matrix whose diagonal entries are units has a right inverse, over a commutative ring. |
+| `LinearAlgebra.WeightCount` | The number of vectors of Hamming weight w in 𝔽_qⁿ is C(n, w)·(q−1)^w. |
+| `LinearAlgebra.ReducedEchelon.Enumeration` | An enumeration of the reduced echelon shapes `Shape.RREF`, each element listed exactly once. |
+| `LinearAlgebra.ReducedEchelon.Existence` | Every finite family of rows over a discrete field has a reduced echelon |
+| `LinearAlgebra.ReducedEchelon.Finite` |  |
+| `LinearAlgebra.ReducedEchelon.Rows` | Right inverse and rank of a reduced echelon matrix. |
+| `LinearAlgebra.ReducedEchelon.Search` | Finding the reduced echelon matrix of a row space inside the enumeration `Enumeration.all`. |
+| `LinearAlgebra.ReducedEchelon.Shape` | The type of k × n reduced echelon matrices with entries in A, built by |
+| `LinearAlgebra.ReducedEchelon.Transport` | Canonical forms omit zero rows and use the rightmost pivot convention. |
+
+### Matrix
+
+| Module | Summary |
+|---|---|
+| `Matrix.Adjugate` | Cofactors and the adjugate over a commutative ring. |
+| `Matrix.Block` | Elementary operations on two rows (or columns) p ≠ q of a matrix, |
+| `Matrix.CauchyBinet` | The Cauchy–Binet formula. |
+| `Matrix.CayleyHamilton` | The Cayley–Hamilton theorem over a commutative ring. |
+| `Matrix.Compound` | Minors and compound matrices over a commutative ring. |
+| `Matrix.Corner` | Block matrices with a 1×1 corner, and the sweeps that clear the first |
+| `Matrix.Determinant` | Determinants over a commutative ring: alternation, the product formula |
+| `Matrix.Equivalence` | Invertible matrices and certified equivalence U·A·V = B. |
+| `Matrix.Evaluation` | Evaluating polynomials at a square matrix. |
+| `Matrix.FixedRankFamily` | Fixed-rank families and their specialization (report degen_semicontinu, T3, in minor form). |
+| `Matrix.Frobenius` | Squared Frobenius norm for real scalars. No conjugation. |
+| `Matrix.IntersectionSemicontinuity` | Intersection dimensions are upper semicontinuous under specialization, in the language of minors |
+| `Matrix.Kronecker` | Kronecker products of matrices over a commutative semiring. |
+| `Matrix.KroneckerVec` | Column vectorization and Roth's column lemma. |
+| `Matrix.MinorLifting` | Minors lift along ring homomorphisms (rank is lower semicontinuous under specialization). |
+| `Matrix.Compound.BaseChange` | Compound matrices commute with ring homomorphisms. |
+| `Matrix.Determinant.Block` | Row shears and the first-column block expansion of determinants. |
+| `Matrix.Determinant.Hom` | Determinants commute with ring homomorphisms: f(det A) = det(f ∘ A). |
+| `Matrix.Determinant.Sign` | The sign of a word over Fin m and sorting alternating functions. |
+| `Matrix.Determinant.Transpose` | det(Aᵀ) = det A over a commutative ring (`det-transpose`). |
+| `Matrix.Determinant.Triangular` | Determinants of triangular matrices. |
+
+### Ring
+
+| Module | Summary |
+|---|---|
+| `Ring.FiniteTable` | Commutative rings on Fin n given by operation tables. |
+| `Ring.IntegerSolver` | A ring solver for an arbitrary commutative ring R, with integer |
+
+### Tensor
+
+| Module | Summary |
+|---|---|
+| `Tensor.Amplification` |  |
+| `Tensor.Cancellation` | Constructive cancellation under explicit good-power closure. |
+| `Tensor.CancellationBounds` | Finite witnesses for cancellation. No order closure or spectrum is assumed. |
+| `Tensor.Catalyst` | Use the same auxiliary element at each step. This applies to |
+| `Tensor.Coefficients` | Coefficient laws needed for polynomial tensor certificates. |
+| `Tensor.CutLowerBound` | Lower bound on the flattening rank across a cut from an identity subblock. |
+| `Tensor.CutRank` | Rank certificates across a cut ds \| es of a tensor of shape ds ++ es. |
+| `Tensor.Decomposition` |  |
+| `Tensor.Degeneration` |  |
+| `Tensor.DegenerationZero` |  |
+| `Tensor.EqualityRank` | Rank of the "same class" tensor. For π : Index ds → Fin n and |
+| `Tensor.Extraction` | Split the coefficient product at the first leg. Its exponent is |
+| `Tensor.Finite` | Finite tensors over a commutative semiring and their local action. |
+| `Tensor.Formula` | Indices count binary additions and multiplications, including the |
+| `Tensor.Grid` | A difference between an interior coordinate and the boundary has |
+| `Tensor.Index` | Shapes and dependent indices of finite tensors; independent of the coefficients. |
+| `Tensor.Legwise` |  |
+| `Tensor.Naturality` | Naturality of the local action under coefficient homomorphisms. |
+| `Tensor.Overhead` | A finite good power for every rational tolerance 1/q. |
+| `Tensor.PartialEqualityRank` | Rank of a partial same-class indicator. Labels are partial: π : Index ds → Maybe (Fin n), |
+| `Tensor.Product` | Tensor product of finite tensors (shape concatenation) and its |
+| `Tensor.Restriction` | Witness-carrying tensor restriction S ≥ T: a family of matrices As with |
+| `Tensor.Schonhage` | TauCeti.CoordTensor.hasBorderDecomposition_mmRect_add_mmRect, |
+| `Tensor.Simultaneous` | Schönhage's grid. The zero output is the scalar product. Other |
+| `Tensor.Tagged` | The two axes enumerate finite supports. A grade can be a tuple |
+| `Tensor.Zero` |  |
