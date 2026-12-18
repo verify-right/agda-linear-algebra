@@ -127,6 +127,8 @@ import Integer.RelativeSmith
 import Integer.SaturationExample
 import Integer.SaturationLaws
 import Integer.Smith
+import Integer.EuclideanInstance
+import Integer.EuclideanSmithExample
 import Integer.SmithDivisors
 import Integer.SmithPrefix
 import Integer.SmithUnique
