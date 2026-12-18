@@ -225,3 +225,5 @@ import Matrix.HankelRank
 import Matrix.HankelRankExample
 import Matrix.Companion
 import Matrix.CompanionExample
+import Matrix.Resultant
+import Matrix.ResultantExample
