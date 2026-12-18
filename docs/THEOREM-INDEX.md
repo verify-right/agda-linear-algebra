@@ -278,6 +278,7 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Matrix.Krylov*`, `Alg
 
 | Module | Summary |
 |---|---|
+| `Matrix.HankelRank` | Hankel matrices of a matrix-generated sequence have rank at most n. |
 | `Matrix.HadamardField` | Orthogonal projection coefficients over ordered discrete fields, and |
 | `Matrix.Hadamard` | Hadamard's inequality for Gram determinants over ordered commutative |
 | `Matrix.GramDeterminant` | The Gram determinant as a sum of squared minors. |

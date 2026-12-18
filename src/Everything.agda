@@ -221,3 +221,5 @@ import Matrix.HadamardExample
 import Matrix.HadamardField
 import Algebra.FiniteFree.TraceForm
 import Algebra.FiniteFree.Discriminant
+import Matrix.HankelRank
+import Matrix.HankelRankExample
