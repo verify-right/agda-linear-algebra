@@ -67,3 +67,32 @@ block-cases {a} {b} P l r k = subst P (FP.join-splitAt a b k) (go (splitAt a k))
   go : ∀ s → P (join a b s)
   go (inj₁ i) = l i
   go (inj₂ j) = r j
+
+-- Rows U / W against columns A | B.
+open import LinearAlgebra.ImageCount isField inverse nontrivial using (_∙_)
+open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stackM)
+open import LinearAlgebra.Elimination isField _≟_ inverse using (dot; dot-cong)
+open import LinearAlgebra.TensorKernel isField inverse nontrivial using (_≈_)
+
+stack-L : ∀ {a b n} (U : Matrix a n) (W : Matrix b n) (x : Fin a) → stackM U W (x ↑ˡ b) ≡ U x
+stack-L {a} {b} U W x = cong [ U , W ] (FP.splitAt-↑ˡ a x b)
+
+stack-R : ∀ {a b n} (U : Matrix a n) (W : Matrix b n) (y : Fin b) → stackM U W (a ↑ʳ y) ≡ W y
+stack-R {a} {b} U W y = cong [ U , W ] (FP.splitAt-↑ʳ a b y)
+
+cat-L : ∀ {n a b} (A : Matrix n a) (B : Matrix n b) i (x : Fin a) → catC A B i (x ↑ˡ b) ≡ A i x
+cat-L {a = a} {b} A B i x = cong [ A i , B i ] (FP.splitAt-↑ˡ a x b)
+
+cat-R : ∀ {n a b} (A : Matrix n a) (B : Matrix n b) i (y : Fin b) → catC A B i (a ↑ʳ y) ≡ B i y
+cat-R {a = a} {b} A B i y = cong [ A i , B i ] (FP.splitAt-↑ʳ a b y)
+
+stack-cat-Id : ∀ {n a b} (U : Matrix a n) (W : Matrix b n) (A : Matrix n a) (B : Matrix n b) →
+  U ∙ A ≈ Id a → (∀ i j → (U ∙ B) i j ≡ 0#) → (∀ i j → (W ∙ A) i j ≡ 0#) → W ∙ B ≈ Id b →
+  ∀ k k′ → (stackM U W ∙ catC A B) k k′ ≡ Id (a + b) k k′
+stack-cat-Id {n} {a} {b} U W A B UA UB WA WB = block-cases (λ k → ∀ k′ → (stackM U W ∙ catC A B) k k′ ≡ Id (a + b) k k′)
+  (λ x → block-cases (λ k′ → (stackM U W ∙ catC A B) (x ↑ˡ b) k′ ≡ Id (a + b) (x ↑ˡ b) k′)
+    (λ x′ → trans (trans (cong (λ r → dot r (λ i → catC A B i (x′ ↑ˡ b))) (stack-L U W x)) (dot-cong (U x) (λ i → cat-L A B i x′))) (trans (UA x x′) (sym (Id-LL {a} {b} x x′))))
+    (λ y → trans (trans (cong (λ r → dot r (λ i → catC A B i (a ↑ʳ y))) (stack-L U W x)) (dot-cong (U x) (λ i → cat-R A B i y))) (trans (UB x y) (sym (Id-LR {a} {b} x y)))))
+  (λ z → block-cases (λ k′ → (stackM U W ∙ catC A B) (a ↑ʳ z) k′ ≡ Id (a + b) (a ↑ʳ z) k′)
+    (λ x′ → trans (trans (cong (λ r → dot r (λ i → catC A B i (x′ ↑ˡ b))) (stack-R U W z)) (dot-cong (W z) (λ i → cat-L A B i x′))) (trans (WA z x′) (sym (Id-RL {a} {b} z x′))))
+    (λ y → trans (trans (cong (λ r → dot r (λ i → catC A B i (a ↑ʳ y))) (stack-R U W z)) (dot-cong (W z) (λ i → cat-R A B i y))) (trans (WB z y) (sym (Id-RR {a} {b} z y)))))
