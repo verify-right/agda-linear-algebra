@@ -138,6 +138,7 @@ import LinearAlgebra.ConditionalInformation
 import LinearAlgebra.ConditionalMutualInformation
 import LinearAlgebra.ConditionalInformationF2
 import LinearAlgebra.CyclicTrace
+import LinearAlgebra.EffectiveFiniteExtension
 import LinearAlgebra.DataDuality
 import LinearAlgebra.FiniteTrace
 import LinearAlgebra.FiniteFieldFrobenius
