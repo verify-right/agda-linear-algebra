@@ -36,6 +36,7 @@ import Algebra.FiniteFree
 import Algebra.EuclideanDomain
 import Algebra.EuclideanMeasure
 import Algebra.EuclideanSmith
+import Algebra.PolynomialEuclidean
 import Algebra.GoldenInteger
 import Algebra.GoldenEuclid
 import Algebra.GoldenBridge
