@@ -20,6 +20,8 @@ RankSubmodular ─── RankRelative ─── ObservationCalculus
 decide     : Certificate C M A W ⊎ Obstruction C M A W          -- Certificate: T with A·W ≈ (M·K C)·T
 hides      : Certificate C M A W → ∀ o z → Law B o (offset o z)
 necessary  : ∀ o → (∀ k → Law B o (λ i → o i + shift i k)) → Certificate C M A W
+certificate⇒included : Certificate C M A W → Included C M A W     -- im (A·W) ⊆ im (M·K C)
+included⇒certificate : Included C M A W → Certificate C M A W
 obstructed : ∀ o (ob : Obstruction C M A W) → Law B o (λ i → o i + shift i (proj₁ ob)) → ⊥
 
 -- FiniteFieldTransport
@@ -30,6 +32,7 @@ fibre-cardinality : ∀ x₀ → (∀ i → dotA (M i) x₀ ≡ b i) → countF 
 -- PresentationEquality
 decide    : Equal H₁ H₂ ⊎ (separating vector)
 same-form : Equal H₁ H₂ → form H₁ ≡ form H₂
+from-form : form H₁ ≡ form H₂ → Equal H₁ H₂
 
 -- ObservationCalculus
 determined      : (rank (stackM B A) ≤ rank B) ⇔ Factors A B
@@ -39,15 +42,15 @@ conditioning    : rank (stackM (stackM A C) B) + rank B ≤ rank (stackM A B) + 
 -- Polynomial.UnitNodeEvaluation (agda-polynomial-algebra), any commutative ring, unit-separated nodes
 surjective : ∀ ps → Sep (nodes ps) → ∀ k → Σ Poly λ P → Lt (length ps + k) P × Fits P ps
 unique     : ∀ ps → Sep (nodes ps) → ∀ p q → Lt (length ps) p → Lt (length ps) q → Fits p ps → Fits q ps → p ≈ₚ q
+vandermonde-surjective : ∀ ps → Sep (nodes ps) → ∀ k → Σ c → All (λ d → horner (length ps + k) c (proj₁ d) ≈ proj₂ d) ps
 ```
 
-Examples: `LinearAlgebra.HidingCertificateF2`, `LinearAlgebra.FiniteConstraintExamples`.
+Examples: `LinearAlgebra.HidingCertificateF2`, `LinearAlgebra.FiniteConstraintExamples`. Client: `Lattice.FlagCertificates` in agda-tensor-geometry.
 
 ## Not covered
 
-- The converse of `same-form` (equal echelon forms give a certificate).
 - Composition of relations: `Presentation.Compose` in agda-tensor-geometry.
-- The matrix form of rectangular Vandermonde stays in agda-tensor-geometry (`Arithmetic.RectangularVandermonde`).
+- The `Matrix` form of rectangular Vandermonde with an explicit right inverse stays in agda-tensor-geometry (`Arithmetic.RectangularVandermonde`); it uses that repository's inverse construction.
 
 ## Sources
 
