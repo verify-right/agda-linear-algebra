@@ -36,6 +36,8 @@ import Algebra.FiniteFree
 import Algebra.EuclideanDomain
 import Algebra.GoldenInteger
 import Algebra.GoldenEuclid
+import Algebra.GoldenBridge
+import Algebra.EuclideanBridge
 import Algebra.GoldenEuclidExample
 import Integer.SqrtFive
 import Integer.BalancedDivision

@@ -49,6 +49,30 @@ record Unit (η : Carrier) : Set (c Level.⊔ ℓ) where
   field inv : Carrier
         inv-η : η * inv ≈ 1#
 
+-- A gcd certificate is a gcd in the usual sense: g = s a + t b, g divides
+-- a and b, and every common divisor divides g. These are the conclusions of
+-- `Algebra.EuclideanGCD.GCD` (agda-polynomial-algebra); the certificate is
+-- stronger because s a₁ + t b₁ = 1 holds without cancellation.
+module _ {a b : Carrier} (G : GCD a b) where
+  private module G = GCD G
+
+  gcd-bezout : G.g ≈ G.s * a + G.t * b
+  gcd-bezout = begin
+    G.g                           ≈⟨ trans (sym (*-identityʳ _)) (*-congˡ (sym G.unit)) ⟩
+    G.g * (G.s * G.a₁ + G.t * G.b₁) ≈⟨ solve 5 (λ g s x t y → g :* (s :* x :+ t :* y) := s :* (g :* x) :+ t :* (g :* y)) refl G.g G.s G.a₁ G.t G.b₁ ⟩
+    G.s * (G.g * G.a₁) + G.t * (G.g * G.b₁) ≈⟨ +-cong (*-congˡ (sym G.a≈)) (*-congˡ (sym G.b≈)) ⟩
+    G.s * a + G.t * b             ∎
+
+  gcd-left : Σ Carrier λ k → a ≈ k * G.g
+  gcd-left = G.a₁ , trans G.a≈ (*-comm _ _)
+
+  gcd-right : Σ Carrier λ k → b ≈ k * G.g
+  gcd-right = G.b₁ , trans G.b≈ (*-comm _ _)
+
+  gcd-greatest : ∀ {e} → (Σ Carrier λ k → a ≈ k * e) → (Σ Carrier λ l → b ≈ l * e) → Σ Carrier λ m → G.g ≈ m * e
+  gcd-greatest {e} (k , a≈) (l , b≈) = (G.s * k + G.t * l) , trans gcd-bezout
+    (trans (+-cong (*-congˡ a≈) (*-congˡ b≈)) (solve 5 (λ s k e t l → s :* (k :* e) :+ t :* (l :* e) := (s :* k :+ t :* l) :* e) refl G.s k e G.t l))
+
 ------------------------------------------------------------------------
 -- Power calculus
 

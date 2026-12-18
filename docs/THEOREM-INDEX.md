@@ -31,6 +31,9 @@ Modules of `agda-linear-algebra` with the first line of each module header; the 
 | Shortest connection polynomial (linear recurrence) of a finite sequence by solving an affine system; equivalence with gaps of c·a | `Algebra.Polynomial.RecurrenceSynthesis` |
 | Krylov sequences and prefixes of a matrix | `Matrix.Krylov`, `Matrix.KrylovSequence`, `Matrix.KrylovPrefix` |
 | Padé approximation and rational reconstruction by early-stopped Euclid | `agda-polynomial-algebra: Algebra.Polynomial.RationalReconstruction`, `LinearRecurrence` |
+| A gcd certificate gives g = s·a + t·b, g ∣ a, g ∣ b and the greatest-divisor property | `Algebra.CoprimePower.gcd-bezout`, `gcd-left`, `gcd-right`, `gcd-greatest` |
+| Sized Euclidean hypotheses (`Algebra.EuclideanGCD`) give a `Euclidean` structure when size respects ≈; certificates give `EuclideanGCD.GCD` | `Algebra.EuclideanBridge.euclidean-from-size`, `to-sized-gcd` |
+| ℤ[φ] ≅ `Ring.QuadraticOrder` with t = 1, n = −1 (products, norm, conjugate) | `Algebra.GoldenBridge.toQ-⊗`, `toQ-norm`, `toQ-conj` |
 | rank by nonzero minors over a finite field | `LinearAlgebra.RankMinors` |
 
 Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Matrix.Krylov*`, `Algebra.Polynomial.RecurrenceSynthesis` and `LinearAlgebra.WideKernel` are ported unchanged from `agda-math` (fc4e258). The univariate polynomial modules `Algebra.Polynomial.*` live in `agda-polynomial-algebra` (pinned d9a277b on branch atg12-recurrence, base fe8875a on origin/develop). `Matrix.Compound` is new.
@@ -41,6 +44,8 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Matrix.Krylov*`, `Alg
 
 | Module | Summary |
 |---|---|
+| `Algebra.GoldenBridge` | ℤ[φ] as the quadratic order ω² = tω − n with t = 1, n = −1. |
+| `Algebra.EuclideanBridge` | Relation between the two extended-Euclid developments. |
 | `Algebra.Polynomial.RecurrenceSynthesis` | Reference synthesis of the shortest connection polynomial. |
 | `Algebra.GoldenEuclid` | Norm-Euclidean division in G = ℤ[φ]. |
 | `Algebra.GoldenInteger` | The ring G = ℤ[φ], φ² = φ + 1, as pairs u + vφ of integers. |
