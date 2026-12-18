@@ -105,9 +105,14 @@ private
 open import Data.List.Base using (length)
 open import Data.List.Relation.Unary.AllPairs using (AllPairs)
 
+-- A nonzero polynomial of degree n over K has at most n distinct roots.
+roots-bound : ∀ {f n} (xs : List (Fin Q)) → Degree f n → AllPairs _≢_ xs
+  → All (λ a → eval f a ≡ zeroK) xs → length xs ≤ n
+roots-bound = D.roots-bound
+
 -- A list of distinct fixed points has at most q elements.
 fixed-bound : ∀ (xs : List (Fin Q)) → AllPairs _≢_ xs → All Fixed xs → length xs ≤ q
-fixed-bound xs distinct fixed = D.roots-bound xs frob-degree distinct
+fixed-bound xs distinct fixed = roots-bound xs frob-degree distinct
   (All.map (λ {x} fx → fixed-root x fx) fixed)
 
 import LinearAlgebra.FiniteImageBound _≟_ embed embed-injective Fixed embedded-fixed fixed-bound as Image
