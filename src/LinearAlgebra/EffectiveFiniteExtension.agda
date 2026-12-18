@@ -46,6 +46,10 @@ record Extension (q d Q : ℕ) : Set₁ where
     expand : (Fin d → Fin q) → Fin Q
     expand-coordinates : ∀ x → expand (coordinates x) ≡ x
     coordinates-expand : ∀ v i → coordinates (expand v) i ≡ v i
+    -- Without function extensionality, pointwise equal coordinate
+    -- functions need not give equal values of expand; this field says
+    -- that coordinates determine the element.
+    coordinates-injective : ∀ {x y} → (∀ i → coordinates x i ≡ coordinates y i) → x ≡ y
     expand-add : ∀ u v → expand (λ i → u i +F v i) ≡ expand u +K expand v
     expand-scale : ∀ a v → expand (λ i → a *F v i) ≡ embed a *K expand v
     basis-coordinate : ∀ i j → coordinates (basis i) j ≡
