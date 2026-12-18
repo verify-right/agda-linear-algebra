@@ -38,6 +38,7 @@ import Algebra.EuclideanMeasure
 import Algebra.EuclideanSmith
 import Algebra.EuclideanSmithNormal
 import Algebra.SmithDivisors
+import Algebra.SmithPresentation
 import Algebra.PolynomialEuclidean
 import Algebra.PolynomialSmithExample
 import Algebra.GoldenInteger
