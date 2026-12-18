@@ -39,6 +39,7 @@ open import LinearAlgebra.Elimination isField _≟_ inverse using (Matrix; Row; 
 open import LinearAlgebra.DotAlgebra isField inverse nontrivial using (dot-congˡ)
 open import LinearAlgebra.ImageCount isField inverse nontrivial using (_∙_)
 open import LinearAlgebra.KernelBasis isField inverse nontrivial using (K)
+open import LinearAlgebra.RankTranspose isField inverse nontrivial using (Id; dot-col)
 open import LinearAlgebra.TensorKernel isField inverse nontrivial using (_≈_; ∙-assoc)
 open import LinearAlgebra.AffineSolve isField _≟_ inverse nontrivial using (Solution) renaming (decide to solve?)
 open import LinearAlgebra.AffineView isField using (view; apply; same-law; converse)
@@ -108,3 +109,18 @@ module _ {c p m a w} (C : Matrix c m) (M : Matrix p m) (A : Matrix p a) (W : Mat
   obstructed : ∀ o (ob : Obstruction) → Law B o (λ i → o i + shift i (proj₁ ob)) → ⊥
   obstructed o (k , none) law with converse B o (λ i → o i + shift i k) law
   ... | x , e = none (lookup x) (λ i → +-cancelˡ (o i) _ _ (sym (e i)))
+
+  -- A certificate is image inclusion im (A·W) ⊆ im (M·N); the factor is read off at unit vectors
+  -- (the same argument as `Matrix.ImageFactorization.image⇒factor` in agda-probability, there over a semiring).
+  Included : Set
+  Included = ∀ z → Σ (Row (Solve.nullity C)) λ u → Solution B (λ i → dot (shift i) z) u
+
+  certificate⇒included : Certificate → Included
+  certificate⇒included cert z = (λ j → dot (U j) z) , λ i →
+    trans (sym (∙-assoc B U (λ j (_ : Fin 1) → z j) i zero)) (dot-congˡ ((B ∙ U) i) (shift i) z (λ k → sym (factors i k)))
+    where open Certificate cert renaming (T to U)
+
+  included⇒certificate : Included → Certificate
+  included⇒certificate inc = record
+    { T = λ j k → proj₁ (inc (λ l → Id w l k)) j
+    ; factors = λ i k → sym (trans (proj₂ (inc (λ l → Id w l k)) i) (dot-col (shift i) k)) }
