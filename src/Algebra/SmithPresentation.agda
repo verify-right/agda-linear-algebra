@@ -38,7 +38,7 @@ open import Matrix.Base semiring using (Matrix; _·_; I; _≋_; ·-assoc; ·-ide
 open import Matrix.Determinant R using (det-cong)
 open import Freyd.RelativeImage R using (Through)
 import Algebra.EuclideanSmith R E M as S
-import Algebra.SmithDivisors R E M as SD
+import Algebra.SmithDivisors R as SD
 open S using (_∥_; Smith; Result)
 open SD using (prefix; factor; Divides; transport; module Divisors)
 

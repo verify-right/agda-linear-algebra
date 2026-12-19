@@ -1,7 +1,8 @@
 {-# OPTIONS --safe --without-K #-}
 -- Determinantal divisors of a Smith normal form, over any commutative ring.
 --
--- Let D be in Smith form with pivots d₀ ∥ d₁ ∥ … (`Algebra.EuclideanSmith`).
+-- Let D be in Smith form with pivots d₀ ∥ d₁ ∥ … (`Algebra.SmithShape.Smith`, produced by `Algebra.EuclideanSmith` or
+-- `Algebra.ChainSmith`; the statements use no Euclidean structure).
 -- Write prefix k = d₀·d₁·…·d_{k−1}, the product of the first k pivots, taken
 -- to be 0 beyond the rank. Then for every k:
 --
@@ -27,12 +28,7 @@
 --   §3 (determinantal divisors D_k and invariant factors); S. Lang, Algebra,
 --   rev. 3rd ed., Ch. XIII, Theorem 4.2.
 open import Algebra.Bundles using (CommutativeRing)
-import Algebra.EuclideanDomain
-import Algebra.EuclideanMeasure
-module Algebra.SmithDivisors {c ℓ} (R : CommutativeRing c ℓ)
-  (E : Algebra.EuclideanDomain.Euclidean R)
-  (M : Algebra.EuclideanMeasure.Measure R E)
-  where
+module Algebra.SmithDivisors {c ℓ} (R : CommutativeRing c ℓ) where
 
 open CommutativeRing R hiding (zero)
 open import Data.Nat.Base as ℕ using (ℕ; suc; zero; _≤_; _<_; s≤s; z≤n)
@@ -52,7 +48,7 @@ open import Matrix.Determinant.Block R using (det-block)
 open import Matrix.Determinant.Transpose R using (det-transpose)
 open import Matrix.CauchyBinet R using (cauchy-binet; restrict; increasing-weight; rows-times)
 open import Matrix.Equivalence R using (certificate; inverse; left; right; left-factor; right-factor; left-invertible; right-invertible)
-import Algebra.EuclideanSmith R E M as S
+import Algebra.SmithShape R as S
 open S using (_∥_; Smith; Result)
 
 private
