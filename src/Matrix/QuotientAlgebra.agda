@@ -45,3 +45,10 @@ cong-◇ {M = M} s (z , p) = (s ◇ z) , λ i j →
 
 cong-neg-inverse : ∀ {m n} (M : Matrix m n) (x : Col m) → Cong M (x ⊞ negc x) O
 cong-neg-inverse M x = cong-≋ M (λ i j → solve 1 (λ x → x :+ (:- con (+ 1)) :* x := con (+ 0)) refl (x i j))
+
+-- Replace either side of a congruence by an equal column.
+cong-≋ˡ : ∀ {m n} {M : Matrix m n} {v v′ w : Col m} → v ≋ v′ → Cong M v w → Cong M v′ w
+cong-≋ˡ {M = M} e = cong-resp {M = M} {M′ = M} (λ _ _ → refl) e (λ _ _ → refl)
+
+cong-≋ʳ : ∀ {m n} {M : Matrix m n} {v w w′ : Col m} → w ≋ w′ → Cong M v w → Cong M v w′
+cong-≋ʳ {M = M} e = cong-resp {M = M} {M′ = M} (λ _ _ → refl) (λ _ _ → refl) e
