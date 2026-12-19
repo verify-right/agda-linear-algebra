@@ -55,3 +55,53 @@ coord-Σ : ∀ {m k s} (M : Matrix m k) (f : Fin s → Matrix m 1) j →
 coord-Σ M f (i , κ) = transᴷ
   (low (mul-colsum (left-factor (Result.equivalent (smith M))) f i Fin.zero) (toℕ κ) (NP.<-≤-trans (toℕ<n κ) (val≤ n _)))
   (coeff-Σ _ (λ t → ((left-factor (Result.equivalent (smith M)) · f t) i Fin.zero)) (toℕ κ))
+
+------------------------------------------------------------------------
+-- Coordinates indexed by Fin (length M).
+
+open import Algebra.TruncatedSeriesLength K zero? inv n using (length; from-index; to-index; index≃; coord-⇒; coord-⇐; coord-onto; coord-+; coord-⊗)
+open import Matrix.QuotientRelation R using (Cong; _⊞_)
+import Relation.Binary.PropositionalEquality as P
+open import Data.Product.Base using (proj₁; proj₂)
+
+coordF : ∀ {m k} (M : Matrix m k) → Matrix m 1 → Fin (length M) → Scalar
+coordF M v s = coord M v (to-index M s)
+
+coordF-⇒ : ∀ {m k} (M : Matrix m k) {v w} → Cong M v w → ∀ s → coordF M v s ≈ᴷ coordF M w s
+coordF-⇒ M c s = coord-⇒ M c (to-index M s)
+
+coordF-⇐ : ∀ {m k} (M : Matrix m k) {v w} → (∀ s → coordF M v s ≈ᴷ coordF M w s) → Cong M v w
+coordF-⇐ M {v} {w} h = coord-⇐ M {v} {w} (λ j → P.subst (λ t → coord M v t ≈ᴷ coord M w t) (proj₁ (index≃ M) j) (h (from-index M j)))
+
+coordF-onto : ∀ {m k} (M : Matrix m k) (y : Fin (length M) → Scalar) → ∃ λ v → ∀ s → coordF M v s ≈ᴷ y s
+coordF-onto M y with coord-onto M (λ j → y (from-index M j))
+... | v , h = v , λ s → transᴷ (h (to-index M s)) (P.subst (λ t → y (from-index M (to-index M s)) ≈ᴷ y t) (proj₂ (index≃ M) s) reflᴷ)
+
+coordF-Σ : ∀ {m k s} (M : Matrix m k) (f : Fin s → Matrix m 1) t → coordF M (colsum f) t ≈ᴷ sumᴷ s (λ r → coordF M (f r) t)
+coordF-Σ M f t = coord-Σ M f (to-index M t)
+
+-- The Kronecker delta on Fin n.
+δ : ∀ {n} → Fin n → Fin n → Scalar
+δ Fin.zero Fin.zero = CommutativeRing.1# K
+δ Fin.zero (Fin.suc t) = 0ᴷ
+δ (Fin.suc s) Fin.zero = 0ᴷ
+δ (Fin.suc s) (Fin.suc t) = δ s t
+
+sumᴷ-cong : ∀ s {f g : Fin s → Scalar} → (∀ i → f i ≈ᴷ g i) → sumᴷ s f ≈ᴷ sumᴷ s g
+sumᴷ-cong ℕ.zero e = reflᴷ
+sumᴷ-cong (ℕ.suc s) e = CommutativeRing.+-cong K (e Fin.zero) (sumᴷ-cong s (λ i → e (Fin.suc i)))
+
+sumᴷ-zero : ∀ s (f : Fin s → Scalar) → (∀ i → f i ≈ᴷ 0ᴷ) → sumᴷ s f ≈ᴷ 0ᴷ
+sumᴷ-zero ℕ.zero f z = reflᴷ
+sumᴷ-zero (ℕ.suc s) f z = transᴷ (CommutativeRing.+-cong K (z Fin.zero) (sumᴷ-zero s (λ i → f (Fin.suc i)) (λ i → z (Fin.suc i))))
+  (CommutativeRing.+-identityˡ K 0ᴷ)
+
+-- Σₛ cₛ·δₛₜ = cₜ
+sumᴷ-δ : ∀ {n} (c : Fin n → Scalar) (t : Fin n) → sumᴷ n (λ s → CommutativeRing._*_ K (c s) (δ s t)) ≈ᴷ c t
+sumᴷ-δ {ℕ.suc n} c Fin.zero = transᴷ
+  (CommutativeRing.+-cong K (CommutativeRing.*-identityʳ K (c Fin.zero))
+    (sumᴷ-zero n _ (λ i → CommutativeRing.zeroʳ K (c (Fin.suc i)))))
+  (CommutativeRing.+-identityʳ K (c Fin.zero))
+sumᴷ-δ {ℕ.suc n} c (Fin.suc t) = transᴷ
+  (CommutativeRing.+-cong K (CommutativeRing.zeroʳ K (c Fin.zero)) (sumᴷ-δ (λ s → c (Fin.suc s)) t))
+  (CommutativeRing.+-identityˡ K (c (Fin.suc t)))

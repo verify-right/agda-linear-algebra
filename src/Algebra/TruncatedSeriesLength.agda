@@ -123,3 +123,9 @@ module _ {m k : ℕ} (M : Matrix m k) where
   index≃ : (∀ p → unflatten {m} (λ i → val n (d i)) (flatten (λ i → val n (d i)) p) P.≡ p)
          × (∀ x → flatten {m} (λ i → val n (d i)) (unflatten (λ i → val n (d i)) x) P.≡ x)
   index≃ = unflatten-flatten (λ i → val n (d i)) , flatten-unflatten (λ i → val n (d i))
+
+  from-index : Index → Fin length
+  from-index = flatten (λ i → val n (d i))
+
+  to-index : Fin length → Index
+  to-index = unflatten (λ i → val n (d i))
