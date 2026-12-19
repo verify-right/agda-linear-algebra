@@ -125,6 +125,7 @@ import Matrix.Determinant.Sign
 import Matrix.Determinant.Transpose
 import Matrix.Kronecker
 import Matrix.KroneckerVec
+import Matrix.VecSystem
 import Ring.IntegerSolver
 import Tensor.Index
 import Tensor.Finite
