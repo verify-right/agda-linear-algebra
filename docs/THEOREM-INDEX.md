@@ -450,3 +450,4 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Matrix.Krylov*`, `Alg
 | `Fin.InjectiveSum` | `initial-sum-≤`: for e nondecreasing and f : Fin n → Fin N injective, Σ_{j<n} e j ≤ Σᵤ e (f u). Pigeonhole step of the generator bound. |
 | `Algebra.StackedMinorBound` | `minor-divides`: for π^{e a} ∣ d a with e nondecreasing, π^E divides every n × n minor of [G ; diag d] (E = sum of the n − k smallest exponents); repeated rows give 0. |
 | `Algebra.SubmoduleLengthUpper` | `stack-exponents-≥`: a Smith form of [G ; diag d] has pivot-exponent sum ≥ E. With `Algebra.SubmoduleLength`, len N ≤ sum of the k largest exponents for diagonal presentations. |
+| `Fin.ExponentSums` | `Σ-add` (Σ over Fin (m+k) = head + tail), `shift-sum` (zeros-first sequence sums to the m smallest exponents). `Algebra.SubmoduleLengthUpper.stack-exponents-≥′`: S e m ≤ exponent sum of [G ; diag d] when n = m + k. |

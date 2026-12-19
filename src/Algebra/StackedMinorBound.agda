@@ -39,27 +39,9 @@ open import Algebra.StackedMinorDivisor R using (scaleᵗ; minor-factor-top)
 open import Algebra.SmithDivisors R using (Divides)
 open import Algebra.UniformizerValuation R using (Uniformizer; πpow; πpow-+; Dvd)
 open import Fin.InjectiveSum using (Σ; initial-sum-≤)
+open import Fin.ExponentSums using (shift; shift-lt; shift-ge; shift-mono)
 open import Data.Vec.Base using (map; tabulate; lookup)
 open import Data.Vec.Properties using (tabulate-∘; lookup∘tabulate)
-
--- ê: the exponent sequence with k zeros placed first.
-shift : (ℕ → ℕ) → ℕ → ℕ → ℕ
-shift e zero j = e j
-shift e (suc k) zero = 0
-shift e (suc k) (suc j) = shift e k j
-
-shift-lt : ∀ e k j → j ℕ.< k → shift e k j P.≡ 0
-shift-lt e (suc k) zero lt = P.refl
-shift-lt e (suc k) (suc j) (s≤s lt) = shift-lt e k j lt
-
-shift-ge : ∀ e k a → shift e k (k +ℕ a) P.≡ e a
-shift-ge e zero a = P.refl
-shift-ge e (suc k) a = shift-ge e k a
-
-shift-mono : ∀ e → (∀ a b → a ≤ b → e a ≤ e b) → ∀ k a b → a ≤ b → shift e k a ≤ shift e k b
-shift-mono e m zero a b le = m a b le
-shift-mono e m (suc k) zero b le = z≤n
-shift-mono e m (suc k) (suc a) (suc b) (s≤s le) = shift-mono e m k a b le
 
 module _ (U : Uniformizer) where
   private

@@ -66,6 +66,7 @@ import Freyd.SplitExact
 import Algebra.SubmoduleLength
 import Algebra.StackedMinorDivisor
 import Fin.InjectiveSum
+import Fin.ExponentSums
 import Algebra.StackedMinorBound
 import Algebra.SubmoduleLengthUpper
 import Matrix.BlockCat
