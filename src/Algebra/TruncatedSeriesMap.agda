@@ -150,11 +150,12 @@ cong-map M₁ M₂ Φ Ψ e c = cong-right {M = M₂} Ψ (cong-resp {M = Φ · M�
 Fmat : ∀ {m₁ k₁ m₂ k₂} (M₁ : Matrix m₁ k₁) (M₂ : Matrix m₂ k₂) (Φ : Matrix m₂ m₁) → Fin (length M₁) → Fin (length M₂) → Scalar
 Fmat M₁ M₂ Φ s t = coordF M₂ (Φ · basis M₁ s) t
 
--- coordF (Φ·v) = coordF v · Fmat
-map-expand : ∀ {m₁ k₁ m₂ k₂} (M₁ : Matrix m₁ k₁) (M₂ : Matrix m₂ k₂) (Φ : Matrix m₂ m₁) (Ψ : Matrix k₂ k₁) →
-  Φ · M₁ ≋ M₂ · Ψ → ∀ v t → coordF M₂ (Φ · v) t ≈ᴷ sumᴷ (length M₁) (λ s → CommutativeRing._*_ K (coordF M₁ v s) (Fmat M₁ M₂ Φ s t))
-map-expand M₁ M₂ Φ Ψ e v t =
-  transᴷ (coordF-⇒ M₂ (cong-map M₁ M₂ Φ Ψ e (expand-basis M₁ v)) t)
+-- coordF (Φ·v) = coordF v · Fmat, for any Φ that sends congruent columns to congruent columns.
+map-expand′ : ∀ {m₁ k₁ m₂ k₂} (M₁ : Matrix m₁ k₁) (M₂ : Matrix m₂ k₂) (Φ : Matrix m₂ m₁) →
+  (∀ {v w} → Cong M₁ v w → Cong M₂ (Φ · v) (Φ · w)) →
+  ∀ v t → coordF M₂ (Φ · v) t ≈ᴷ sumᴷ (length M₁) (λ s → CommutativeRing._*_ K (coordF M₁ v s) (Fmat M₁ M₂ Φ s t))
+map-expand′ M₁ M₂ Φ pres v t =
+  transᴷ (coordF-⇒ M₂ (pres (expand-basis M₁ v)) t)
   (transᴷ (coordF-⇒ M₂ (cong-≋ M₂ (mul-colsum Φ g)) t)
   (transᴷ (coordF-Σ M₂ (λ s → Φ · g s) t)
     (sumᴷ-cong _ λ s → transᴷ (coordF-⇒ M₂ (cong-≋ M₂ (mul-⊙ Φ (basis M₁ s) (coordF M₁ v s))) t)
@@ -162,3 +163,7 @@ map-expand M₁ M₂ Φ Ψ e v t =
   where
   g : Fin (length M₁) → Matrix _ 1
   g s = basis M₁ s ⊙ coordF M₁ v s
+
+map-expand : ∀ {m₁ k₁ m₂ k₂} (M₁ : Matrix m₁ k₁) (M₂ : Matrix m₂ k₂) (Φ : Matrix m₂ m₁) (Ψ : Matrix k₂ k₁) →
+  Φ · M₁ ≋ M₂ · Ψ → ∀ v t → coordF M₂ (Φ · v) t ≈ᴷ sumᴷ (length M₁) (λ s → CommutativeRing._*_ K (coordF M₁ v s) (Fmat M₁ M₂ Φ s t))
+map-expand M₁ M₂ Φ Ψ e = map-expand′ M₁ M₂ Φ (cong-map M₁ M₂ Φ Ψ e)

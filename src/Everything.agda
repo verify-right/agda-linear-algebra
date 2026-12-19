@@ -44,6 +44,7 @@ import Fin.SigmaSum
 import Matrix.QuotientRelation
 import Matrix.QuotientDiagonal
 import Matrix.QuotientRectangular
+import Matrix.QuotientAlgebra
 import Matrix.ColumnConcat
 import Matrix.Dependence
 import Matrix.ExactBound
