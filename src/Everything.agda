@@ -210,6 +210,7 @@ import LinearAlgebra.TwistedTrace
 import LinearAlgebra.FrobeniusDescent
 import LinearAlgebra.FrobeniusDescentExact
 import LinearAlgebra.FrobeniusDescentCocycle
+import LinearAlgebra.FrobeniusDescentSpan
 import LinearAlgebra.FiniteImageBound
 import LinearAlgebra.FixedField
 import LinearAlgebra.FlagTable
