@@ -72,6 +72,9 @@ import Algebra.SubmoduleLengthUpper
 import Algebra.SubmoduleLengthRectangular
 import Algebra.SubmoduleLengthGeneral
 import Algebra.SubmoduleLengthWitness
+import Algebra.SmithExponentSequence
+import Algebra.SubmoduleLengthAttained
+import Algebra.SubmoduleLengthAttainedExample
 import Matrix.BlockCat
 import Matrix.BlockDiagonal
 import Freyd.ExtGroup
