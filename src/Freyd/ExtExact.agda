@@ -21,6 +21,7 @@ open import Matrix.BlockCat semiring
 open import Freyd.Presentation semiring using (Obj; obj; Map; map; _∘_; _≈P_; _⊞_; ⊞-cong; ≋⇒≈P; ≈P-refl; ≈P-sym; ≈P-trans; ·-distribˡ-⊞; ·-distribʳ-⊞; idM)
 open import Freyd.Cokernel semiring using (zeroMap)
 open import Freyd.RingBridge R using (zero-·; negM; ⊞-neg; _≈¹_; one; ≈P⇒≈¹; ≈¹⇒≈P)
+open import Freyd.ExtGroup R using (_~_; equiv)
 open import Freyd.ExtObject R using (ext; i; p; p∘i; s; p∘s)
 open import Freyd.SplitExact R using (negM-·ˡ; negM-·ʳ; Sequence; Splitting; split)
 open import Ring.IntegerSolver R using (solve; _:=_; _:+_; _:*_; :-_; con)
@@ -182,3 +183,56 @@ module _ (A C : Obj) (φ : Matrix (rel C) (gen A)) where
     -- Hence B_0 ≅ A ⊕ C: a retraction r with r∘i = id and i∘r ⊕ s∘p = id.
     trivial-splits : (φ≋0 : φ ≋ Zm) → Splitting (trivial-sequence φ≋0)
     trivial-splits φ≋0 = split (trivial-sequence φ≋0)
+
+    -- Conversely, a section of p forces the class of φ to vanish.
+    splits⇒trivial : (sec : Map C (ext A C φ)) → (p A C φ ∘ sec) ≈P idM C → _~_ A C φ Zm
+    splits⇒trivial sec ps with ≈P⇒≈¹ ps
+    ... | one K eK = equiv U V eq
+      where
+      S = datum sec
+      S1 = lcols gA gC S
+      S2 = rcols gA gC S
+      Ws = witness sec
+      Ws1 = lcols rA rC Ws
+      Ws2 = rcols rA rC Ws
+      -- the C-block of the section is I + K·ρC
+      pS : (S · vcat (Zm {gA} {gC}) I) ≋ S2
+      pS = ≋-trans (·-cong (hcat-eta gA gC S) ≋-refl)
+        (≋-trans (hcat-vcat S1 S2 Zm I) (≋-trans (⊞-cong (zr S1) (·-identityʳ S2)) (⊞-zeroˡ _)))
+      S2≈ : S2 ≋ (I ⊞ (K · ρ C))
+      S2≈ r k = trans (sym (pS r k)) (eK r k)
+      ρS : (ρ C · S) ≋ (Ws · ρ (ext A C φ))
+      ρS = respects sec
+      ρS′ : hcat (ρ C · S1) (ρ C · S2) ≋ hcat ((Ws1 · ρ A) ⊞ (Ws2 · φ)) (Ws2 · ρ C)
+      ρS′ = ≋-trans (≋-sym (≋-trans (·-cong {A = ρ C} ≋-refl (hcat-eta gA gC S)) (·-hcat (ρ C) S1 S2))) (≋-trans ρS (blk Ws))
+      eqL : (ρ C · S1) ≋ ((Ws1 · ρ A) ⊞ (Ws2 · φ))
+      eqL = hcat-left ρS′
+      eqR : (ρ C · S2) ≋ (Ws2 · ρ C)
+      eqR = hcat-right ρS′
+      -- Ws2 = I + ρC·K by injectivity of ρC
+      E1 : (((I ⊞ (ρ C · K)) · ρ C)) ≋ (ρ C ⊞ (ρ C · (K · ρ C)))
+      E1 = ≋-trans (·-distribʳ-⊞ I (ρ C · K) (ρ C)) (⊞-cong (·-identityˡ (ρ C)) (·-assoc (ρ C) K (ρ C)))
+      E2 : (Ws2 · ρ C) ≋ (ρ C ⊞ (ρ C · (K · ρ C)))
+      E2 = ≋-trans (≋-sym eqR) (≋-trans (·-cong {A = ρ C} ≋-refl S2≈)
+        (≋-trans (·-distribˡ-⊞ (ρ C) I (K · ρ C)) (⊞-cong (·-identityʳ (ρ C)) ≋-refl)))
+      diff : ((I ⊞ (ρ C · K)) ⊞ negM Ws2) · ρ C ≋ Zm
+      diff r k = trans (·-distribʳ-⊞ (I ⊞ (ρ C · K)) (negM Ws2) (ρ C) r k)
+        (trans (+-cong (E1 r k) (trans (negM-·ˡ Ws2 (ρ C) r k) (CommutativeRing.-‿cong R (E2 r k))))
+          (-‿inverseʳ _))
+      Ws2≈ : Ws2 ≋ (I ⊞ (ρ C · K))
+      Ws2≈ r k = sym (trans (solve 2 (λ x y → x := (x :+ :- y) :+ y) refl ((I ⊞ (ρ C · K)) r k) (Ws2 r k))
+        (trans (+-cong (inj ((I ⊞ (ρ C · K)) ⊞ negM Ws2) diff r k) refl) (+-identityˡ _)))
+      U : Matrix gC gA
+      U = S1 ⊞ negM (K · φ)
+      V : Matrix rC rA
+      V = negM Ws1
+      Ws2φ : (Ws2 · φ) ≋ (φ ⊞ (ρ C · (K · φ)))
+      Ws2φ = ≋-trans (·-cong Ws2≈ ≋-refl) (≋-trans (·-distribʳ-⊞ I (ρ C · K) φ)
+        (⊞-cong (·-identityˡ φ) (·-assoc (ρ C) K φ)))
+      eq : φ ≋ (Zm ⊞ ((ρ C · U) ⊞ (V · ρ A)))
+      eq r k = trans (solve 3 (λ f a b → f := con (+ 0) :+ (((a :+ (f :+ b)) :+ :- b) :+ :- a)) refl (φ r k) ((Ws1 · ρ A) r k) ((ρ C · (K · φ)) r k))
+        (+-cong refl (+-cong
+          (sym (trans (·-distribˡ-⊞ (ρ C) S1 (negM (K · φ)) r k)
+            (trans (+-cong refl (negM-·ʳ (ρ C) (K · φ) r k))
+              (+-cong (trans (eqL r k) (+-cong refl (Ws2φ r k))) refl))))
+          (sym (negM-·ˡ Ws1 (ρ A) r k))))
