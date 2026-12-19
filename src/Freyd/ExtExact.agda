@@ -236,3 +236,31 @@ module _ (A C : Obj) (φ : Matrix (rel C) (gen A)) where
             (trans (+-cong refl (negM-·ʳ (ρ C) (K · φ) r k))
               (+-cong (trans (eqL r k) (+-cong refl (Ws2φ r k))) refl))))
           (sym (negM-·ˡ Ws1 (ρ A) r k))))
+
+  -- A vanishing class gives a section of p (no injectivity needed).
+  trivial⇒section : _~_ A C φ Zm → Σ (Map C (ext A C φ)) λ sec → (p A C φ ∘ sec) ≈P idM C
+  trivial⇒section (equiv U V e) = sec , sp
+    where
+    Bρ = ρ (ext A C φ)
+    sec : Map C (ext A C φ)
+    sec = map (hcat U I) (hcat (negM V) I) respect
+      where
+      respect : (ρ C · hcat U I) ≋ (hcat (negM V) I · Bρ)
+      respect = ≋-trans (·-hcat (ρ C) U I)
+        (≋-trans (hcat-cong ≋-refl (·-identityʳ (ρ C)))
+        (≋-sym (≋-trans (blk (hcat (negM V) I))
+          (hcat-cong part1 part2))))
+        where
+        L : lcols rA rC (hcat (negM V) I) ≋ negM V
+        L r k = CommutativeRing.reflexive R (hcat-↑ˡ (negM V) (I {rC}) r k)
+        Rr : rcols rA rC (hcat (negM V) I) ≋ I
+        Rr r k = CommutativeRing.reflexive R (hcat-↑ʳ (negM V) (I {rC}) r k)
+        -- −V·ρA + I·φ = ρC·U, from φ = ρC·U + V·ρA
+        part1 : (((lcols rA rC (hcat (negM V) I) · ρ A) ⊞ (rcols rA rC (hcat (negM V) I) · φ))) ≋ (ρ C · U)
+        part1 r k = trans (+-cong (trans (·-cong L (≋-refl {A = ρ A}) r k) (negM-·ˡ V (ρ A) r k)) (trans (·-cong Rr (≋-refl {A = φ}) r k) (·-identityˡ φ r k)))
+          (trans (+-cong (refl {x = - ((V · ρ A) r k)}) (trans (e r k) (+-identityˡ _)))
+            (solve 2 (λ a b → :- b :+ (a :+ b) := a) refl ((ρ C · U) r k) ((V · ρ A) r k)))
+        part2 : (rcols rA rC (hcat (negM V) I) · ρ C) ≋ ρ C
+        part2 = ≋-trans (·-cong Rr (≋-refl {A = ρ C})) (·-identityˡ (ρ C))
+    sp : (p A C φ ∘ sec) ≈P idM C
+    sp = ≋⇒≈P (≋-trans (hcat-vcat U I (Zm {gA} {gC}) I) (≋-trans (⊞-cong (zr U) (·-identityˡ (I {gC}))) (⊞-zeroˡ _)))
