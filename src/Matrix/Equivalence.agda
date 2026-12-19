@@ -161,6 +161,31 @@ eq-trans {A = A} e f = record
   Uf = left-factor f
   Vf = right-factor f
 
+-- Equivalence is symmetric: U⁻¹·B·V⁻¹ = A.
+invertible-sym : ∀ {n} {U : Matrix n n} (u : Invertible U) → Invertible (inverse u)
+invertible-sym {U = U} u = record { inverse = U ; left = right u ; right = left u }
+
+eq-sym : ∀ {m n} {A B : Matrix m n} → Equivalent A B → Equivalent B A
+eq-sym {A = A} {B} e = record
+  { left-factor = Ui ; right-factor = Vi
+  ; left-invertible = invertible-sym (left-invertible e) ; right-invertible = invertible-sym (right-invertible e)
+  ; certificate = cert
+  }
+  where
+  Ue = left-factor e
+  Ve = right-factor e
+  Ui = inverse (left-invertible e)
+  Vi = inverse (right-invertible e)
+  step1 : Ui · B ≋ A · Ve
+  step1 = ≋-trans (·-cong {A = Ui} ≋-refl (≋-sym (certificate e)))
+    (≋-trans (≋-sym (·-assoc Ui (Ue · A) Ve))
+    (≋-trans (·-cong {B = Ve} (≋-sym (·-assoc Ui Ue A)) ≋-refl)
+    (≋-trans (·-cong {B = Ve} (·-cong {B = A} (left (left-invertible e)) ≋-refl) ≋-refl)
+      (·-cong {B = Ve} (·-identityˡ A) ≋-refl))))
+  cert : Ui · B · Vi ≋ A
+  cert = ≋-trans (·-cong {B = Vi} step1 ≋-refl)
+    (≋-trans (·-assoc A Ve Vi) (≋-trans (·-cong {A = A} ≋-refl (right (right-invertible e))) (·-identityʳ A)))
+
 -- A row equivalence is an equivalence with V = I.
 from-rows : ∀ {m n} {A B : Matrix m n} → RowEquivalent A B → Equivalent A B
 from-rows e = record
