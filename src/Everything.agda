@@ -40,6 +40,7 @@ import Algebra.ChainSmith
 import Algebra.ChainSmithExample
 import Algebra.TruncatedSeriesSmith
 import Matrix.IdentityBlocks
+import Fin.SigmaSum
 import Matrix.QuotientRelation
 import Matrix.QuotientDiagonal
 import Algebra.TruncatedSeriesLength

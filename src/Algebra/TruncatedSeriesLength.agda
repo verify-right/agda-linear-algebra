@@ -10,7 +10,8 @@
 -- Reference: S. Lang, Algebra, rev. 3rd ed., GTM 211, Ch. III §7.
 open import Algebra.Bundles using (CommutativeRing)
 open import Data.Nat.Base as ℕ using (ℕ)
-open import Data.Product.Base using (∃; _,_; Σ; proj₁; proj₂)
+open import Data.Product.Base using (∃; _,_; Σ; proj₁; proj₂; _×_)
+open import Fin.SigmaSum using (total; flatten; unflatten; unflatten-flatten; flatten-unflatten)
 open import Relation.Nullary using (¬_)
 open import Relation.Nullary.Decidable using (Dec)
 module Algebra.TruncatedSeriesLength {c ℓ} (K : CommutativeRing c ℓ)
@@ -121,3 +122,11 @@ module _ {m : ℕ} (M : Matrix m m) where
   coord-⊗ v c (i , k) = CommutativeRing.trans K
     (low (⊗-linear v c i Fin.zero) (toℕ k) (NP.<-≤-trans (toℕ<n k) (val≤ n (d i))))
     (CommutativeRing.trans K (B.at (B.*-const ((U · v) i Fin.zero) c) (toℕ k)) (B.coeff-· c ((U · v) i Fin.zero) (toℕ k)))
+
+  -- The number of coordinates: Σᵢ val dᵢ, with an explicit bijection `Index ↔ Fin length`.
+  length : ℕ
+  length = total m (λ i → val n (d i))
+
+  index≃ : (∀ p → unflatten {m} (λ i → val n (d i)) (flatten (λ i → val n (d i)) p) P.≡ p)
+         × (∀ x → flatten {m} (λ i → val n (d i)) (unflatten (λ i → val n (d i)) x) P.≡ x)
+  index≃ = unflatten-flatten (λ i → val n (d i)) , flatten-unflatten (λ i → val n (d i))
