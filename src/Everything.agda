@@ -60,6 +60,7 @@ import Algebra.UniformizerValuationIntegerExample
 import Algebra.UniformizerValuationPolynomial
 import Algebra.UniformizerValuationPolynomialExample
 import Algebra.SmithLocalExponents
+import Algebra.SmithLocalLength
 import Matrix.SeriesExpansion
 import Algebra.TruncatedPolynomialSmithExample
 import Algebra.EuclideanSmith
