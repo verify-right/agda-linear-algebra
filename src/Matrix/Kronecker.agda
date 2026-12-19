@@ -8,7 +8,7 @@
 --   * mixed product (A ⊗ B)(C ⊗ D) = AC ⊗ BD               (`mixed-product`),
 --   * I ⊗ I = I                                             (`identity`),
 --   * (A ⊗ B)ᵀ = Aᵀ ⊗ Bᵀ                                    (`transpose`),
---   * tr (A ⊗ B) = tr A · tr B                              (`trace`),
+--   * tr (A ⊗ B) = tr A · tr B                              (`trace`; `tr` and its cyclicity are in `Matrix.Trace`),
 --   * Kronecker powers: (AB)^⊗k = A^⊗k B^⊗k, (Aᵀ)^⊗k = (A^⊗k)ᵀ
 --     (`power-mul`, `power-transpose`).
 -- Provenance:
@@ -33,6 +33,7 @@ import Relation.Binary.PropositionalEquality as P
 open P using (_≡_)
 open import Relation.Binary.Reasoning.Setoid setoid
 open import Matrix.Base semiring public
+open import Matrix.Trace R public using (tr)
 
 ------------------------------------------------------------------------
 -- Sums over Fin (m + n) and Fin (m * n)
@@ -143,9 +144,6 @@ identity {m} {p} = by-pairs {m} {m} {p} {p} λ i j k l → trans (reflexive (ent
 
 transpose : ∀ {m n p q} (A : Matrix m n) (B : Matrix p q) → (A ⊗ B) ᵀ ≋ A ᵀ ⊗ B ᵀ
 transpose A B x y = refl
-
-tr : ∀ {n} → Matrix n n → Carrier
-tr M = sum (λ i → M i i)
 
 trace : ∀ {m p} (A : Matrix m m) (B : Matrix p p) → tr (A ⊗ B) ≈ tr A * tr B
 trace {m} {p} A B = begin
