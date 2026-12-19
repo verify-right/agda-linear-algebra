@@ -39,7 +39,6 @@ import Algebra.SmithShape
 import Algebra.ChainSmith
 import Algebra.ChainSmithExample
 import Algebra.TruncatedSeriesSmith
-import Algebra.Valuation
 import Matrix.IdentityBlocks
 import Fin.SigmaSum
 import Matrix.QuotientRelation
