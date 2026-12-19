@@ -67,6 +67,7 @@ import Algebra.SubmoduleLength
 import Matrix.BlockCat
 import Freyd.ExtGroup
 import Freyd.ExtObject
+import Freyd.ExtExact
 import Matrix.SeriesExpansion
 import Algebra.TruncatedPolynomialSmithExample
 import Algebra.EuclideanSmith

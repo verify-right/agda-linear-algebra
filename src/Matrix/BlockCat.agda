@@ -81,3 +81,32 @@ hcat-cong : ∀ {m p q} {A A′ : Matrix m p} {B B′ : Matrix m q} → A ≋ A�
 hcat-cong {p = p} {q} {A = A} {A′} {B} {B′} e f i l = fin-cases p q (λ l → hcat A B i l ≈ hcat A′ B′ i l)
   (λ m → trans (Semiring.reflexive R (hcat-↑ˡ A B i m)) (trans (e i m) (Semiring.reflexive R (P.sym (hcat-↑ˡ A′ B′ i m)))))
   (λ m → trans (Semiring.reflexive R (hcat-↑ʳ A B i m)) (trans (f i m) (Semiring.reflexive R (P.sym (hcat-↑ʳ A′ B′ i m))))) l
+
+-- Left and right column blocks, and the eta law.
+lcols : ∀ {m} p q → Matrix m (p ℕ.+ q) → Matrix m p
+lcols p q M i k = M i (k ↑ˡ q)
+
+rcols : ∀ {m} p q → Matrix m (p ℕ.+ q) → Matrix m q
+rcols p q M i k = M i (p ↑ʳ k)
+
+hcat-eta : ∀ {m} p q (M : Matrix m (p ℕ.+ q)) → M ≋ hcat (lcols p q M) (rcols p q M)
+hcat-eta p q M i l = fin-cases p q (λ l → M i l ≈ hcat (lcols p q M) (rcols p q M) i l)
+  (λ m → Semiring.reflexive R (P.sym (hcat-↑ˡ (lcols p q M) (rcols p q M) i m)))
+  (λ m → Semiring.reflexive R (P.sym (hcat-↑ʳ (lcols p q M) (rcols p q M) i m))) l
+
+-- Entrywise sum of blocks.
+hcat-⊞ : ∀ {m p q} (A A′ : Matrix m p) (B B′ : Matrix m q) → (hcat A B ⊞ hcat A′ B′) ≋ hcat (A ⊞ A′) (B ⊞ B′)
+hcat-⊞ {p = p} {q} A A′ B B′ i l = fin-cases p q (λ l → (hcat A B ⊞ hcat A′ B′) i l ≈ hcat (A ⊞ A′) (B ⊞ B′) i l)
+  (λ m → trans (+-cong (Semiring.reflexive R (hcat-↑ˡ A B i m)) (Semiring.reflexive R (hcat-↑ˡ A′ B′ i m)))
+               (Semiring.reflexive R (P.sym (hcat-↑ˡ (A ⊞ A′) (B ⊞ B′) i m))))
+  (λ m → trans (+-cong (Semiring.reflexive R (hcat-↑ʳ A B i m)) (Semiring.reflexive R (hcat-↑ʳ A′ B′ i m)))
+               (Semiring.reflexive R (P.sym (hcat-↑ʳ (A ⊞ A′) (B ⊞ B′) i m)))) l
+
+-- Equal block rows have equal blocks.
+hcat-left : ∀ {m p q} {A A′ : Matrix m p} {B B′ : Matrix m q} → hcat A B ≋ hcat A′ B′ → A ≋ A′
+hcat-left {p = p} {q} {A = A} {A′} {B} {B′} e i k =
+  trans (sym (Semiring.reflexive R (hcat-↑ˡ A B i k))) (trans (e i (k ↑ˡ q)) (Semiring.reflexive R (hcat-↑ˡ A′ B′ i k)))
+
+hcat-right : ∀ {m p q} {A A′ : Matrix m p} {B B′ : Matrix m q} → hcat A B ≋ hcat A′ B′ → B ≋ B′
+hcat-right {p = p} {q} {A = A} {A′} {B} {B′} e i k =
+  trans (sym (Semiring.reflexive R (hcat-↑ʳ A B i k))) (trans (e i (p ↑ʳ k)) (Semiring.reflexive R (hcat-↑ʳ A′ B′ i k)))
