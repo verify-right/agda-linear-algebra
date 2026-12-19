@@ -229,6 +229,8 @@ import LinearAlgebra.ArtinSchreier
 import LinearAlgebra.ArtinSchreierMatrix
 import LinearAlgebra.ArtinSchreierF4
 import LinearAlgebra.TwistedTrace
+import LinearAlgebra.DiagonalNullity
+import LinearAlgebra.DiagonalNullityExample
 import LinearAlgebra.FrobeniusDescent
 import LinearAlgebra.FrobeniusDescentExact
 import LinearAlgebra.FrobeniusDescentCocycle
