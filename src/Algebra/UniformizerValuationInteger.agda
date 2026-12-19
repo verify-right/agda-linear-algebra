@@ -45,6 +45,11 @@ shrink-ℤ {x} {y} x≢0 eq = go ∣ y ∣ refl
     go zero e = ⊥-elim (x≢0 (P.trans eq (P.trans (P.cong (+ p ℤ.*_) (ℤP.∣n∣≡0⇒n≡0 e)) (ℤP.*-zeroʳ (+ p)))))
     go (suc k) e = P.subst₂ _<_ (P.sym e) (P.sym (P.trans abs-eq (P.cong (p ℕ.*_) e))) (lt′ k)
 
+-- p is not a unit: p ∣ 1 would give p = 1.
+nonunit-ℤ : ¬ Dvd (+ p) (+ 1)
+nonunit-ℤ d with ND.∣1⇒≡1 (ZD.∣⇒∣ᵤ (from d))
+... | ()
+
 -- Euclid's lemma at ℤ.
 prime-ℤ : ∀ {a b} → Dvd (+ p) (a ℤ.* b) → Dvd (+ p) a ⊎ Dvd (+ p) b
 prime-ℤ {a} {b} d with Pr.euclidsLemma ∣ a ∣ ∣ b ∣ pp (P.subst (p ND.∣_) (ℤP.abs-* a b) (ZD.∣⇒∣ᵤ (from d)))
@@ -60,6 +65,7 @@ integral-ℤ {a} {b} eq with ℤP.m*n≡0⇒m≡0∨n≡0 a eq
 ℤ-uniformizer = record
   { π = + p
   ; π≢0 = λ ()
+  ; nonunit = nonunit-ℤ
   ; integral = λ {a} {b} → integral-ℤ {a} {b}
   ; prime = prime-ℤ
   ; div? = λ x → Dec.map′ to from (+ p ZD.∣? x)

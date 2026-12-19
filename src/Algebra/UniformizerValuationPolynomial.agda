@@ -109,6 +109,7 @@ X-uniformizer : Uniformizer
 X-uniformizer = record
   { π = X
   ; π≢0 = X≢0
+  ; nonunit = λ d → 1≢0 (dvd⇒hd d)
   ; integral = λ {a} {b} → zero-product a b
   ; prime = prime-X
   ; div? = div?-X

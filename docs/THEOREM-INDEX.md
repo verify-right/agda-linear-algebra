@@ -437,3 +437,4 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Matrix.Krylov*`, `Alg
 | `Algebra.UniformizerValuation` | π-adic valuation over a supplied uniformizer: `factorize` (x = πᵉu, π ∤ u, by repeated exact division), `exponent-unique`, `divides⇒≤`/`≤⇒divides`, `valuation-mul`, `valuation-dvd`, `valuation-ultrametric`. |
 | `Algebra.UniformizerValuationInteger` | `ℤ-uniformizer`: ℤ at a prime p, ν = ∣·∣; agrees with `NumberTheory.IntegerValuation`. |
 | `Algebra.UniformizerValuationPolynomial` | `X-uniformizer`: F[X] at X (X ∣ p ⟺ p(0) = 0), ν = 1 + degree. |
+| `Algebra.SmithLocalExponents` | π-adic exponents of Smith pivots: `exponent-assoc` (associates), `factor-chain`, `exponent-monotone` (e₀ ≤ e₁ ≤ …), `valuation-prefix` (v of the k-th determinantal divisor = Σ eᵢ), `exponent-sum-unique` (partial exponent sums agree for any two Smith forms). |

@@ -79,10 +79,10 @@ private
     (a * p) * (b * q)  ≈⟨ shuffle a p b q ⟩
     (a * b) * (p * q)  ∎)
 
-  -- The k-fold products telescope: prefix (suc k) = d₀ · prefix′ k.
-  product : (ℕ → Carrier) → ℕ → Carrier
-  product g zero = 1#
-  product g (suc k) = g 0 * product (λ i → g (suc i)) k
+-- The k-fold product g 0 · g 1 ⋯ g (k−1).
+product : (ℕ → Carrier) → ℕ → Carrier
+product g zero = 1#
+product g (suc k) = g 0 * product (λ i → g (suc i)) k
 
 ------------------------------------------------------------------------
 -- The pivots and their prefix products

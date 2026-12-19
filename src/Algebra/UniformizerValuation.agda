@@ -1,7 +1,7 @@
 {-# OPTIONS --safe --without-K #-}
 -- π-adic valuation on an effective integral domain with a supplied uniformizer.
 --
--- Data (`Uniformizer`): a nonzero element π; a decidable test, with witness,
+-- Data (`Uniformizer`): a nonzero non-unit element π; a decidable test, with witness,
 -- of whether π divides x; a size ν that strictly drops when a nonzero x = π·y
 -- is divided by π (the termination certificate); and primality of π
 -- (π ∣ ab ⇒ π ∣ a or π ∣ b), needed only for multiplicativity.
@@ -46,6 +46,7 @@ record Uniformizer : Set (c ⊔ ℓ) where
   field
     π : Carrier
     π≢0 : ¬ (π ≈ 0#)
+    nonunit : ¬ Dvd π 1#
     integral : ∀ {a b} → a * b ≈ 0# → a ≈ 0# ⊎ b ≈ 0#
     prime : ∀ {a b} → Dvd π (a * b) → Dvd π a ⊎ Dvd π b
     div? : ∀ x → Dec (Dvd π x)
@@ -208,3 +209,9 @@ module _ (U : Uniformizer) where
         x + y ≈⟨ +-cong x≈ y≈ ⟩
         πpow (valuation x x≢0 ⊓ℕ valuation y y≢0) * a + πpow (valuation x x≢0 ⊓ℕ valuation y y≢0) * b ≈⟨ sym (distribˡ _ _ _) ⟩
         πpow (valuation x x≢0 ⊓ℕ valuation y y≢0) * (a + b) ∎))
+
+  -- v(1) = 0, because π is not a unit.
+  valuation-one : ∀ (1≢0 : ¬ (1# ≈ 0#)) → valuation 1# 1≢0 P.≡ 0
+  valuation-one 1≢0 = exponent-unique {u = unit F} {v = 1#} (coprime F) nonunit
+    (trans (sym (equation F)) (sym (*-identityˡ 1#)))
+    where F = factorize 1# 1≢0
