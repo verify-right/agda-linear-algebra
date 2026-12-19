@@ -434,3 +434,6 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Matrix.Krylov*`, `Alg
 |---|---|
 | `Combinatorics.InvolutionSum` | Sums over Fin n split by an involution, and diagonal/off-diagonal splits. |
 
+| `Algebra.UniformizerValuation` | π-adic valuation over a supplied uniformizer: `factorize` (x = πᵉu, π ∤ u, by repeated exact division), `exponent-unique`, `divides⇒≤`/`≤⇒divides`, `valuation-mul`, `valuation-dvd`, `valuation-ultrametric`. |
+| `Algebra.UniformizerValuationInteger` | `ℤ-uniformizer`: ℤ at a prime p, ν = ∣·∣; agrees with `NumberTheory.IntegerValuation`. |
+| `Algebra.UniformizerValuationPolynomial` | `X-uniformizer`: F[X] at X (X ∣ p ⟺ p(0) = 0), ν = 1 + degree. |

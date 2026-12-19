@@ -54,6 +54,11 @@ import Algebra.TruncatedSeriesLayer
 import Algebra.CoordinateDimension
 import Algebra.DiagonalSys
 import Algebra.TruncatedSeriesLayerLength
+import Algebra.UniformizerValuation
+import Algebra.UniformizerValuationInteger
+import Algebra.UniformizerValuationIntegerExample
+import Algebra.UniformizerValuationPolynomial
+import Algebra.UniformizerValuationPolynomialExample
 import Matrix.SeriesExpansion
 import Algebra.TruncatedPolynomialSmithExample
 import Algebra.EuclideanSmith
