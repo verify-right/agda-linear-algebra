@@ -70,6 +70,7 @@ import Algebra.StackedMinorBound
 import Algebra.SmithEntries
 import Algebra.SubmoduleLengthUpper
 import Algebra.SubmoduleLengthRectangular
+import Algebra.SubmoduleLengthGeneral
 import Algebra.SubmoduleLengthWitness
 import Matrix.BlockCat
 import Matrix.BlockDiagonal
