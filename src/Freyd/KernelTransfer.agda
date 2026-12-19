@@ -16,17 +16,25 @@
 -- with `Algebra.ChainSmith.smith` the two lemmas below give a weak kernel there too. The annihilator generator is a
 -- parameter: no ring is assumed to have one.
 -- Reference: Posur, "A constructive approach to Freyd categories", arXiv:1712.03492v1, §4 (coherence from weak
--- kernels); the Smith route is this development's own.
+-- kernels); the Smith route is this development's own. `Freyd.SmithKernelExample` runs it on a concrete integer matrix.
 open import Algebra.Bundles using (CommutativeRing)
 module Freyd.KernelTransfer {c ℓ} (R : CommutativeRing c ℓ) where
 
-open CommutativeRing R using (Carrier; _≈_; _*_; 0#; semiring; refl; sym; trans; *-cong; *-comm; *-assoc; zeroˡ; zeroʳ)
+open CommutativeRing R using (Carrier; _≈_; _*_; 0#; semiring; refl; sym; trans; *-cong; *-comm; *-assoc; *-identityʳ; zeroˡ; zeroʳ; 1#)
 open import Level using (_⊔_)
 open import Data.Nat.Base as ℕ using (ℕ)
 open import Data.Fin.Base using (Fin; zero; suc)
 open import Data.Product.Base using (Σ; ∃; _,_; _×_; proj₁; proj₂)
+open import Data.Fin.Properties using (_≟_; suc-injective)
+open import Relation.Nullary using (¬_; yes; no)
+import Relation.Binary.PropositionalEquality as ≡
+open ≡ using (_≡_)
+open import Data.Empty using (⊥-elim)
 open import Matrix.Base semiring using (Matrix; _·_; _≋_; I; O; ≋-refl; ≋-sym; ≋-trans; ·-cong; ·-assoc; ·-identityˡ; ·-identityʳ; sum; sum-cong-≋; sum-zero; delta-right)
 open import Matrix.Equivalence R using (Equivalent; Invertible; left-factor; right-factor; left-invertible; right-invertible; certificate; inverse; left; right)
+
+-- Only square diagonal matrices are treated below. A rectangular Smith form needs the same argument with a
+-- rectangular Kronecker delta; the square case is what presentations of torsion modules use.
 
 RowKernel : ∀ {m n} → Matrix m n → Set (c ⊔ ℓ)
 RowKernel {m} A = Σ ℕ λ k → Σ (Matrix k m) λ K →
@@ -38,6 +46,16 @@ private
 
   ·-zeroʳ : ∀ {m k n} (A : Matrix m k) → (A · (O {k} {n})) ≋ O
   ·-zeroʳ {k = k} A i j = trans (sum-cong-≋ {k} (λ l → zeroʳ (A i l))) (sum-zero k)
+
+  I-diag : ∀ {m} (i : Fin m) → I {m} i i ≈ CommutativeRing.1# R
+  I-diag zero = refl
+  I-diag (suc i) = I-diag i
+
+  I-off : ∀ {m} (i j : Fin m) → ¬ (i ≡ j) → I {m} i j ≈ 0#
+  I-off zero zero ne = ⊥-elim (ne ≡.refl)
+  I-off zero (suc j) ne = refl
+  I-off (suc i) zero ne = refl
+  I-off (suc i) (suc j) ne = I-off i j (λ e → ne (≡.cong suc e))
 
   -- An entry family that vanishes on the diagonal gives zero after multiplying by the identity.
   zero-off : ∀ {m} (f : Fin m → Fin m → Carrier) → (∀ i → f i i ≈ 0#) → ∀ i j → (f i j * I i j) ≈ 0#
@@ -120,3 +138,20 @@ module _ {m} (d a : Fin m → Carrier) (ann : Annihilators d a) where
       coeff : ((λ i j → proj₁ (proj₂ (ann j) (Y i j) (trans (sym (entry Y i j)) (e i j)))) · diag a) ≋ Y
       coeff i j = trans (entryOf a (λ i j → proj₁ (proj₂ (ann j) (Y i j) (trans (sym (entry Y i j)) (e i j)))) i j)
         (proj₂ (proj₂ (ann j) (Y i j) (trans (sym (entry Y i j)) (e i j))))
+
+------------------------------------------------------------------------
+-- Changing the matrix by entrywise equality, and reading a diagonal matrix off its Smith shape.
+
+kernel-cong : ∀ {m n} {A B : Matrix m n} → A ≋ B → RowKernel B → RowKernel A
+kernel-cong {A = A} {B} e (k , K , zero₀ , fact₀) = k , K , vanishes , factors
+  where
+  vanishes : (K · A) ≋ O
+  vanishes = ≋-trans (·-cong {A = K} ≋-refl e) zero₀
+  factors : ∀ {p} (Y : Matrix p _) → (Y · A) ≋ O → ∃ λ L → (L · K) ≋ Y
+  factors Y h = fact₀ Y (≋-trans (·-cong {A = Y} ≋-refl (≋-sym e)) h)
+
+-- A matrix whose off-diagonal entries vanish is the diagonal of its diagonal entries.
+off-diagonal⇒diag : ∀ {m} (D : Matrix m m) → (∀ i j → ¬ (i ≡ j) → D i j ≈ 0#) → D ≋ diag (λ i → D i i)
+off-diagonal⇒diag D off i j with i ≟ j
+... | yes ≡.refl = trans (sym (*-identityʳ (D i i))) (*-cong refl (sym (I-diag i)))
+... | no ne = trans (off i j ne) (sym (trans (*-cong refl (I-off i j ne)) (zeroʳ (D i i))))

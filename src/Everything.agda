@@ -153,6 +153,7 @@ import Freyd.Cokernel
 import Freyd.Epi
 import Freyd.KernelTransfer
 import Freyd.KernelTransferExample
+import Freyd.SmithKernelExample
 import Freyd.LinearSystem
 import Freyd.EpiExample
 import Freyd.Reduction
