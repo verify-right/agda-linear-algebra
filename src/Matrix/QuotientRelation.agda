@@ -84,3 +84,18 @@ cong-right⁻ {M = M} {V} inv {v} {w} c = cong-right (inverse inv) {v} {w} (cong
 -- Invariance under equivalence: congruence modulo M is congruence modulo U·M·V after applying U.
 cong-equivalent : ∀ {m n} {M : Matrix m n} (E : Equivalent M M) → ∀ {v w : Col m} → Cong M v w → Cong (left-factor E · M · right-factor E) (left-factor E · v) (left-factor E · w)
 cong-equivalent E c = cong-right⁻ (right-invertible E) (cong-left (left-factor E) c)
+
+-- The converse: congruence modulo U·M·V (after applying U) gives congruence modulo M.
+cong-equivalent⁻ : ∀ {m n} {M : Matrix m n} (E : Equivalent M M) → ∀ {v w : Col m} →
+  Cong (left-factor E · M · right-factor E) (left-factor E · v) (left-factor E · w) → Cong M v w
+cong-equivalent⁻ {M = M} E {v} {w} c = cong-right (right-factor E) (cong-resp back undo undo (cong-left (inverse Ui) c))
+  where
+    Ui = left-invertible E
+    refl′ : ∀ {a b} {A : Matrix a b} → A ≋ A
+    refl′ _ _ = refl
+    back : inverse Ui · (left-factor E · M · right-factor E) ≋ M · right-factor E
+    back = ≋-trans (·-cong refl′ (·-assoc (left-factor E) M (right-factor E)))
+      (≋-trans (≋-sym (·-assoc (inverse Ui) (left-factor E) (M · right-factor E)))
+        (≋-trans (·-cong (left Ui) refl′) (·-identityˡ _)))
+    undo : ∀ {x : Col _} → inverse Ui · (left-factor E · x) ≋ x
+    undo {x} = ≋-trans (≋-sym (·-assoc (inverse Ui) (left-factor E) x)) (≋-trans (·-cong (left Ui) refl′) (·-identityˡ x))
