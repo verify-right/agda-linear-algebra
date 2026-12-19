@@ -84,22 +84,26 @@ module _ (cycle : ∀ x → C.pow (suc f) x ≡ x) where
       i j (λ e → ne (cong F.suc e))
     ... | x , neq = x , λ e → neq (inj e)
 
+  -- It suffices that λ annihilates the traces of the vectors x·e_j.
   annihilator-trivial : C.Orbit.Shorter f → ∀ (A : Matrix n n) (l : Row n) →
-    (∀ w → dot l (trow A (suc f) w) ≡ 0#) → ∀ j → l j ≡ 0#
-  annihilator-trivial short A l ann j = trans (sym (dot-row j l)) (trans (dot-sym (Id n j) l) (zero-dot (Id n j)))
+    (∀ j x → dot l (trow A (suc f) (λ i → x * Id n j i)) ≡ 0#) → ∀ j → l j ≡ 0#
+  annihilator-trivial short A l ann j = trans (sym (dot-row j l)) (trans (dot-sym (Id n j) l) zero-dot)
     where
-    -- β t v = l·F^t v
-    β : Row n → Fin (suc f) → K
-    β v i = dot l (iterateF A (toℕ i) v)
+    v : Row n
+    v = Id n j
 
-    vanish : ∀ v x → sum {suc f} (λ i → C.orbit i x * β v i) ≡ 0#
-    vanish v x = trans (sym (sum-cong-≋ {suc f} (λ i → term v x i)))
-      (trans (sym (trace-dot A (suc f) (λ i → x * v i) l)) (ann (λ i → x * v i)))
+    -- β t = l·F^t e_j
+    β : Fin (suc f) → K
+    β i = dot l (iterateF A (toℕ i) v)
+
+    vanish : ∀ x → sum {suc f} (λ i → C.orbit i x * β i) ≡ 0#
+    vanish x = trans (sym (sum-cong-≋ {suc f} (λ i → term x i)))
+      (trans (sym (trace-dot A (suc f) (λ i → x * v i) l)) (ann j x))
       where
-      term : ∀ v x i → dot l (iterateF A (toℕ i) (λ k → x * v k)) ≡ C.orbit i x * β v i
-      term v x i = trans (dot-cong l (iterateF-scale A (toℕ i) x v))
-        (trans (dot-scaleʳ A (σpow A (toℕ i) x) l (iterateF A (toℕ i) v)) (cong (_* β v i) (agree A (toℕ i) x)))
+      term : ∀ x i → dot l (iterateF A (toℕ i) (λ k → x * v k)) ≡ C.orbit i x * β i
+      term x i = trans (dot-cong l (iterateF-scale A (toℕ i) x v))
+        (trans (dot-scaleʳ A (σpow A (toℕ i) x) l (iterateF A (toℕ i) v)) (cong (_* β i) (agree A (toℕ i) x)))
 
-    zero-dot : ∀ v → dot l v ≡ 0#
-    zero-dot v = Fam.Relation.independent (β v) (vanish v) F.zero
+    zero-dot : dot l v ≡ 0#
+    zero-dot = Fam.Relation.independent β vanish F.zero
       (Fam.field-separation inverse F.zero (apart short F.zero))
