@@ -65,6 +65,7 @@ import Algebra.EuclideanUniformizer
 import Freyd.SplitExact
 import Algebra.SubmoduleLength
 import Algebra.StackedMinorDivisor
+import Fin.InjectiveSum
 import Matrix.BlockCat
 import Freyd.ExtGroup
 import Freyd.ExtObject
