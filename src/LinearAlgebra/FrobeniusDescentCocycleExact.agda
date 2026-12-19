@@ -31,7 +31,7 @@ open import Data.Product.Base using (_,_; Σ; _×_; proj₁; proj₂)
 open import Relation.Binary.PropositionalEquality using (refl; sym; trans; cong)
 open import Algebra.Bundles using (CommutativeRing)
 open import LinearAlgebra.Elimination isField _≟_ inverse using (Field; Row; Matrix; dot; _≐_)
-open CommutativeRing Field using (0#) renaming (Carrier to K)
+open CommutativeRing Field using (0#; _*_) renaming (Carrier to K)
 open import Algebra.Properties.CommutativeMonoid.Sum (CommutativeRing.+-commutativeMonoid Field) using (sum; sum-cong-≋)
 open import Matrix.Determinant Field using (det)
 import LinearAlgebra.CyclicTrace isField σ σ0 σ1 add mul as C
@@ -48,9 +48,12 @@ module _ (cycle : ∀ x → C.pow (suc f) x ≡ x) (minimal : Minimal) where
   -- Σⱼ bⱼ·Σₜ σᵗ(cⱼ·x) = x.
   dual-orbit : ∀ x → dot basis (λ j → sum {suc f} (λ t → C.pow (toℕ t) (dual j * x))) ≡ x
   dual-orbit x = trans (sum-cong-≋ (λ j → cong (basis j *_) (C.orbit-sum (suc f) (dual j * x)))) (reconstruct x)
-    where open CommutativeRing Field using (_*_)
 
-  descent : (A : Matrix n n) → (∀ x → iterateF A (suc f) x ≐ x) →
-    Σ (Matrix n n) λ Cm → det Cm ≢ 0# × (∀ (v : Row n) k → v k ≡ dot basis (λ j → trow A (suc f) (λ i → dual j * v i) k))
-  descent A period with B.fixed-basis cycle (search minimal) A period
-  ... | Cm , nz , fixedC = Cm , nz , R.reconstruct-cocycle A Cm (λ m k → fixedC m k) basis dual dual-orbit nz
+  Result : Matrix n n → Set
+  Result A = Σ (Matrix n n) λ Cm → det Cm ≢ 0# × (∀ (v : Row n) k → v k ≡ dot basis (λ j → trow A (suc f) (λ i → dual j * v i) k))
+
+  finish : (A : Matrix n n) → (period : ∀ x → iterateF A (suc f) x ≐ x) → B.FixedBasis cycle (search minimal) A period → Result A
+  finish A period (Cm , nz , fixedC) = Cm , nz , R.reconstruct-cocycle A Cm (λ m k → fixedC m k) basis dual dual-orbit nz
+
+  descent : (A : Matrix n n) → (∀ x → iterateF A (suc f) x ≐ x) → Result A
+  descent A period = finish A period (B.fixed-basis cycle (search minimal) A period)

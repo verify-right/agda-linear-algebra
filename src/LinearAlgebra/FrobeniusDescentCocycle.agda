@@ -7,7 +7,7 @@
 -- concrete field 𝔽_q, proved directly here to stay in the dot/Row vocabulary
 -- already used by `LinearAlgebra.ArtinSchreier` and `LinearAlgebra.
 -- FrobeniusDescentExact` — bridging to the generic `Matrix.Base` representation
--- was not attempted, see docs/FrobeniusCocycleDescent.md).
+-- was not attempted).
 --
 -- For the trace-dual pair (basis, dual) of `LinearAlgebra.FrobeniusDescentExact`
 -- (size d, from `LinearAlgebra.OrbitBasis.Periodic.ExactOrder`) and a vector
@@ -17,15 +17,10 @@
 -- argument `trace-fixed`, applied with no further hypothesis on A beyond the
 -- cocycle condition — this half of descent needs no Hilbert 90.
 --
--- What is NOT proved here: that every vector is recovered as a combination
--- Σ_j basisⱼ · T_j(v) of these fixed vectors. That reconstruction needs A to
--- be a coboundary A = B⁻¹·σ(B) (multiplicative Hilbert 90, matrix form;
--- Serre, Local Fields, Ch. X §1; Lang, Algebra, Ch. VI §10, Thm. 10.1) — see
--- reducing the open theorem to the existence of B (the computation is given
--- at the end of this file). Constructing B needs a matrix-valued generalization of the rank argument in
--- `LinearAlgebra.OrbitBasis` (independence of characters, Artin's theorem),
--- not attempted; see ATG-DESCENT-HANDOFF.md (agda-tensor-geometry) and
--- docs/FrobeniusCocycleDescent.md for the construction sketch.
+-- Reconstruction of v from these fixed vectors needs A to be a coboundary A = C·σ(C)⁻¹ (multiplicative Hilbert 90,
+-- matrix form; Serre, Local Fields, Ch. X §1; Lang, Algebra, Ch. VI §10, Thm. 10.1). That step is proved in
+-- `LinearAlgebra.FrobeniusDescentBasis` (`fixed-basis`), `LinearAlgebra.FrobeniusDescentReconstruct` and
+-- `LinearAlgebra.FrobeniusDescentCocycleExact` (`descent`); this module has only the fixed-vector half.
 open import Data.Nat.Base using (ℕ)
 open import Algebra.Structures using (IsCommutativeRing)
 open import Data.Fin.Base using (Fin)
@@ -118,23 +113,4 @@ module _ (A : Matrix n n) where
   descended-fixed : ∀ d (period : ∀ x → iterateF d x ≐ x) w → applyA (trow d w) ≐ trow d w
   descended-fixed d period w = T.trace-fixed applyA applyA-cong applyA-+ applyA-0 d w (period w)
 
--- Reconstruction — recovering v from the fixed vectors T_j(v) — is NOT
--- proved in this module. Section "Reconstruction needs Hilbert 90" of
--- docs/FrobeniusCocycleDescent.md derives the obstruction precisely: writing
--- N_t = iterate A t (the twisted norm, `Semilinear.Matrix.pow` in the general
--- Matrix.Base vocabulary), one computes
---   Σ_j basisⱼ · T_j(v) = Σ_{t<d} αₜ ⊙ F_A^t(v),   αₜ = Σⱼ basisⱼ·σᵗ(dualⱼ),
--- using only the semilinearity law `iterateF-scale` above (no further
--- hypothesis on A); the scalars αₜ satisfy Σₜ αₜ·σᵗ(x) = x for every scalar
--- x (that identity is exactly `certificate` in LinearAlgebra.
--- FrobeniusDescentExact). This forces Σⱼ basisⱼ·T_j(v) = v whenever A = I
--- (the known case, `FrobeniusDescentExact.reconstruct-vector`), but not for
--- a general cocycle A: the operator v ↦ Σₜ αₜ ⊙ F_A^t(v) equals the identity
--- on Row n iff A is a coboundary A = B⁻¹·σ(B) for some invertible B (then
--- F_A^t(v) = B⁻¹·σᵗ(B·v) and the sum collapses to B⁻¹·(Σₜαₜ·σᵗ(Bv)) = B⁻¹·Bv = v
--- by the scalar identity, entrywise on Bv). That existence statement is
--- multiplicative Hilbert 90 in matrix form (Serre, Local Fields, Ch. X §1;
--- Lang, Algebra, Ch. VI §10, Thm. 10.1); its construction needs a
--- matrix-valued generalization of the independence-of-characters rank
--- argument in LinearAlgebra.OrbitBasis, not attempted here. See
--- ATG-DESCENT-HANDOFF.md (agda-tensor-geometry) for the full proof plan.
+-- Reconstruction is in `LinearAlgebra.FrobeniusDescentReconstruct` and `…CocycleExact`.

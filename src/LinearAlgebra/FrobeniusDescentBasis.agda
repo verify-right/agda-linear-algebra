@@ -78,12 +78,20 @@ module _ (cycle : ∀ x → C.pow (suc f) x ≡ x) (short : C.Orbit.Shorter f) (
     select : ∀ a b → (X · P) a b ≡ X a (j b)
     select a b = delta-right (j b) (X a)
 
-  -- Matrix Hilbert 90 over 𝔽_q: a nonsingular matrix of F_A-fixed columns, A·σ(C) = C.
-  fixed-basis : Σ (Matrix n n) λ Cm → det Cm ≢ 0# × (∀ b → applyA A (λ a → Cm a b) ≐ (λ a → Cm a b))
-  fixed-basis with rank≥⇒minor n W (NP.≤-reflexive (sym rank-W))
-  ... | i , j , nz = (λ a b → W (i b) a) , nz-C , (λ b → W-fixed (i b))
+  FixedBasis : Set
+  FixedBasis = Σ (Matrix n n) λ Cm → det Cm ≢ 0# × (∀ b → applyA A (λ a → Cm a b) ≐ (λ a → Cm a b))
+
+  build : ∀ (i : Fin n → Fin (n *ℕ q)) (j : Fin n → Fin n) → det (λ a b → W (i a) (j b)) ≢ 0# → FixedBasis
+  build i j nz = (λ a b → W (i b) a) , nz-C , (λ b → W-fixed (i b))
     where
     X : Matrix n n
     X a b = W (i a) b
     nz-C : det (λ a b → W (i b) a) ≢ 0#
     nz-C z = nonzero-full X j nz (trans (sym (det-transpose X)) z)
+
+  -- Matrix Hilbert 90 over 𝔽_q: a nonsingular matrix of F_A-fixed columns, A·σ(C) = C.
+  fixed-basis : FixedBasis
+  fixed-basis = unpack (rank≥⇒minor n W (NP.≤-reflexive (sym rank-W)))
+    where
+    unpack : Σ _ (λ i → Σ _ (λ j → det (λ a b → W (i a) (j b)) ≢ 0#)) → FixedBasis
+    unpack (i , j , nz) = build i j nz

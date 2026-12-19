@@ -212,6 +212,8 @@ import LinearAlgebra.FrobeniusDescentExact
 import LinearAlgebra.FrobeniusDescentCocycle
 import LinearAlgebra.FrobeniusDescentSpan
 import LinearAlgebra.FrobeniusDescentReconstruct
+import LinearAlgebra.FrobeniusDescentBasis
+import LinearAlgebra.FrobeniusDescentCocycleExact
 import LinearAlgebra.FiniteImageBound
 import LinearAlgebra.FixedField
 import LinearAlgebra.FlagTable
