@@ -38,6 +38,7 @@ import Algebra.EuclideanMeasure
 import Algebra.SmithShape
 import Algebra.ChainSmith
 import Algebra.ChainSmithExample
+import Algebra.TruncatedSeriesSmith
 import Algebra.TruncatedPolynomialSmithExample
 import Algebra.EuclideanSmith
 import Algebra.EuclideanSmithNormal
