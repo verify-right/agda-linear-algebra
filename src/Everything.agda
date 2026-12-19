@@ -50,6 +50,7 @@ import Matrix.Dependence
 import Matrix.ExactBound
 import Algebra.TruncatedSeriesLength
 import Algebra.TruncatedSeriesMap
+import Algebra.TruncatedSeriesLayer
 import Matrix.SeriesExpansion
 import Algebra.TruncatedPolynomialSmithExample
 import Algebra.EuclideanSmith
