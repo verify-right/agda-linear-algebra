@@ -41,6 +41,20 @@ cong-trans : ∀ {m n} {M : Matrix m n} {u v w : Col m} → Cong M u v → Cong 
 cong-trans {M = M} (y , p) (z , q) = (z ⊞ y) , λ i j →
   trans (p i j) (trans (+-cong (q i j) refl) (trans (+-assoc _ _ _) (+-cong refl (sym (·-distribˡ M z y i j)))))
 
+negᴹ : ∀ {m n} → Matrix m n → Matrix m n
+negᴹ A i j = - A i j
+
+cong-refl : ∀ {m n} {M : Matrix m n} {v : Col m} → Cong M v v
+cong-refl {M = M} {v} = O , λ i j → sym (trans (+-cong refl (·-zeroʳ M i j)) (+-identityʳ _))
+
+cong-sym : ∀ {m n} {M : Matrix m n} {v w : Col m} → Cong M v w → Cong M w v
+cong-sym {M = M} {v} {w} (z , p) = negᴹ z , λ i j →
+  sym (trans (+-cong (p i j) refl)
+    (trans (+-assoc _ _ _)
+      (trans (+-cong refl (sym (·-distribˡ M z (negᴹ z) i j)))
+        (trans (+-cong refl (trans (·-cong {A = M} {A′ = M} {B = z ⊞ negᴹ z} {B′ = O} (λ _ _ → refl) (λ _ _ → -‿inverseʳ _) i j) (·-zeroʳ M i j)))
+          (+-identityʳ _)))))
+
 cong-resp : ∀ {m n} {M M′ : Matrix m n} {v v′ w w′ : Col m} → M ≋ M′ → v ≋ v′ → w ≋ w′ → Cong M v w → Cong M′ v′ w′
 cong-resp {M = M} {M′} {v} {v′} {w} {w′} e a b (z , p) = z , λ i j →
   trans (sym (a i j)) (trans (p i j) (+-cong (b i j) (·-cong {B = z} {B′ = z} e (λ _ _ → refl) i j)))
