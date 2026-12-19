@@ -70,3 +70,14 @@ hcat-vcat : ∀ {m p q n} (A : Matrix m p) (B : Matrix m q) (C : Matrix p n) (D 
 hcat-vcat {p = p} {q} A B C D i j = trans (sum-split p q _)
   (+-cong (sum-cong-≋ {p} (λ k → Semiring.reflexive R (P.cong₂ _*_ (hcat-↑ˡ A B i k) (vcat-↑ˡ C D k j))))
           (sum-cong-≋ {q} (λ k → Semiring.reflexive R (P.cong₂ _*_ (hcat-↑ʳ A B i k) (vcat-↑ʳ C D k j)))))
+
+-- Concatenation respects entrywise equality.
+vcat-cong : ∀ {p q n} {A A′ : Matrix p n} {B B′ : Matrix q n} → A ≋ A′ → B ≋ B′ → vcat A B ≋ vcat A′ B′
+vcat-cong {p} {q} {A = A} {A′} {B} {B′} e f i j = fin-cases p q (λ i → vcat A B i j ≈ vcat A′ B′ i j)
+  (λ m → trans (Semiring.reflexive R (vcat-↑ˡ A B m j)) (trans (e m j) (Semiring.reflexive R (P.sym (vcat-↑ˡ A′ B′ m j)))))
+  (λ m → trans (Semiring.reflexive R (vcat-↑ʳ A B m j)) (trans (f m j) (Semiring.reflexive R (P.sym (vcat-↑ʳ A′ B′ m j))))) i
+
+hcat-cong : ∀ {m p q} {A A′ : Matrix m p} {B B′ : Matrix m q} → A ≋ A′ → B ≋ B′ → hcat A B ≋ hcat A′ B′
+hcat-cong {p = p} {q} {A = A} {A′} {B} {B′} e f i l = fin-cases p q (λ l → hcat A B i l ≈ hcat A′ B′ i l)
+  (λ m → trans (Semiring.reflexive R (hcat-↑ˡ A B i m)) (trans (e i m) (Semiring.reflexive R (P.sym (hcat-↑ˡ A′ B′ i m)))))
+  (λ m → trans (Semiring.reflexive R (hcat-↑ʳ A B i m)) (trans (f i m) (Semiring.reflexive R (P.sym (hcat-↑ʳ A′ B′ i m))))) l

@@ -444,3 +444,4 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Matrix.Krylov*`, `Alg
 | `Algebra.SubmoduleLength` | `stack-length-le`: the local length of a submodule N = ⟨rows of G⟩ of coker A is nonnegative: exponent sums of the quotient presentation [A ; G] are at most those of A. |
 | `Matrix.BlockCat` | Block matrices by concatenation (`vcat`, `hcat`) with the three product rules `vcat-·`, `·-hcat`, `hcat-vcat`. |
 | `Freyd.ExtGroup` | Ext¹(C, A) as Mat(rel C × gen A) modulo {ρC·U + V·ρA}: `~` is an equivalence (`~-refl`, `~-sym`, `~-trans`), compatible with the Baer sum (`⊞-~`), with inverses (`⊞-neg-~`). |
+| `Freyd.ExtObject` | The extension presentation `ext φ` of C by A (relations [[ρA,0],[φ,ρC]]) with maps `i`, `p`, `p∘i ≈ 0`, and for φ ≋ 0 a section `s` with `p∘s ≈ id`. |
