@@ -1,7 +1,7 @@
 {-# OPTIONS --safe --without-K #-}
 -- Coordinates on the quotient module R^m / M·R^m over R = K[X]/(Xⁿ).
 --
--- Let U·M·V = D be the Smith form of a square matrix M over R (`Algebra.TruncatedSeriesSmith.smith`) with diagonal
+-- Let U·M·V = D be the Smith form of a matrix M (m rows, k columns) over R (`Algebra.TruncatedSeriesSmith.smith`) with diagonal
 -- dᵢ = Dᵢᵢ. Then v ≡ w modulo M exactly when the series U·v and U·w have the same first val dᵢ coefficients in
 -- every component i. So the quotient module is K-linearly isomorphic to K^J with J = Σ_{i} Fin (val dᵢ), and
 -- its K-dimension is Σᵢ val dᵢ. Proof: congruence is invariant under equivalence (`Matrix.QuotientRelation`),
@@ -31,7 +31,7 @@ open import Algebra.SmithShape R using (Result; off-diagonal)
 open import Matrix.Base (CommutativeRing.semiring R)
 open import Matrix.Equivalence R using (Equivalent; left-factor; left-invertible; inverse; right)
 open import Matrix.QuotientRelation R
-open import Matrix.QuotientDiagonal R
+open import Matrix.QuotientRectangular R
 import Polynomial.ListRing K as B
 open import Polynomial.TruncatedChain K zero? inv using (val; val≤)
 open import Polynomial.TruncatedQuotient K zero? inv using (coords-⇒; coords-⇐)
@@ -49,17 +49,17 @@ coeff-fromFun : ∀ L (f : Fin L → Scalar) (k : Fin L) → B.coeff (fromFun L 
 coeff-fromFun (ℕ.suc L) f Fin.zero = CommutativeRing.refl K
 coeff-fromFun (ℕ.suc L) f (Fin.suc k) = coeff-fromFun L (λ k → f (Fin.suc k)) k
 
-module _ {m : ℕ} (M : Matrix m m) where
+module _ {m k : ℕ} (M : Matrix m k) where
 
   private
     S = smith M
     D = Result.D S
     E = Result.equivalent S
     U = left-factor E
+    off : ∀ i j → ¬ toℕ i P.≡ toℕ j → D i j ≈ᴿ CommutativeRing.0# R
+    off i j ne = off-diagonal (Result.normal S) i j ne
     d : Fin m → _
-    d i = D i i
-    D≋diag : D ≋ diag d
-    D≋diag = diagonal≋diag D (λ i j ne → off-diagonal (Result.normal S) i j (λ e → ne (toℕ-injective e)))
+    d = dd D off
 
   -- The index set of the coordinates.
   Index : Set
@@ -69,19 +69,12 @@ module _ {m : ℕ} (M : Matrix m m) where
   coord v (i , k) = B.coeff ((U · v) i Fin.zero) (toℕ k)
 
   coord-⇒ : ∀ {v w} → Cong M v w → ∀ j → coord v j ≈ᴷ coord w j
-  coord-⇒ {v} {w} c (i , k) with cong-diag d (cong-resp D≋diag′ ≋-refl′ ≋-refl′ (cong-equivalent E c)) i
-    where
-      D≋diag′ : D ≋ diag d
-      D≋diag′ = D≋diag
-      ≋-refl′ : ∀ {a b} {A : Matrix a b} → A ≋ A
-      ≋-refl′ _ _ = CommutativeRing.refl R
+  coord-⇒ {v} {w} c (i , k) with cong-rect⇒ D off (cong-equivalent E c) i
   ... | x , e = coords-⇒ n (d i) ((U · v) i Fin.zero) ((U · w) i Fin.zero) x e (toℕ k) (toℕ<n k)
 
   coord-⇐ : ∀ {v w} → (∀ j → coord v j ≈ᴷ coord w j) → Cong M v w
-  coord-⇐ {v} {w} h = cong-equivalent⁻ E (cong-resp (≋-sym D≋diag) ≋-refl′ ≋-refl′ (diag-cong d step))
+  coord-⇐ {v} {w} h = cong-equivalent⁻ E (cong-rect⇐ D off step)
     where
-      ≋-refl′ : ∀ {a b} {A : Matrix a b} → A ≋ A
-      ≋-refl′ _ _ = CommutativeRing.refl R
       step : ∀ i → ∃ λ x → (U · v) i Fin.zero ≈ᴿ ((U · w) i Fin.zero) + d i * x
       step i = coords-⇐ n (d i) ((U · v) i Fin.zero) ((U · w) i Fin.zero)
         (λ k lt → P.subst (λ t → B.coeff ((U · v) i Fin.zero) t ≈ᴷ B.coeff ((U · w) i Fin.zero) t) (toℕ-fromℕ< lt) (h (i , fromℕ< lt)))
