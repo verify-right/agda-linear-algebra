@@ -150,6 +150,7 @@ import Asymptotic.Selection
 import Asymptotic.Strassen
 import Freyd.Cokernel
 import Freyd.Epi
+import Freyd.LinearSystem
 import Freyd.EpiExample
 import Freyd.Reduction
 import Freyd.ReductionExample
