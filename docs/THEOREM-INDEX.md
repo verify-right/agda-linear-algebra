@@ -453,3 +453,4 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Matrix.Krylov*`, `Alg
 | `Algebra.SubmoduleLengthWitness` | `witness-exact`: for D = diag d (v(dₐ) = eₐ, e nondecreasing, n = m + k) and G = the last k unit rows, the exponent sum of any Smith form of [G ; D] equals e₀ + … + e_{m−1}. The generator bound of `SubmoduleLengthUpper` is attained, so max len of a k-generated submodule = sum of the k largest exponents (diagonal presentations). |
 | `Algebra.SmithEntries` | `smith-entry`: a Smith form has entries Aᵢⱼ = factor(i)·[i = j]. |
 | `Algebra.SubmoduleLengthRectangular` | `stack-exponents-≥-rect`: for a rectangular Smith form D (n ≤ m rows) with π^{eᵢ} ∣ pivot i, e nondecreasing, a Smith form of [G ; D] has exponent sum over its first n pivots ≥ e₀+…+e_{n−k−1}. |
+| `Matrix.BlockDiagonal` | `bd P Q` = [[P,0],[0,Q]]: `bd-vcat`, `bd-bd`, `bd-I`, `bd-invertible`. `Matrix.Equivalence.eq-sym`: equivalence is symmetric. |

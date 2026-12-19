@@ -72,6 +72,7 @@ import Algebra.SubmoduleLengthUpper
 import Algebra.SubmoduleLengthRectangular
 import Algebra.SubmoduleLengthWitness
 import Matrix.BlockCat
+import Matrix.BlockDiagonal
 import Freyd.ExtGroup
 import Freyd.ExtObject
 import Freyd.ExtExact
