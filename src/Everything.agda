@@ -78,6 +78,7 @@ import Algebra.SubmoduleLengthAttainedExample
 import Matrix.BlockCat
 import Matrix.BlockDiagonal
 import Matrix.DeterminantReindex
+import Matrix.DeterminantBlockDiagonal
 import Freyd.ExtGroup
 import Freyd.ExtObject
 import Freyd.ExtExact
