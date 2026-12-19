@@ -33,22 +33,22 @@ open import Matrix.Determinant R using (det; det-cong; det-mul; det-identity)
 open import Matrix.Determinant.Block R using (det-block)
 open import Matrix.DeterminantReindex R using (det-reindex; det-cast)
 
-private
-  Z : ∀ {a b} → Matrix a b
-  Z _ _ = 0#
+-- The zero block.
+Z : ∀ {a b} → Matrix a b
+Z _ _ = 0#
 
-  -- Entries of bd, by block.
-  bd-ll : ∀ {k m} (P : Matrix k k) (Q : Matrix m m) a b → bd P Q (a ↑ˡ m) (b ↑ˡ m) P.≡ P a b
-  bd-ll {k} {m} P Q a b = P.trans (vcat-↑ˡ (hcat P (Z {k} {m})) (hcat (Z {m} {k}) Q) a (b ↑ˡ m)) (hcat-↑ˡ P (Z {k} {m}) a b)
+-- Entries of bd, by block.
+bd-ll : ∀ {k m} (P : Matrix k k) (Q : Matrix m m) a b → bd P Q (a ↑ˡ m) (b ↑ˡ m) P.≡ P a b
+bd-ll {k} {m} P Q a b = P.trans (vcat-↑ˡ (hcat P (Z {k} {m})) (hcat (Z {m} {k}) Q) a (b ↑ˡ m)) (hcat-↑ˡ P (Z {k} {m}) a b)
 
-  bd-lr : ∀ {k m} (P : Matrix k k) (Q : Matrix m m) a y → bd P Q (a ↑ˡ m) (k ↑ʳ y) P.≡ 0#
-  bd-lr {k} {m} P Q a y = P.trans (vcat-↑ˡ (hcat P (Z {k} {m})) (hcat (Z {m} {k}) Q) a (k ↑ʳ y)) (hcat-↑ʳ P (Z {k} {m}) a y)
+bd-lr : ∀ {k m} (P : Matrix k k) (Q : Matrix m m) a y → bd P Q (a ↑ˡ m) (k ↑ʳ y) P.≡ 0#
+bd-lr {k} {m} P Q a y = P.trans (vcat-↑ˡ (hcat P (Z {k} {m})) (hcat (Z {m} {k}) Q) a (k ↑ʳ y)) (hcat-↑ʳ P (Z {k} {m}) a y)
 
-  bd-rl : ∀ {k m} (P : Matrix k k) (Q : Matrix m m) x b → bd P Q (k ↑ʳ x) (b ↑ˡ m) P.≡ 0#
-  bd-rl {k} {m} P Q x b = P.trans (vcat-↑ʳ (hcat P (Z {k} {m})) (hcat (Z {m} {k}) Q) x (b ↑ˡ m)) (hcat-↑ˡ (Z {m} {k}) Q x b)
+bd-rl : ∀ {k m} (P : Matrix k k) (Q : Matrix m m) x b → bd P Q (k ↑ʳ x) (b ↑ˡ m) P.≡ 0#
+bd-rl {k} {m} P Q x b = P.trans (vcat-↑ʳ (hcat P (Z {k} {m})) (hcat (Z {m} {k}) Q) x (b ↑ˡ m)) (hcat-↑ˡ (Z {m} {k}) Q x b)
 
-  bd-rr : ∀ {k m} (P : Matrix k k) (Q : Matrix m m) x y → bd P Q (k ↑ʳ x) (k ↑ʳ y) P.≡ Q x y
-  bd-rr {k} {m} P Q x y = P.trans (vcat-↑ʳ (hcat P (Z {k} {m})) (hcat (Z {m} {k}) Q) x (k ↑ʳ y)) (hcat-↑ʳ (Z {m} {k}) Q x y)
+bd-rr : ∀ {k m} (P : Matrix k k) (Q : Matrix m m) x y → bd P Q (k ↑ʳ x) (k ↑ʳ y) P.≡ Q x y
+bd-rr {k} {m} P Q x y = P.trans (vcat-↑ʳ (hcat P (Z {k} {m})) (hcat (Z {m} {k}) Q) x (k ↑ʳ y)) (hcat-↑ʳ (Z {m} {k}) Q x y)
 
 ------------------------------------------------------------------------
 -- Exchanging the two blocks
