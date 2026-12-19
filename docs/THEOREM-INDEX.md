@@ -130,6 +130,8 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Matrix.Krylov*`, `Alg
 | Module | Summary |
 |---|---|
 | `Freyd.Cokernel` | Cokernel of a Freyd map f : A → B is the presentation [ρB ; datum f] (relations of B together with the image of f). |
+| `Freyd.Epi` | `Split`, `split⇒epi`, `π-split`, `π-epi`, `Kills`, `Colift.colift`, `Colift.colift-factors` | Split epimorphisms of presentations: a section modulo relations cancels on the right; the cokernel projection is split (Posur, arXiv:1712.03492v1, Lemma 3.7); and the colift along a split epi of a map that annihilates what the epi annihilates (Construction 3.14), completing the abelian pair with `Freyd.Factor.factor`. | 1.4 s |
+| `Freyd.EpiExample` | `u-datum` | Colift along ℤ → ℤ/2 over ℤ; the colifted datum is the identity by `refl`. | 1.3 s |
 | `Freyd.Reduction` | `reduce`, `reduce-map`, `to`, `from`, `to-from`, `from-to` | Extension of scalars along R → R/(a) on presentations, and its right exactness: `coker (reduce-map a f)` and `reduce a (coker f)` have the same relation rows and are isomorphic by the identity datum. | 1.3 s |
 | `Freyd.ReductionExample` | `row-3e`, `inner-2e`, `to-datum` | ⟨e \| 2e⟩ reduced modulo 3 over ℤ, rows and identity datum by `refl`. | 1.3 s |
 | `Freyd.ColumnImage` | Column coordinates for the relative presentation. No injectivity of B |
