@@ -54,6 +54,7 @@ import Algebra.TruncatedSeriesMap
 import Algebra.TruncatedSeriesLayer
 import Algebra.CoordinateDimension
 import Algebra.DiagonalSys
+import Algebra.TruncatedSeriesLayerLength
 import Matrix.SeriesExpansion
 import Algebra.TruncatedPolynomialSmithExample
 import Algebra.EuclideanSmith

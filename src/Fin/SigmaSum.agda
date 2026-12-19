@@ -10,7 +10,7 @@ open import Data.Fin.Properties using (splitAt-↑ˡ; splitAt-↑ʳ; join-splitA
 open import Data.Product.Base using (Σ; _,_)
 open import Data.Sum.Base using (_⊎_; inj₁; inj₂; [_,_]′)
 import Data.Sum.Base as Sum
-open import Relation.Binary.PropositionalEquality using (_≡_; refl; cong; sym; trans)
+open import Relation.Binary.PropositionalEquality using (_≡_; refl; cong; cong₂; sym; trans)
 
 total : ∀ m → (Fin m → ℕ) → ℕ
 total zero f = 0
@@ -37,3 +37,7 @@ flatten-unflatten {suc m} f x with splitAt (f Fin.zero) x in eq
 ... | inj₂ y with unflatten (λ i → f (Fin.suc i)) y in eq′
 ...   | i , k = trans (cong (f Fin.zero ↑ʳ_) (trans (cong (flatten (λ i → f (Fin.suc i))) (sym eq′)) (flatten-unflatten (λ i → f (Fin.suc i)) y)))
                   (trans (cong (λ s → [ _↑ˡ total m (λ i → f (Fin.suc i)) , f Fin.zero ↑ʳ_ ]′ s) (sym eq)) (join-splitAt (f Fin.zero) _ x))
+
+total-cong : ∀ m {f g : Fin m → ℕ} → (∀ i → f i ≡ g i) → total m f ≡ total m g
+total-cong zero e = refl
+total-cong (suc m) e = cong₂ _+_ (e Fin.zero) (total-cong m (λ i → e (Fin.suc i)))
