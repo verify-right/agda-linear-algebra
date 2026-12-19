@@ -36,6 +36,8 @@ import Algebra.FiniteFree
 import Algebra.EuclideanDomain
 import Algebra.EuclideanMeasure
 import Algebra.SmithShape
+import Algebra.ChainSmith
+import Algebra.ChainSmithExample
 import Algebra.EuclideanSmith
 import Algebra.EuclideanSmithNormal
 import Algebra.SmithDivisors

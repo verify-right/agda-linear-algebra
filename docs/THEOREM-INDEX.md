@@ -224,6 +224,7 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Matrix.Krylov*`, `Alg
 | `Semilinear.CocycleF4` | An invertible matrix over 𝔽₄ whose semilinear map has no descent datum. |
 | `Algebra.EuclideanMeasure` | Conditions on a Euclidean measure needed for Smith normal form. |
 | `Algebra.SmithShape` | The shape of a Smith form over a commutative ring, independent of pivot search: divisibility, `Smith`, `Reduced`, `front`, `∥-sandwich`, `off-diagonal`, `chain`. Extracted from `Algebra.EuclideanSmith`, which re-exports it. |
+| `Algebra.ChainSmith` | Smith normal form over a chain ring (for any a, b one divides the other; e.g. ℤ/pⁿ, F_q[t]/(tⁿ)) with decidable zero test: `min-mat` (a minimal entry divides all entries), `reduce` (clear row and column; the interior stays divisible by the pivot), `smith`. No gcd and no measure; recursion on matrix size. `Algebra.ChainSmithExample`: ℤ/8, the matrix [[2,4],[6,2]] has first pivot 2 and zero off-diagonal, by evaluation. Existence only; uniqueness of the invariant factors over a chain ring is not proved. |
 | `Algebra.EuclideanSmith` | Smith normal form over an effective Euclidean domain. |
 | `Algebra.SmithDivisors` | Determinantal divisors; uniqueness of the invariant factors. |
 | `Algebra.SmithPresentation` | Divisors as invariants of a module presentation. |
