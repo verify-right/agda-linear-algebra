@@ -46,8 +46,8 @@ open import Algebra.Properties.CommutativeMonoid.Sum (CommutativeRing.+-commutat
 
 open import Algebra.Properties.CommutativeMonoid.Sum (CommutativeRing.+-commutativeMonoid Field) using (sum-zero)
 
-private
-  -- ĩt-th root of the cocycle: F_A^t after one more step.
+module Helpers where
+  -- F_A^t after one more step.
   iterateF-shift : ∀ A t w → iterateF A t (applyA A w) ≐ iterateF A (suc t) w
   iterateF-shift A zero w k = refl
   iterateF-shift A (suc t) w = applyA-cong A (iterateF-shift A t w)
@@ -66,6 +66,8 @@ private
   shift : ∀ m x → C.pow m (σ x) ≡ σ (C.pow m x)
   shift zero x = refl
   shift (suc m) x = cong σ (shift m x)
+
+open Helpers public using (trace-dot; agree; shift)
 
 module _ (cycle : ∀ x → C.pow (suc f) x ≡ x) where
   private
