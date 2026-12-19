@@ -155,6 +155,7 @@ import Freyd.Hom
 import Freyd.HomExample
 import Freyd.KernelTransfer
 import Freyd.KernelTransferExample
+import Freyd.ChainKernelExample
 import Freyd.SmithKernelExample
 import Freyd.LinearSystem
 import Freyd.EpiExample
