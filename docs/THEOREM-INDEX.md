@@ -130,6 +130,8 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Matrix.Krylov*`, `Alg
 | Module | Summary |
 |---|---|
 | `Freyd.Cokernel` | Cokernel of a Freyd map f : A → B is the presentation [ρB ; datum f] (relations of B together with the image of f). |
+| `Freyd.Reduction` | `reduce`, `reduce-map`, `to`, `from`, `to-from`, `from-to` | Extension of scalars along R → R/(a) on presentations, and its right exactness: `coker (reduce-map a f)` and `reduce a (coker f)` have the same relation rows and are isomorphic by the identity datum. | 1.3 s |
+| `Freyd.ReductionExample` | `row-3e`, `inner-2e`, `to-datum` | ⟨e \| 2e⟩ reduced modulo 3 over ℤ, rows and identity datum by `refl`. | 1.3 s |
 | `Freyd.ColumnImage` | Column coordinates for the relative presentation. No injectivity of B |
 | `Freyd.Division` | CoqEAL theory/coherent.v, dvdmxP, and theory/fpmod.v, eqmor. |
 | `Freyd.F2` | The field 𝔽₂ on Fin 2 and a worked kernel: the left kernel of a 2×2 matrix of rank 1. |

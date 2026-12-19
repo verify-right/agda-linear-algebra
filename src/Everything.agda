@@ -149,6 +149,8 @@ import Asymptotic.Rate
 import Asymptotic.Selection
 import Asymptotic.Strassen
 import Freyd.Cokernel
+import Freyd.Reduction
+import Freyd.ReductionExample
 import Freyd.ColumnImage
 import Freyd.Division
 import Freyd.Example
