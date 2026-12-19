@@ -53,6 +53,13 @@ private
   neg-·ʳ A B i j = inverseˡ-unique _ _ (trans (sym (·-distribˡ-⊞ A (negM B) B i j))
     (trans (sum-cong-≋ (λ l → CommutativeRing.*-cong R refl (neg-left B l j))) (zero-row A i j)))
 
+-- Public forms of the negation laws for matrix products.
+negM-·ˡ : ∀ {m k n} (A : Matrix m k) (B : Matrix k n) → (negM A · B) ≋ negM (A · B)
+negM-·ˡ = neg-·ˡ
+
+negM-·ʳ : ∀ {m k n} (A : Matrix m k) (B : Matrix k n) → (A · negM B) ≋ negM (A · B)
+negM-·ʳ = neg-·ʳ
+
 -- Negation of a map.
 neg : ∀ {A B} → Map A B → Map A B
 neg {A} {B} f = map (negM (datum f)) (negM (witness f))

@@ -443,3 +443,4 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Matrix.Krylov*`, `Alg
 | `Freyd.SplitExact` | `split`: a short exact sequence of Freyd presentations that is exact at B, has i monic and a section s (p∘s = id) has a retraction r with r∘i = id and i∘r ⊕ s∘p = id, so B ≅ A ⊕ C. Includes the additive structure (`_⊕_`, `neg`, bilinearity of `_∘_`) modulo relations. |
 | `Algebra.SubmoduleLength` | `stack-length-le`: the local length of a submodule N = ⟨rows of G⟩ of coker A is nonnegative: exponent sums of the quotient presentation [A ; G] are at most those of A. |
 | `Matrix.BlockCat` | Block matrices by concatenation (`vcat`, `hcat`) with the three product rules `vcat-·`, `·-hcat`, `hcat-vcat`. |
+| `Freyd.ExtGroup` | Ext¹(C, A) as Mat(rel C × gen A) modulo {ρC·U + V·ρA}: `~` is an equivalence (`~-refl`, `~-sym`, `~-trans`), compatible with the Baer sum (`⊞-~`), with inverses (`⊞-neg-~`). |
