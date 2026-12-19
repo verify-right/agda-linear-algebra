@@ -105,3 +105,19 @@ module _ {m : ℕ} (M : Matrix m m) where
         where
           ≋-refl′ : ∀ {a b} {A : Matrix a b} → A ≋ A
           ≋-refl′ _ _ = CommutativeRing.refl R
+
+  -- Scalar multiplication by c ∈ K, applied to every entry.
+  infixl 7 _⊗_
+  _⊗_ : Col m → Scalar → Col m
+  (v ⊗ c) i j = v i j * B.const c
+
+  private
+    ⊗-linear : ∀ (v : Col m) c → U · (v ⊗ c) ≋ (U · v) ⊗ c
+    ⊗-linear v c i Fin.zero = CommutativeRing.trans R
+      (sum-cong-≋ {m} (λ l → CommutativeRing.sym R (CommutativeRing.*-assoc R (U i l) (v l Fin.zero) (B.const c))))
+      (CommutativeRing.sym R (*-distribʳ-sum {m} (B.const c) (λ l → U i l * v l Fin.zero)))
+
+  coord-⊗ : ∀ v c j → coord (v ⊗ c) j ≈ᴷ (CommutativeRing._*_ K c (coord v j))
+  coord-⊗ v c (i , k) = CommutativeRing.trans K
+    (low (⊗-linear v c i Fin.zero) (toℕ k) (NP.<-≤-trans (toℕ<n k) (val≤ n (d i))))
+    (CommutativeRing.trans K (B.at (B.*-const ((U · v) i Fin.zero) c) (toℕ k)) (B.coeff-· c ((U · v) i Fin.zero) (toℕ k)))
