@@ -215,3 +215,13 @@ module _ (U : Uniformizer) where
   valuation-one 1≢0 = exponent-unique {u = unit F} {v = 1#} (coprime F) nonunit
     (trans (sym (equation F)) (sym (*-identityˡ 1#)))
     where F = factorize 1# 1≢0
+
+  -- πᵉ ≠ 0, and v(πᵉ) = e: the length of the cyclic module R/(πᵉ) is e.
+  πpow-nz : ∀ e → ¬ (πpow e ≈ 0#)
+  πpow-nz zero 1≈0 = π≢0 (trans (sym (*-identityʳ π)) (trans (*-congˡ 1≈0) (zeroʳ π)))
+  πpow-nz (suc e) = *-nz π≢0 (πpow-nz e)
+
+  valuation-πpow : ∀ e (nz : ¬ (πpow e ≈ 0#)) → valuation (πpow e) nz P.≡ e
+  valuation-πpow e nz = exponent-unique {u = unit F} {v = 1#} (coprime F) nonunit
+    (trans (sym (equation F)) (sym (*-identityʳ (πpow e))))
+    where F = factorize (πpow e) nz
