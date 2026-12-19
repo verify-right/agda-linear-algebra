@@ -11,14 +11,17 @@ open import Data.Fin.Base using (Fin)
 open import Data.Product.Base using (∃; _,_)
 open import Matrix.Base semiring
 open import Matrix.QuotientRelation R
+open import Data.Integer.Base using (+_)
+open import Ring.IntegerSolver R using (solve; _:=_; _:+_; _:*_; :-_; con)
 
 -- s·x, entrywise
 infixr 7 _◇_
 _◇_ : ∀ {m} → Carrier → Col m → Col m
 (s ◇ x) i j = s * x i j
 
+-- −x as (−1)·x, so that matrices commute with negation by `mul-◇`.
 negc : ∀ {m} → Col m → Col m
-negc x i j = - x i j
+negc x = (- 1#) ◇ x
 
 mul-◇ : ∀ {p m} (Φ : Matrix p m) s (x : Col m) → Φ · (s ◇ x) ≋ s ◇ (Φ · x)
 mul-◇ {m = m} Φ s x i j = trans (sum-cong-≋ {m} (λ l → trans (sym (*-assoc (Φ i l) s (x l j)))
@@ -41,4 +44,4 @@ cong-◇ {M = M} s (z , p) = (s ◇ z) , λ i j →
   trans (*-cong refl (p i j)) (trans (distribˡ s _ _) (+-cong refl (sym (mul-◇ M s z i j))))
 
 cong-neg-inverse : ∀ {m n} (M : Matrix m n) (x : Col m) → Cong M (x ⊞ negc x) O
-cong-neg-inverse M x = cong-≋ M (λ i j → -‿inverseʳ (x i j))
+cong-neg-inverse M x = cong-≋ M (λ i j → solve 1 (λ x → x :+ (:- con (+ 1)) :* x := con (+ 0)) refl (x i j))
