@@ -17,13 +17,30 @@
 open import Algebra.Bundles using (CommutativeSemiring)
 module Matrix.VecSystem {c ℓ} (R : CommutativeSemiring c ℓ) where
 
-open CommutativeSemiring R using (Carrier; _≈_; trans; sym; refl; reflexive; *-cong; setoid)
+open CommutativeSemiring R using (Carrier; _≈_; trans; sym; refl; reflexive; *-cong; *-comm; setoid)
 open import Data.Nat.Base as ℕ using (ℕ)
 open import Data.Product.Base using (Σ; _,_; proj₁; proj₂)
 open import Function.Bundles using (_⇔_; mk⇔)
 open import Matrix.Base (CommutativeSemiring.semiring R) using (Matrix; _·_; _≋_; ≋-sym; ≋-trans; _ᵀ; sum-cong-≋)
 open import Matrix.Kronecker R using (_⊗_)
 open import Matrix.KroneckerVec R using (Vector; _≐_; mulVec; vec; unvec; vec-entry; unvec-vec; vec-unvec; by-pairs-vec; kronecker-mulVec-vec)
+
+-- Transpose of a product (not in `Matrix.Base`): over a commutative semiring the entries only need `*-comm`.
+·-transpose : ∀ {m n p} (A : Matrix m n) (B : Matrix n p) → ((A · B) ᵀ) ≋ ((B ᵀ) · (A ᵀ))
+·-transpose {n = n} A B i j = sum-cong-≋ {n} (λ k → *-comm (A j k) (B k i))
+
+-- Vectorization as a one-row matrix, so that the trick can be used with the row-space tooling (`Through`,
+-- `Freyd.RowIntersection`), which multiplies on the left by a matrix of coefficients.
+
+vecR : ∀ {m n} → Matrix m n → Matrix 1 (n ℕ.* m)
+vecR X _ = vec X
+
+-- Right multiplication by the transpose of the Kronecker matrix is the two-sided product, in row form.
+kron-row : ∀ {l m n p} (A : Matrix l m) (X : Matrix m n) (B : Matrix p n) →
+  (vecR X · ((B ⊗ A) ᵀ)) ≋ vecR (A · X · B ᵀ)
+kron-row {l} {m} {n} {p} A X B i j = trans
+  (sum-cong-≋ (λ k → *-comm (vec X k) ((B ⊗ A) j k)))
+  (kronecker-mulVec-vec A X B j)
 
 -- Vectorization reflects and preserves entrywise equality.
 vec-cong : ∀ {m n} {X Y : Matrix m n} → X ≋ Y → vec X ≐ vec Y
