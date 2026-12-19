@@ -41,3 +41,21 @@ minor-factor {n} {k} {m} d G i j = trans (det-cong {m} entry) (det-row-scale (sc
   go (inj₂ b) v = sym (*-identityˡ _)
   entry : ∀ u v → vcat (diag d) G (i u) (j v) ≈ scale d i u * core G i j u v
   entry u v = go (splitAt n (i u)) (j v)
+
+-- The same with G above D: [G ; diag d].
+scaleᵗ : ∀ {n k m} (d : Fin n → Carrier) (i : Fin m → Fin (k ℕ.+ n)) → Fin m → Carrier
+scaleᵗ {k = k} d i u = [ (λ _ → 1#) , d ] (splitAt k (i u))
+
+coreᵗ : ∀ {n k m} (G : Matrix k n) (i : Fin m → Fin (k ℕ.+ n)) (j : Fin m → Fin n) → Matrix m m
+coreᵗ {k = k} G i j u v = [ (λ b → G b (j v)) , (λ a → I a (j v)) ] (splitAt k (i u))
+
+minor-factor-top : ∀ {n k m} (d : Fin n → Carrier) (G : Matrix k n)
+  (i : Fin m → Fin (k ℕ.+ n)) (j : Fin m → Fin n) →
+  det (λ u v → vcat G (diag d) (i u) (j v)) ≈ ∏ (scaleᵗ d i) * det (coreᵗ G i j)
+minor-factor-top {n} {k} {m} d G i j = trans (det-cong {m} entry) (det-row-scale (scaleᵗ d i) (coreᵗ G i j))
+  where
+  go : ∀ w v → [ (λ b → G b v) , (λ a → diag d a v) ] w ≈ [ (λ _ → 1#) , d ] w * [ (λ b → G b v) , (λ a → I a v) ] w
+  go (inj₁ b) v = sym (*-identityˡ _)
+  go (inj₂ a) v = *-comm _ _
+  entry : ∀ u v → vcat G (diag d) (i u) (j v) ≈ scaleᵗ d i u * coreᵗ G i j u v
+  entry u v = go (splitAt k (i u)) (j v)
