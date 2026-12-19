@@ -8,6 +8,8 @@
 --     (the pivots are determined up to units, `Algebra.SmithDivisors.associate`);
 --   * `factor-chain`: the pivot sequence satisfies dᵢ ∥ dᵢ₊₁ at every index;
 --   * `exponent-monotone`: e₀ ≤ e₁ ≤ …;
+--   * `exponent-sum-invariant`: partial sums of exponents do not change under
+--     change of presentation (U·A·V = A′ with U, V invertible);
 --   * `valuation-product`: v(d₀⋯d_{k−1}) = e₀ + ⋯ + e_{k−1}, the valuation of
 --     the k-th determinantal divisor.
 -- Reference: S. Lang, Algebra, rev. 3rd ed., Ch. III, §7 and Ch. XIII, §4.
@@ -27,6 +29,7 @@ open import Data.Empty using (⊥-elim)
 open import Relation.Nullary using (¬_)
 import Relation.Binary.PropositionalEquality as P
 open import Matrix.Base semiring using (Matrix)
+open import Matrix.Equivalence R using (Equivalent; eq-trans)
 
 module _ (U : Uniformizer) where
   open Uniformizer U
@@ -99,3 +102,17 @@ module _ (U : Uniformizer) where
   ... | rr′ , r′r = P.trans (P.sym (valuation-product U _ k nz))
     (P.trans (exponent-assoc U (product-nz U _ k nz) (product-nz U _ k nz′) rr′ r′r)
       (valuation-product U _ k nz′))
+
+  -- Change of presentation: equivalent matrices (U·A·V = A′, U, V invertible)
+  -- have equal partial sums of local exponents, so the length of the
+  -- presented module does not depend on the presentation.
+  exponent-sum-invariant : ∀ {m n} {A A′ : Matrix m n} → Equivalent A A′ →
+    (r : S.Result A) (r′ : S.Result A′) (k : ℕ) (p : k ≤ m) (q : k ≤ n)
+    (nz : ∀ i → i < k → ¬ (factor (S.Result.normal r) i ≈ 0#))
+    (nz′ : ∀ i → i < k → ¬ (factor (S.Result.normal r′) i ≈ 0#)) →
+    vsum U (factor (S.Result.normal r)) k nz P.≡ vsum U (factor (S.Result.normal r′)) k nz′
+  exponent-sum-invariant e r r′ k p q nz nz′ =
+    exponent-sum-unique r r″ k p q nz nz′
+    where
+    r″ : S.Result _
+    r″ = record { D = S.Result.D r′ ; equivalent = eq-trans e (S.Result.equivalent r′) ; normal = S.Result.normal r′ }
