@@ -105,3 +105,60 @@ sumᴷ-δ {ℕ.suc n} c Fin.zero = transᴷ
 sumᴷ-δ {ℕ.suc n} c (Fin.suc t) = transᴷ
   (CommutativeRing.+-cong K (CommutativeRing.zeroʳ K (c Fin.zero)) (sumᴷ-δ (λ s → c (Fin.suc s)) t))
   (CommutativeRing.+-identityˡ K (c (Fin.suc t)))
+
+------------------------------------------------------------------------
+-- Basis columns, expansion, and the K-matrix of a module map.
+
+infixl 7 _⊙_
+_⊙_ : ∀ {m} → Matrix m 1 → Scalar → Matrix m 1
+(v ⊙ c) i j = v i j * B.const c
+
+mul-⊙ : ∀ {p m} (Φ : Matrix p m) (v : Matrix m 1) c → Φ · (v ⊙ c) ≋ (Φ · v) ⊙ c
+mul-⊙ {m = m} Φ v c i Fin.zero = CommutativeRing.trans R
+  (sum-cong-≋ {m} (λ l → CommutativeRing.sym R (CommutativeRing.*-assoc R (Φ i l) (v l Fin.zero) (B.const c))))
+  (CommutativeRing.sym R (*-distribʳ-sum {m} (B.const c) (λ l → Φ i l * v l Fin.zero)))
+
+coordF-⊙ : ∀ {m k} (M : Matrix m k) (v : Matrix m 1) c t → coordF M (v ⊙ c) t ≈ᴷ (CommutativeRing._*_ K c (coordF M v t))
+coordF-⊙ M v c t = coord-⊗ M v c (to-index M t)
+
+basis : ∀ {m k} (M : Matrix m k) → Fin (length M) → Matrix m 1
+basis M s = proj₁ (coordF-onto M (δ s))
+
+basis-coord : ∀ {m k} (M : Matrix m k) s t → coordF M (basis M s) t ≈ᴷ δ s t
+basis-coord M s = proj₂ (coordF-onto M (δ s))
+
+-- Every column is congruent to the combination of the basis columns with its own coordinates.
+expand-basis : ∀ {m k} (M : Matrix m k) (v : Matrix m 1) → Cong M v (colsum (λ s → basis M s ⊙ coordF M v s))
+expand-basis M v = coordF-⇐ M λ t → CommutativeRing.sym K (transᴷ (coordF-Σ M (λ s → basis M s ⊙ coordF M v s) t)
+  (transᴷ (sumᴷ-cong _ (λ s → transᴷ (coordF-⊙ M (basis M s) (coordF M v s) t)
+      (CommutativeRing.*-cong K reflᴷ (basis-coord M s t))))
+    (sumᴷ-δ (coordF M v) t)))
+
+open import Matrix.QuotientRelation R using (cong-left; cong-right; cong-resp)
+
+-- Equal columns are congruent.
+cong-≋ : ∀ {m k} (M : Matrix m k) {v w : Matrix m 1} → v ≋ w → Cong M v w
+cong-≋ M {v} {w} e = O , λ i j → CommutativeRing.trans R (e i j)
+  (CommutativeRing.sym R (CommutativeRing.trans R (CommutativeRing.+-cong R (CommutativeRing.refl R) (·-zeroʳ M i j)) (CommutativeRing.+-identityʳ R _)))
+
+-- A module map Q(M₁) → Q(M₂): Φ·M₁ = M₂·Ψ, so Φ sends relations to relations.
+cong-map : ∀ {m₁ k₁ m₂ k₂} (M₁ : Matrix m₁ k₁) (M₂ : Matrix m₂ k₂) (Φ : Matrix m₂ m₁) (Ψ : Matrix k₂ k₁) →
+  Φ · M₁ ≋ M₂ · Ψ → ∀ {v w} → Cong M₁ v w → Cong M₂ (Φ · v) (Φ · w)
+cong-map M₁ M₂ Φ Ψ e c = cong-right {M = M₂} Ψ (cong-resp {M = Φ · M₁} {M′ = M₂ · Ψ} e (λ _ _ → CommutativeRing.refl R) (λ _ _ → CommutativeRing.refl R) (cong-left Φ c))
+
+-- The K-matrix of the map induced by Φ: row s is the coordinate vector of the image of the s-th basis column.
+Fmat : ∀ {m₁ k₁ m₂ k₂} (M₁ : Matrix m₁ k₁) (M₂ : Matrix m₂ k₂) (Φ : Matrix m₂ m₁) → Fin (length M₁) → Fin (length M₂) → Scalar
+Fmat M₁ M₂ Φ s t = coordF M₂ (Φ · basis M₁ s) t
+
+-- coordF (Φ·v) = coordF v · Fmat
+map-expand : ∀ {m₁ k₁ m₂ k₂} (M₁ : Matrix m₁ k₁) (M₂ : Matrix m₂ k₂) (Φ : Matrix m₂ m₁) (Ψ : Matrix k₂ k₁) →
+  Φ · M₁ ≋ M₂ · Ψ → ∀ v t → coordF M₂ (Φ · v) t ≈ᴷ sumᴷ (length M₁) (λ s → CommutativeRing._*_ K (coordF M₁ v s) (Fmat M₁ M₂ Φ s t))
+map-expand M₁ M₂ Φ Ψ e v t =
+  transᴷ (coordF-⇒ M₂ (cong-map M₁ M₂ Φ Ψ e (expand-basis M₁ v)) t)
+  (transᴷ (coordF-⇒ M₂ (cong-≋ M₂ (mul-colsum Φ g)) t)
+  (transᴷ (coordF-Σ M₂ (λ s → Φ · g s) t)
+    (sumᴷ-cong _ λ s → transᴷ (coordF-⇒ M₂ (cong-≋ M₂ (mul-⊙ Φ (basis M₁ s) (coordF M₁ v s))) t)
+      (coordF-⊙ M₂ (Φ · basis M₁ s) (coordF M₁ v s) t))))
+  where
+  g : Fin (length M₁) → Matrix _ 1
+  g s = basis M₁ s ⊙ coordF M₁ v s
