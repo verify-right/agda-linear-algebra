@@ -63,6 +63,7 @@ import Algebra.SmithLocalExponents
 import Algebra.SmithLocalLength
 import Algebra.EuclideanUniformizer
 import Freyd.SplitExact
+import Algebra.SubmoduleLength
 import Matrix.SeriesExpansion
 import Algebra.TruncatedPolynomialSmithExample
 import Algebra.EuclideanSmith
