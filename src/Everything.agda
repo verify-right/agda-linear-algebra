@@ -42,6 +42,7 @@ import Algebra.TruncatedSeriesSmith
 import Matrix.IdentityBlocks
 import Matrix.QuotientRelation
 import Matrix.QuotientDiagonal
+import Algebra.TruncatedSeriesLength
 import Matrix.SeriesExpansion
 import Algebra.TruncatedPolynomialSmithExample
 import Algebra.EuclideanSmith
