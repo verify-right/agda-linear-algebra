@@ -61,6 +61,7 @@ import Algebra.UniformizerValuationPolynomial
 import Algebra.UniformizerValuationPolynomialExample
 import Algebra.SmithLocalExponents
 import Algebra.SmithLocalLength
+import Algebra.EuclideanUniformizer
 import Matrix.SeriesExpansion
 import Algebra.TruncatedPolynomialSmithExample
 import Algebra.EuclideanSmith
