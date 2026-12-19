@@ -44,6 +44,7 @@ import Fin.SigmaSum
 import Matrix.QuotientRelation
 import Matrix.QuotientDiagonal
 import Matrix.QuotientRectangular
+import Matrix.Dependence
 import Algebra.TruncatedSeriesLength
 import Matrix.SeriesExpansion
 import Algebra.TruncatedPolynomialSmithExample
