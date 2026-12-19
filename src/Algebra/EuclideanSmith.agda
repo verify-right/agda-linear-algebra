@@ -54,25 +54,7 @@ open import Matrix.Corner R
 open import Matrix.RingOperations R using (gcd-pair; gcd-top; gcd-bottom; add-pair; swap-pair)
 open import Algebra.CoprimePower R using (GCD)
 open import Algebra.EuclideanDomain R using (gcd-cert)
-
-------------------------------------------------------------------------
--- Divisibility.
-
-infix 4 _∥_
-_∥_ : Carrier → Carrier → Set _
-a ∥ b = ∃ λ x → b ≈ a * x
-
-∥-refl : ∀ {a} → a ∥ a
-∥-refl = 1# , sym (*-identityʳ _)
-
-∥-trans : ∀ {a b d} → d ∥ a → a ∥ b → d ∥ b
-∥-trans {a} {b} {d} (x , e) (y , f) = x * y , trans f (trans (*-congʳ e) (*-assoc d x y))
-
-∥-cong : ∀ {a b b′} → b ≈ b′ → a ∥ b → a ∥ b′
-∥-cong e (x , f) = x , trans (sym e) f
-
-∥-zero : ∀ {a} → a ∥ 0#
-∥-zero {a} = 0# , sym (zeroʳ a)
+open import Algebra.SmithShape R public
 
 -- Divisibility is decidable: divide and test the remainder.
 div? : ∀ a b → ¬ (a ≈ 0#) → Dec (a ∥ b)
@@ -103,60 +85,6 @@ div? a b a≢0 with divmod b a a≢0
     bound : ν a ≤ ν r
     bound = NP.≤-trans (ν-mul a x a≢0 x≢0) (NP.≤-reflexive (P.sym (ν-cong r≈ax)))
 
-------------------------------------------------------------------------
--- Divisibility of the entries of U·A·V.
-
-∥-sum : ∀ {k} d (f : Fin k → Carrier) → (∀ l → d ∥ f l) → d ∥ sum f
-∥-sum {ℕ.zero} d f h = ∥-zero
-∥-sum {ℕ.suc k} d f h with h Fin.zero | ∥-sum d (λ l → f (Fin.suc l)) (λ l → h (Fin.suc l))
-... | x , e | y , g = x + y , trans (+-cong e g) (sym (distribˡ d x y))
-
-∥-mulʳ : ∀ {d a} b → d ∥ a → d ∥ a * b
-∥-mulʳ {d} {a} b (x , e) = x * b , trans (*-congʳ e) (*-assoc d x b)
-
-∥-mulˡ : ∀ {d b} a → d ∥ b → d ∥ a * b
-∥-mulˡ {d} {b} a h = ∥-cong (*-comm b a) (∥-mulʳ a h)
-
-∥-sandwich : ∀ {m k l n} d (U : Matrix m k) (A : Matrix k l) (V : Matrix l n) →
-  (∀ i j → d ∥ A i j) → ∀ i j → d ∥ (U · A · V) i j
-∥-sandwich d U A V h i j = ∥-sum d _ (λ p → ∥-mulʳ (V p j) (∥-sum d _ (λ q → ∥-mulˡ (U i q) (h q p))))
-
-------------------------------------------------------------------------
--- The Smith form: diagonal, each entry dividing all later entries.
-
-data Smith : ∀ {m n} → Matrix m n → Set (c ⊔ ℓ) where
-  no-rows : ∀ {n} (A : Matrix 0 n) → Smith A
-  no-cols : ∀ {m} (A : Matrix m 0) → Smith A
-  zeros : ∀ {m n} (A : Matrix m n) → A ≋ O → Smith A
-  pivot : ∀ {m n} {A : Matrix (ℕ.suc m) (ℕ.suc n)} (d : Carrier) (D : Matrix m n) →
-    ¬ (d ≈ 0#) → A ≋ corner d D → (∀ i j → d ∥ D i j) → Smith D → Smith A
-
-record Result {m n} (A : Matrix m n) : Set (c ⊔ ℓ) where
-  field
-    D : Matrix m n
-    equivalent : Equivalent A D
-    normal : Smith D
-open Result public
-
-------------------------------------------------------------------------
--- The pivot loop, on a matrix with nonzero top-left entry.
-
-record Reduced {m n} (B : Matrix (ℕ.suc m) (ℕ.suc n)) : Set (c ⊔ ℓ) where
-  field
-    C : Matrix (ℕ.suc m) (ℕ.suc n)
-    to-C : Equivalent B C
-    g : Carrier
-    g≢0 : ¬ (g ≈ 0#)
-    rest : Matrix m n
-    shape : C ≋ corner g rest
-    divides-rest : ∀ i j → g ∥ rest i j
-open Reduced
-
-reduced-trans : ∀ {m n} {B B′ : Matrix (ℕ.suc m) (ℕ.suc n)} → Equivalent B B′ → Reduced B′ → Reduced B
-reduced-trans e r = record
-  { C = C r ; to-C = eq-trans e (to-C r) ; g = g r ; g≢0 = g≢0 r ; rest = rest r
-  ; shape = shape r ; divides-rest = divides-rest r }
-
 private
   -- The gcd of a ≠ 0 and b is a proper divisor of a when a ∤ b, so its
   -- measure is smaller; and it is nonzero.
@@ -175,12 +103,6 @@ private
   bound-step : ∀ {g a f} → g < a → a < ℕ.suc f → g < f
   bound-step g<a a<sf = NP.<-≤-trans g<a (ℕ.s≤s⁻¹ a<sf)
 
-  -- x + (−q)·p = 0 when p divides x with quotient q.
-  vanish : ∀ x p → (d : p ∥ x) → x + (- proj₁ d) * p ≈ 0#
-  vanish x p (q , e) = trans (+-cong e (sym (RP.-‿distribˡ-* q p)))
-    (trans (+-congʳ (*-comm p q)) (-‿inverseʳ (q * p)))
-    where import Algebra.Properties.Ring ring as RP
-
   all-div : ∀ {k} p (f : Fin k → Carrier) → ¬ (p ≈ 0#) →
     ¬ (∃ λ i → ¬ (p ∥ f i)) → ∀ i → p ∥ f i
   all-div p f nz none i with div? p (f i) nz
@@ -190,13 +112,6 @@ private
   all-div₂ : ∀ {m n} p (f : Fin m → Fin n → Carrier) → ¬ (p ≈ 0#) →
     ¬ (∃ λ i → ∃ λ j → ¬ (p ∥ f i j)) → ∀ i j → p ∥ f i j
   all-div₂ p f nz none i = all-div p (f i) nz (λ { (j , nd) → none (i , j , nd) })
-
-  -- Change the divisor along an equality.
-  ∥-mono : ∀ {a a′ b} → a ≈ a′ → a ∥ b → a′ ∥ b
-  ∥-mono e (x , f) = x , trans f (*-congʳ e)
-
-  add-entries : ∀ x y → 1# * x + 1# * y ≈ x + y
-  add-entries x y = +-cong (*-identityˡ x) (*-identityˡ y)
 
 -- One pass: clear the first column and row, then check the interior.
 loop : ∀ {m n} fuel (B : Matrix (ℕ.suc m) (ℕ.suc n)) → ν (B Fin.zero Fin.zero) < fuel →
@@ -273,47 +188,6 @@ loop (ℕ.suc f) B bound nz with any? (λ i → ¬? (div? (B Fin.zero Fin.zero) 
     nz′ e = gcd-nonzero G nzT (trans (sym top) e)
 
 ------------------------------------------------------------------------
--- Moving a nonzero entry to the top left.
-
-record Front {m n} (B : Matrix (ℕ.suc m) (ℕ.suc n)) (i : Fin (ℕ.suc m)) (j : Fin (ℕ.suc n)) : Set (c ⊔ ℓ) where
-  field
-    moved : Matrix (ℕ.suc m) (ℕ.suc n)
-    to-moved : Equivalent B moved
-    corner-entry : moved Fin.zero Fin.zero ≈ B i j
-open Front
-
--- Swap column j to the front, then row i.
-front : ∀ {m n} (B : Matrix (ℕ.suc m) (ℕ.suc n)) i j → Front B i j
-front {m} {n} B i j = record
-  { moved = rowswap i B₁
-  ; to-moved = row-equiv i (col-equiv j)
-  ; corner-entry = trans (row-entry i B₁) (col-entry j i)
-  }
-  where
-  colswap : Fin (ℕ.suc n) → Matrix (ℕ.suc m) (ℕ.suc n) → Matrix (ℕ.suc m) (ℕ.suc n)
-  colswap Fin.zero X = X
-  colswap (Fin.suc j) X = cols (Pair.forward swap-pair) Fin.zero (Fin.suc j) X
-  rowswap : Fin (ℕ.suc m) → Matrix (ℕ.suc m) (ℕ.suc n) → Matrix (ℕ.suc m) (ℕ.suc n)
-  rowswap Fin.zero X = X
-  rowswap (Fin.suc i) X = rows (Pair.forward swap-pair) Fin.zero (Fin.suc i) X
-  B₁ = colswap j B
-  -- The swap block [[0,1],[1,0]] picks the second entry.
-  pick-second : ∀ x y → 0# * x + 1# * y ≈ y
-  pick-second x y = trans (+-congʳ (zeroˡ x)) (trans (+-identityˡ _) (*-identityˡ y))
-  col-equiv : ∀ j → Equivalent B (colswap j B)
-  col-equiv Fin.zero = refl-equivalent
-  col-equiv (Fin.suc j) = eq-col-step (block-col swap-pair {Fin.zero} {Fin.suc j} (λ ())) refl-equivalent
-  col-entry : ∀ j i → colswap j B i Fin.zero ≈ B i j
-  col-entry Fin.zero i = refl
-  col-entry (Fin.suc j) i = pick-second (B i Fin.zero) (B i (Fin.suc j))
-  row-equiv : ∀ i → Equivalent B B₁ → Equivalent B (rowswap i B₁)
-  row-equiv Fin.zero e = e
-  row-equiv (Fin.suc i) e = eq-row-step (block-row swap-pair {Fin.zero} {Fin.suc i} (λ ())) e
-  row-entry : ∀ i (X : Matrix (ℕ.suc m) (ℕ.suc n)) → rowswap i X Fin.zero Fin.zero ≈ X i Fin.zero
-  row-entry Fin.zero X = refl
-  row-entry (Fin.suc i) X = pick-second (X Fin.zero Fin.zero) (X (Fin.suc i) Fin.zero)
-
-------------------------------------------------------------------------
 -- The algorithm.
 
 smith : ∀ {m n} (A : Matrix m n) → Result A
@@ -342,28 +216,3 @@ smith {ℕ.suc m} {ℕ.suc n} A with any? (λ i → any? (λ j → ¬? (zero? (A
   divides-D i j = ∥-cong (certificate (equivalent sub) i j)
     (∥-sandwich _ (left-factor (equivalent sub)) (rest Rd) (right-factor (equivalent sub)) (divides-rest Rd) i j)
 
-------------------------------------------------------------------------
--- Consequences of the Smith form.
-
-open import Data.Fin.Base using (toℕ)
-
--- Entries off the diagonal vanish.
-off-diagonal : ∀ {m n} {A : Matrix m n} → Smith A → ∀ i j → ¬ (toℕ i P.≡ toℕ j) → A i j ≈ 0#
-off-diagonal (no-rows A) () j ne
-off-diagonal (no-cols A) i () ne
-off-diagonal (zeros A z) i j ne = z i j
-off-diagonal (pivot d D nz e div s) Fin.zero Fin.zero ne = ⊥-elim (ne P.refl)
-off-diagonal (pivot d D nz e div s) Fin.zero (Fin.suc j) ne = e Fin.zero (Fin.suc j)
-off-diagonal (pivot d D nz e div s) (Fin.suc i) Fin.zero ne = e (Fin.suc i) Fin.zero
-off-diagonal (pivot d D nz e div s) (Fin.suc i) (Fin.suc j) ne =
-  trans (e (Fin.suc i) (Fin.suc j)) (off-diagonal s i j (λ eq → ne (P.cong ℕ.suc eq)))
-
--- Each diagonal entry divides the next: the invariant-factor chain.
-chain : ∀ {m n} {A : Matrix (ℕ.suc m) (ℕ.suc n)} → Smith A →
-  ∀ (i : Fin m) (j : Fin n) → A Fin.zero Fin.zero ∥ A (Fin.suc i) (Fin.suc j)
-chain (zeros A z) i j = ∥-cong (sym (z (Fin.suc i) (Fin.suc j))) ∥-zero
-chain (pivot d D nz e div s) i j = ∥-cong (sym (e (Fin.suc i) (Fin.suc j)))
-  (∥-mono′ (sym (e Fin.zero Fin.zero)) (div i j))
-  where
-  ∥-mono′ : ∀ {a a′ b} → a ≈ a′ → a ∥ b → a′ ∥ b
-  ∥-mono′ eq (x , f) = x , trans f (*-congʳ eq)
