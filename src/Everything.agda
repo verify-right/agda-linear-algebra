@@ -151,6 +151,8 @@ import Asymptotic.Selection
 import Asymptotic.Strassen
 import Freyd.Cokernel
 import Freyd.Epi
+import Freyd.Hom
+import Freyd.HomExample
 import Freyd.KernelTransfer
 import Freyd.KernelTransferExample
 import Freyd.SmithKernelExample
