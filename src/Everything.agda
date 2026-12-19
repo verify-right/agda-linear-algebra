@@ -69,6 +69,7 @@ import Fin.InjectiveSum
 import Fin.ExponentSums
 import Algebra.StackedMinorBound
 import Algebra.SubmoduleLengthUpper
+import Algebra.SubmoduleLengthWitness
 import Matrix.BlockCat
 import Freyd.ExtGroup
 import Freyd.ExtObject
