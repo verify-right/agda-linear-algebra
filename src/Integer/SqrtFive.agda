@@ -18,7 +18,7 @@ open import Data.Nat.Primality using (Prime; prime?; euclidsLemma)
 open import Data.Nat.Induction using (<-rec)
 open import Data.Nat.Tactic.RingSolver using (solve-∀)
 open import Data.Sum.Base using (inj₁; inj₂)
-open import Data.Product.Base using (Σ; _×_; _,_)
+open import Data.Product.Base using (Σ; _×_; _,_; proj₁; proj₂)
 open import Data.Empty using (⊥-elim)
 open import Relation.Nullary.Decidable using (from-yes)
 open import Relation.Binary.PropositionalEquality as P using (_≡_; refl; cong; sym; trans)
@@ -90,8 +90,20 @@ int-sqrt5 x y e = zero-abs x x0 , zero-abs y y0
 
 -- u² + uv − v² = 0 forces u = v = 0.
 norm-zero : ∀ u v → u ℤ.* u ℤ.+ u ℤ.* v ℤ.- v ℤ.* v ≡ + 0 → u ≡ + 0 × v ≡ + 0
-norm-zero u v n0 with int-sqrt5 (+ 2 ℤ.* u ℤ.+ v) v (ZP.i-j≡0⇒i≡j _ _ (trans (sym (four-norm u v)) (cong (+ 4 ℤ.*_) n0)))
-... | s , v0 = u0 , v0
+norm-zero u v n0 = u0 , v0
   where
+  x = + 2 ℤ.* u ℤ.+ v
+
+  eq : x ℤ.* x ≡ + 5 ℤ.* (v ℤ.* v)
+  eq = ZP.i-j≡0⇒i≡j (x ℤ.* x) (+ 5 ℤ.* (v ℤ.* v))
+    (trans (sym (four-norm u v)) (cong (+ 4 ℤ.*_) n0))
+
+  zeros : x ≡ + 0 × v ≡ + 0
+  zeros = int-sqrt5 x v eq
+
+  v0 : v ≡ + 0
+  v0 = proj₂ zeros
+
   u0 : u ≡ + 0
-  u0 = ZP.*-cancelˡ-≡ (+ 2) u (+ 0) (trans (sym (ZP.+-identityʳ _)) (trans (cong (λ t → + 2 ℤ.* u ℤ.+ t) (sym v0)) s))
+  u0 = ZP.*-cancelˡ-≡ (+ 2) u (+ 0) (trans (sym (ZP.+-identityʳ (+ 2 ℤ.* u)))
+    (trans (cong (λ t → + 2 ℤ.* u ℤ.+ t) (sym v0)) (proj₁ zeros)))
