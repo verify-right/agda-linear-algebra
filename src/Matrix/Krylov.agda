@@ -238,9 +238,12 @@ to-solution e x ann r = neg-from _ _ (trans (sym (ann-sum e x r)) (ann r))
 
 -- A monic annihilator of degree e, or a proof that none exists.
 decide-length : ∀ e → (Σ (Row e) λ x → Ann (xpow e +ₚ tabulate x)) ⊎ (∀ x → ¬ Ann (xpow e +ₚ tabulate x))
-decide-length e with decide (Kmat e) (rhs e)
-... | inj₁ (x , sol) = inj₁ (x , from-solution e x sol)
-... | inj₂ none = inj₂ (λ x ann → none x (to-solution e x ann))
+decide-length e = on-dec (decide (Kmat e) (rhs e))
+  where
+  on-dec : (Σ (Row e) λ x → Solution (Kmat e) (rhs e) x) ⊎ (∀ x → ¬ Solution (Kmat e) (rhs e) x)
+         → (Σ (Row e) λ x → Ann (xpow e +ₚ tabulate x)) ⊎ (∀ x → ¬ Ann (xpow e +ₚ tabulate x))
+  on-dec (inj₁ (x , sol)) = inj₁ (x , from-solution e x sol)
+  on-dec (inj₂ none) = inj₂ (λ x ann → none x (to-solution e x ann))
 
 -- n + 1 vectors of Fⁿ are dependent: a monic annihilator of degree ≤ n exists.
 private
@@ -287,22 +290,29 @@ krylov : Annihilator
 krylov = go n 0 refl (λ d ())
   where
   go : ∀ k i → i ℕ.+ k ≡ n → (∀ d → d < i → ∀ x → ¬ Ann (xpow d +ₚ tabulate x)) → Annihilator
-  go k i e below-i with decide-length i
-  ... | inj₁ (x , a) = record { L = i ; L≤n = subst (i ≤_) e (ℕP.m≤m+n i k) ; coefficients = x ; annihilates = a ; minimal = minimal-from i below-i }
-  ... | inj₂ none = next k e
+  go k i e below-i = on-len (decide-length i)
     where
-    step : ∀ d → d < suc i → ∀ x → ¬ Ann (xpow d +ₚ tabulate x)
-    step d (s≤s d≤i) x with ℕP.m≤n⇒m<n∨m≡n d≤i
-    ... | inj₁ lt = below-i d lt x
-    ... | inj₂ refl = none x
-    next : ∀ k → i ℕ.+ k ≡ n → Annihilator
-    next zero e = ⊥-elim (dead annihilator-exists (ℕP.≤-reflexive (sym (trans (sym (ℕP.+-identityʳ i)) e))))
+    on-len : (Σ (Row i) λ x → Ann (xpow i +ₚ tabulate x)) ⊎ (∀ x → ¬ Ann (xpow i +ₚ tabulate x)) → Annihilator
+    on-len (inj₁ (x , a)) = record
+      { L = i ; L≤n = subst (i ≤_) e (ℕP.m≤m+n i k) ; coefficients = x ; annihilates = a ; minimal = minimal-from i below-i }
+    on-len (inj₂ none) = next k e
       where
-      dead : Result → n ≤ i → ⊥
-      dead (e₀ , e₀≤n , x₀ , a₀) n≤i with ℕP.m≤n⇒m<n∨m≡n (ℕP.≤-trans e₀≤n n≤i)
-      ... | inj₁ lt = below-i e₀ lt x₀ a₀
-      ... | inj₂ refl = none x₀ a₀
-    next (suc k′) e = go k′ (suc i) (trans (sym (ℕP.+-suc i k′)) e) step
+      step : ∀ d → d < suc i → ∀ x → ¬ Ann (xpow d +ₚ tabulate x)
+      step d (s≤s d≤i) x = on-cmp (ℕP.m≤n⇒m<n∨m≡n d≤i)
+        where
+        on-cmp : (d < i) ⊎ (d ≡ i) → ¬ Ann (xpow d +ₚ tabulate x)
+        on-cmp (inj₁ lt) = below-i d lt x
+        on-cmp (inj₂ refl) = none x
+      next : ∀ k → i ℕ.+ k ≡ n → Annihilator
+      next zero e′ = ⊥-elim (dead annihilator-exists (ℕP.≤-reflexive (sym (trans (sym (ℕP.+-identityʳ i)) e′))))
+        where
+        dead : Result → n ≤ i → ⊥
+        dead (e₀ , e₀≤n , x₀ , a₀) n≤i = on-ord (ℕP.m≤n⇒m<n∨m≡n (ℕP.≤-trans e₀≤n n≤i))
+          where
+          on-ord : (e₀ < i) ⊎ (e₀ ≡ i) → ⊥
+          on-ord (inj₁ lt) = below-i e₀ lt x₀ a₀
+          on-ord (inj₂ refl) = none x₀ a₀
+      next (suc k′) e′ = go k′ (suc i) (trans (sym (ℕP.+-suc i k′)) e′) step
 
 ------------------------------------------------------------------------
 -- Consequences of minimality
@@ -361,24 +371,29 @@ module Properties (K : Annihilator) where
 
   -- Every annihilator is a multiple of p.
   annihilator-divides : ∀ q → Ann q → Σ Poly λ s → q ≈ₚ s *ₚ p
-  annihilator-divides q ann with div q p p-degree
-  ... | s , r , eq , B = s , ≈-trans eq (≈-trans (+-congʳ-≈ r≈0) (+-identityʳₚ _))
+  annihilator-divides q ann = on-div (div q p p-degree)
     where
-    +-congʳ-≈ : ∀ {r} → r ≈ₚ [] → s *ₚ p +ₚ r ≈ₚ s *ₚ p +ₚ []
-    +-congʳ-≈ e = +-cong ≈-refl e
-    r≈0 : r ≈ₚ []
-    r≈0 = minimal r B (λ x → neg-zero (trans (sym (apply-+ (s *ₚ p) r v x)) (trans (sym (apply-cong v eq x)) (ann x))) (ann-multiple s annihilates x))
+    on-div : Σ Poly (λ s → Σ Poly (λ r → (q ≈ₚ s *ₚ p +ₚ r) × Below r L)) → Σ Poly (λ s → q ≈ₚ s *ₚ p)
+    on-div (s , r , eq , B) = s , ≈-trans eq (≈-trans (+-congʳ-≈ r≈0) (+-identityʳₚ _))
       where
-      neg-zero : ∀ {x} → apply (s *ₚ p) v x + apply r v x ≡ 0# → apply (s *ₚ p) v x ≡ 0# → apply r v x ≡ 0#
-      neg-zero {x} h z = trans (sym (+-identityˡ _)) (trans (cong (λ t → t + apply r v x) (sym z)) h)
+      +-congʳ-≈ : ∀ {r} → r ≈ₚ [] → s *ₚ p +ₚ r ≈ₚ s *ₚ p +ₚ []
+      +-congʳ-≈ e = +-cong ≈-refl e
+      r≈0 : r ≈ₚ []
+      r≈0 = minimal r B (λ x → neg-zero (trans (sym (apply-+ (s *ₚ p) r v x)) (trans (sym (apply-cong v eq x)) (ann x))) (ann-multiple s annihilates x))
+        where
+        neg-zero : ∀ {x} → apply (s *ₚ p) v x + apply r v x ≡ 0# → apply (s *ₚ p) v x ≡ 0# → apply r v x ≡ 0#
+        neg-zero {x} h z = trans (sym (+-identityˡ _)) (trans (cong (λ t → t + apply r v x) (sym z)) h)
 
   -- Every Krylov vector lies in the span of the first L.
   span-contains : ∀ k → Σ (Row L) λ c → ∀ r → kry k r ≡ sum {L} (λ j → c j * kry (toℕ j) r)
-  span-contains k with div (xpow k) p p-degree
-  ... | s , r , eq , B = (λ i → coeff r (toℕ i)) , λ x →
-    trans (sym (apply-xpow k x)) (trans (apply-cong v eq x) (trans (apply-+ (s *ₚ p) r v x)
-      (trans (cong (λ t → t + apply r v x) (ann-multiple s annihilates x)) (trans (+-identityˡ _)
-        (trans (apply-cong v (tab-coeffs B) x) (apply-tab L (λ i → coeff r (toℕ i)) x))))))
+  span-contains k = on-div (div (xpow k) p p-degree)
+    where
+    on-div : Σ Poly (λ s → Σ Poly (λ r → (xpow k ≈ₚ s *ₚ p +ₚ r) × Below r L))
+           → Σ (Row L) λ c → ∀ x → kry k x ≡ sum {L} (λ j → c j * kry (toℕ j) x)
+    on-div (s , r , eq , B) = (λ i → coeff r (toℕ i)) , λ x →
+      trans (sym (apply-xpow k x)) (trans (apply-cong v eq x) (trans (apply-+ (s *ₚ p) r v x)
+        (trans (cong (λ t → t + apply r v x) (ann-multiple s annihilates x)) (trans (+-identityˡ _)
+          (trans (apply-cong v (tab-coeffs B) x) (apply-tab L (λ i → coeff r (toℕ i)) x))))))
 
   -- The span is invariant under A: A·kry i = kry (i + 1).
   invariant : ∀ (i : Fin L) → Σ (Row L) λ c → ∀ r → dot (A r) (kry (toℕ i)) ≡ sum {L} (λ j → c j * kry (toℕ j) r)

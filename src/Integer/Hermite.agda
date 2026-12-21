@@ -20,7 +20,7 @@ open import Data.List.Relation.Unary.All as All using (All; []; _∷_)
 import Data.List.Relation.Unary.All.Properties as AllP
 open import Data.Product.Base using (∃; Σ; _×_; _,_; proj₁; proj₂)
 open import Data.Empty using (⊥-elim)
-open import Relation.Nullary.Decidable using (yes; no)
+open import Relation.Nullary.Decidable using (Dec; yes; no)
 open import Relation.Binary.PropositionalEquality as E using (_≡_; _≢_; refl; sym; trans; cong; subst)
 open import Algebra.Bundles using (CommutativeRing)
 open import Integer.Operations
@@ -88,13 +88,15 @@ reduce-row : ∀ {m n} {H : Matrix m n} {ps} → Hermite H ps → (r : Fin n →
   Σ (Fin m → ℤ) λ c → Reduced (combine c H r) ps
 reduce-row (no-rows H) r = (λ ()) , []
 reduce-row (no-cols H) r = (λ _ → + 0) , []
-reduce-row (zero-column z h) r with reduce-row h (λ j → r (suc j))
-... | c , red = c , AllP.map⁺ red
-reduce-row {suc m} {H = H} (pivot-row d e z h red₀) r with reduce-row h (λ j → r (suc j) ℤ.+ q ℤ.* H zero (suc j))
-  where q = - (r zero /ℕ suc d)
-... | c′ , red = c , (r zero %ℕ suc d , n%ℕd<d (r zero) (suc d) , head) ∷ AllP.map⁺ (reduced-cong tail red)
+reduce-row (zero-column z h) r = proj₁ rec , AllP.map⁺ (proj₂ rec)
+  where
+  rec = reduce-row h (λ j → r (suc j))
+reduce-row {suc m} {H = H} (pivot-row d e z h red₀) r =
+  c , (r zero %ℕ suc d , n%ℕd<d (r zero) (suc d) , head) ∷ AllP.map⁺ (reduced-cong tail (proj₂ rec))
   where
   q = - (r zero /ℕ suc d)
+  rec = reduce-row h (λ j → r (suc j) ℤ.+ q ℤ.* H zero (suc j))
+  c′ = proj₁ rec
   c : Fin (suc m) → ℤ
   c zero = q
   c (suc i) = c′ i
@@ -128,7 +130,7 @@ private
   clear-from {m} k zero e B done = record
     { cleared = B ; to-cleared = row-refl
     ; below = λ i → done i (subst (toℕ i <_) (trans (sym e) (NP.+-identityʳ k)) (FP.toℕ<n i)) }
-  clear-from {m} {n} k (suc r) e B done with clear-from (suc k) r (trans (sym (NP.+-suc k r)) e) B′ done′
+  clear-from {m} {n} k (suc r) e B done = step (clear-from (suc k) r (trans (sym (NP.+-suc k r)) e) B′ done′)
     where
     k<m : k < m
     k<m = subst (k <_) e (NP.m<m+n k (s≤s z≤n))
@@ -137,18 +139,18 @@ private
     at-pivot : ∀ i → i ≡ i₀ → B′ (suc i) zero ≡ + 0
     at-pivot i refl = trans (pick-q zero (suc i₀) (λ ())) (bezout-bottom (bezout-of (B zero zero) (B (suc i₀) zero)))
     done′ : ∀ i → toℕ i < suc k → B′ (suc i) zero ≡ + 0
-    done′ i i<sk with toℕ i NP.≟ k
-    ... | yes i≡k = at-pivot i (FP.toℕ-injective (trans i≡k (sym (FP.toℕ-fromℕ< k<m))))
-    ... | no i≢k =
-          trans (pick-other zero (suc i₀) (suc i) (λ ()) (λ eq → i≢k (trans (cong toℕ (FP.suc-injective eq)) (FP.toℕ-fromℕ< k<m))))
-            (done i (NP.≤∧≢⇒< (ℕ.s≤s⁻¹ i<sk) i≢k))
-  ... | c = record
-    { cleared = cleared c
-    ; to-cleared = row-trans (row-step (bezout-step-op B (fromℕ< k<m)) row-refl) (to-cleared c)
-    ; below = below c }
-    where
-    k<m : k < m
-    k<m = subst (k <_) e (NP.m<m+n k (s≤s z≤n))
+    done′ i i<sk = on-index (toℕ i NP.≟ k)
+      where
+      on-index : Dec (toℕ i ≡ k) → B′ (suc i) zero ≡ + 0
+      on-index (yes i≡k) = at-pivot i (FP.toℕ-injective (trans i≡k (sym (FP.toℕ-fromℕ< k<m))))
+      on-index (no i≢k) =
+        trans (pick-other zero (suc i₀) (suc i) (λ ()) (λ eq → i≢k (trans (cong toℕ (FP.suc-injective eq)) (FP.toℕ-fromℕ< k<m))))
+          (done i (NP.≤∧≢⇒< (ℕ.s≤s⁻¹ i<sk) i≢k))
+    step : Cleared B′ → Cleared B
+    step c = record
+      { cleared = cleared c
+      ; to-cleared = row-trans (row-step (bezout-step-op B (fromℕ< k<m)) row-refl) (to-cleared c)
+      ; below = below c }
 
 clear : ∀ {m n} (B : Matrix (suc m) (suc n)) → Cleared B
 clear {m} B = clear-from 0 m refl B (λ i ())

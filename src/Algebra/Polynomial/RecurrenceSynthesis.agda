@@ -196,9 +196,12 @@ to-solution {a} {d} {N} {c} C = x , λ j → trans (dot-system a d N x j) (neg-f
 
 -- A connection polynomial of length d, or a proof that none exists.
 decide-length : ∀ a d N → d ≤ N → (Σ Poly λ c → Connection d N a c) ⊎ (∀ c → ¬ Connection d N a c)
-decide-length a d N dN with decide (system a d N) (rhs a d N)
-... | inj₁ (x , sol) = inj₁ (_ , from-solution a d N dN x sol)
-... | inj₂ none = inj₂ (λ c C → none (proj₁ (to-solution C)) (proj₂ (to-solution C)))
+decide-length a d N dN = on-dec (decide (system a d N) (rhs a d N))
+  where
+  on-dec : (Σ (Row d) λ x → Solution (system a d N) (rhs a d N) x) ⊎ (∀ x → ¬ Solution (system a d N) (rhs a d N) x)
+         → (Σ Poly λ c → Connection d N a c) ⊎ (∀ c → ¬ Connection d N a c)
+  on-dec (inj₁ (x , sol)) = inj₁ (_ , from-solution a d N dN x sol)
+  on-dec (inj₂ none) = inj₂ (λ c C → none (proj₁ (to-solution C)) (proj₂ (to-solution C)))
 
 -- The sequence itself is a connection of length N.
 full-length : ∀ a N → Connection N N a (const 1#)
@@ -218,12 +221,19 @@ synthesize : ∀ a N → Synthesis a N
 synthesize a N = go N 0 refl (λ d ())
   where
   go : ∀ k i → i ℕ.+ k ≡ N → (∀ d → d < i → ∀ c → ¬ Connection d N a c) → Synthesis a N
-  go k i e below-i with decide-length a i N (subst (i ≤_) e (ℕP.m≤m+n i k))
-  ... | inj₁ (c , C) = record { length = i ; length≤N = subst (i ≤_) e (ℕP.m≤m+n i k) ; connection = c ; correct = C ; minimal = below-i }
-  go zero i e below-i | inj₂ none = ⊥-elim (none _ (subst (λ n → Connection n N a (const 1#)) (sym (trans (sym (ℕP.+-identityʳ i)) e)) (full-length a N)))
-  go (suc k) i e below-i | inj₂ none = go k (suc i) (trans (sym (ℕP.+-suc i k)) e) step
+  go k i e below-i = on-len (decide-length a i N (subst (i ≤_) e (ℕP.m≤m+n i k)))
     where
-    step : ∀ d → d < suc i → ∀ c → ¬ Connection d N a c
-    step d (s≤s d≤i) with ℕP.m≤n⇒m<n∨m≡n d≤i
-    ... | inj₁ lt = below-i d lt
-    ... | inj₂ refl = none
+    on-len : (Σ Poly λ c → Connection i N a c) ⊎ (∀ c → ¬ Connection i N a c) → Synthesis a N
+    on-len (inj₁ (c , C)) = record
+      { length = i ; length≤N = subst (i ≤_) e (ℕP.m≤m+n i k) ; connection = c ; correct = C ; minimal = below-i }
+    on-len (inj₂ none) = next k e
+      where
+      step : ∀ d → d < suc i → ∀ c → ¬ Connection d N a c
+      step d (s≤s d≤i) = on-cmp (ℕP.m≤n⇒m<n∨m≡n d≤i)
+        where
+        on-cmp : (d < i) ⊎ (d ≡ i) → ∀ c → ¬ Connection d N a c
+        on-cmp (inj₁ lt) = below-i d lt
+        on-cmp (inj₂ refl) = none
+      next : ∀ k → i ℕ.+ k ≡ N → Synthesis a N
+      next zero e′ = ⊥-elim (none _ (subst (λ n → Connection n N a (const 1#)) (sym (trans (sym (ℕP.+-identityʳ i)) e′)) (full-length a N)))
+      next (suc k′) e′ = go k′ (suc i) (trans (sym (ℕP.+-suc i k′)) e′) step

@@ -21,7 +21,7 @@
 --   congruences, Phil. Trans. R. Soc. 151, 293–326.
 open import Algebra.Bundles using (CommutativeRing)
 open import Data.Nat.Base using (ℕ; _<_; _≤_)
-open import Data.Product.Base using (Σ; ∃; _,_; proj₁; proj₂)
+open import Data.Product.Base using (Σ; ∃; _×_; _,_; proj₁; proj₂)
 open import Relation.Nullary using (¬_)
 import Algebra.EuclideanDomain
 import Algebra.EuclideanMeasure
@@ -41,7 +41,7 @@ open import Data.Integer.Base using (+_)
 open import Data.Fin.Base using (Fin)
 import Data.Fin.Base as Fin
 open import Data.Fin.Properties using (any?)
-open import Data.Sum.Base using (inj₁; inj₂)
+open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
 open import Data.Empty using (⊥-elim)
 open import Relation.Nullary.Decidable using (Dec; yes; no; ¬?)
 import Relation.Binary.PropositionalEquality as P
@@ -58,32 +58,36 @@ open import Algebra.SmithShape R public
 
 -- Divisibility is decidable: divide and test the remainder.
 div? : ∀ a b → ¬ (a ≈ 0#) → Dec (a ∥ b)
-div? a b a≢0 with divmod b a a≢0
-... | q , r , b≈ , inj₁ r≈0 = yes (q , exact r≈0)
+div? a b a≢0 = on-div (divmod b a a≢0)
   where
-  exact : r ≈ 0# → b ≈ a * q
-  exact e = trans b≈ (trans (+-congˡ e) (+-identityʳ _))
-... | q , r , b≈ , inj₂ νr<νa with zero? r
-...   | yes r≈0 = yes (q , trans b≈ (trans (+-congˡ r≈0) (+-identityʳ _)))
-...   | no r≢0 = no not-div
-  where
-  -- If a divided b then r = b − a·q = a·(y − q) would be a nonzero multiple
-  -- of a with ν r < ν a, contradicting ν-mul.
-  not-div : ¬ (a ∥ b)
-  not-div (y , b≈ay) = NP.<-irrefl P.refl (NP.<-transˡ νr<νa bound)
+  on-div : Σ Carrier (λ q → Σ Carrier (λ r → (b ≈ a * q + r) × ((r ≈ 0#) ⊎ (ν r < ν a)))) → Dec (a ∥ b)
+  on-div (q , r , b≈ , inj₁ r≈0) = yes (q , exact r≈0)
     where
-    x = y + - q
-    r≈ax : r ≈ a * x
-    r≈ax = begin
-      r                       ≈⟨ solve 3 (λ u v w → w := (w :+ v :* u) :+ (:- (v :* u))) refl q a r ⟩
-      (r + a * q) + - (a * q) ≈⟨ +-congʳ (trans (+-comm r (a * q)) (sym b≈)) ⟩
-      b + - (a * q)           ≈⟨ +-congʳ b≈ay ⟩
-      a * y + - (a * q)       ≈⟨ solve 3 (λ p u v → p :* u :+ (:- (p :* v)) := p :* (u :+ (:- v))) refl a y q ⟩
-      a * x                   ∎
-    x≢0 : ¬ (x ≈ 0#)
-    x≢0 e = r≢0 (trans r≈ax (trans (*-congˡ e) (zeroʳ a)))
-    bound : ν a ≤ ν r
-    bound = NP.≤-trans (ν-mul a x a≢0 x≢0) (NP.≤-reflexive (P.sym (ν-cong r≈ax)))
+    exact : r ≈ 0# → b ≈ a * q
+    exact e = trans b≈ (trans (+-congˡ e) (+-identityʳ _))
+  on-div (q , r , b≈ , inj₂ νr<νa) = on-zero (zero? r)
+    where
+    on-zero : Dec (r ≈ 0#) → Dec (a ∥ b)
+    on-zero (yes r≈0) = yes (q , trans b≈ (trans (+-congˡ r≈0) (+-identityʳ _)))
+    on-zero (no r≢0) = no not-div
+      where
+      -- If a divided b then r = b − a·q = a·(y − q) would be a nonzero multiple
+      -- of a with ν r < ν a, contradicting ν-mul.
+      not-div : ¬ (a ∥ b)
+      not-div (y , b≈ay) = NP.<-irrefl P.refl (NP.<-transˡ νr<νa bound)
+        where
+        x = y + - q
+        r≈ax : r ≈ a * x
+        r≈ax = begin
+          r                       ≈⟨ solve 3 (λ u v w → w := (w :+ v :* u) :+ (:- (v :* u))) refl q a r ⟩
+          (r + a * q) + - (a * q) ≈⟨ +-congʳ (trans (+-comm r (a * q)) (sym b≈)) ⟩
+          b + - (a * q)           ≈⟨ +-congʳ b≈ay ⟩
+          a * y + - (a * q)       ≈⟨ solve 3 (λ p u v → p :* u :+ (:- (p :* v)) := p :* (u :+ (:- v))) refl a y q ⟩
+          a * x                   ∎
+        x≢0 : ¬ (x ≈ 0#)
+        x≢0 e = r≢0 (trans r≈ax (trans (*-congˡ e) (zeroʳ a)))
+        bound : ν a ≤ ν r
+        bound = NP.≤-trans (ν-mul a x a≢0 x≢0) (NP.≤-reflexive (P.sym (ν-cong r≈ax)))
 
 private
   -- The gcd of a ≠ 0 and b is a proper divisor of a when a ∤ b, so its
@@ -105,9 +109,11 @@ private
 
   all-div : ∀ {k} p (f : Fin k → Carrier) → ¬ (p ≈ 0#) →
     ¬ (∃ λ i → ¬ (p ∥ f i)) → ∀ i → p ∥ f i
-  all-div p f nz none i with div? p (f i) nz
-  ... | yes d = d
-  ... | no nd = ⊥-elim (none (i , nd))
+  all-div p f nz none i = on-div (div? p (f i) nz)
+    where
+    on-div : Dec (p ∥ f i) → p ∥ f i
+    on-div (yes d) = d
+    on-div (no nd) = ⊥-elim (none (i , nd))
 
   all-div₂ : ∀ {m n} p (f : Fin m → Fin n → Carrier) → ¬ (p ≈ 0#) →
     ¬ (∃ λ i → ∃ λ j → ¬ (p ∥ f i j)) → ∀ i j → p ∥ f i j
@@ -117,75 +123,78 @@ private
 loop : ∀ {m n} fuel (B : Matrix (ℕ.suc m) (ℕ.suc n)) → ν (B Fin.zero Fin.zero) < fuel →
   ¬ (B Fin.zero Fin.zero ≈ 0#) → Reduced B
 loop ℕ.zero B () nz
-loop (ℕ.suc f) B bound nz with any? (λ i → ¬? (div? (B Fin.zero Fin.zero) (B (Fin.suc i) Fin.zero) nz))
-... | yes (i , bad) = reduced-trans (eq-row-step op refl-equivalent) (loop f B′ bound′ nz′)
+loop (ℕ.suc f) B bound nz = on-column (any? (λ i → ¬? (div? (B Fin.zero Fin.zero) (B (Fin.suc i) Fin.zero) nz)))
   where
-  G = gcd-cert E (B Fin.zero Fin.zero) (B (Fin.suc i) Fin.zero)
-  op = block-row (gcd-pair G) {Fin.zero} {Fin.suc i} (λ ())
-  B′ = rows (Pair.forward (gcd-pair G)) Fin.zero (Fin.suc i) B
-  top : B′ Fin.zero Fin.zero ≈ GCD.g G
-  top = gcd-top G
-  bound′ : ν (B′ Fin.zero Fin.zero) < f
-  bound′ = NP.≤-<-trans (NP.≤-reflexive (ν-cong top)) (bound-step (gcd-smaller G nz bad) bound)
-  nz′ : ¬ (B′ Fin.zero Fin.zero ≈ 0#)
-  nz′ e = gcd-nonzero G nz (trans (sym top) e)
-... | no col-ok with any? (λ j → ¬? (div? (B Fin.zero Fin.zero) (B Fin.zero (Fin.suc j)) nz))
-...   | yes (j , bad) = reduced-trans (eq-col-step op refl-equivalent) (loop f B′ bound′ nz′)
-  where
-  G = gcd-cert E (B Fin.zero Fin.zero) (B Fin.zero (Fin.suc j))
-  op = block-col (gcd-pair G) {Fin.zero} {Fin.suc j} (λ ())
-  B′ = cols (Pair.forward (gcd-pair G)) Fin.zero (Fin.suc j) B
-  top : B′ Fin.zero Fin.zero ≈ GCD.g G
-  top = gcd-top G
-  bound′ : ν (B′ Fin.zero Fin.zero) < f
-  bound′ = NP.≤-<-trans (NP.≤-reflexive (ν-cong top)) (bound-step (gcd-smaller G nz bad) bound)
-  nz′ : ¬ (B′ Fin.zero Fin.zero ≈ 0#)
-  nz′ e = gcd-nonzero G nz (trans (sym top) e)
-...   | no row-ok = interior
-  where
-  p = B Fin.zero Fin.zero
-  col-div = all-div p (λ i → B (Fin.suc i) Fin.zero) nz col-ok
-  row-div = all-div p (λ j → B Fin.zero (Fin.suc j)) nz row-ok
-  S₁ = sweep-rows (λ i → - proj₁ (col-div i)) B
-  S₂ = sweep-cols (λ j → - proj₁ (row-div j)) S₁
-  to-S₂ : Equivalent B S₂
-  to-S₂ = eq-col-step (sweep-col _) (eq-row-step (sweep-row _) refl-equivalent)
-  rest₀ : Matrix _ _
-  rest₀ i j = S₂ (Fin.suc i) (Fin.suc j)
-  shape₀ : S₂ ≋ corner p rest₀
-  shape₀ Fin.zero Fin.zero = refl
-  shape₀ Fin.zero (Fin.suc j) = vanish _ p (row-div j)
-  shape₀ (Fin.suc i) Fin.zero = vanish _ p (col-div i)
-  shape₀ (Fin.suc i) (Fin.suc j) = refl
-  interior : Reduced B
-  interior with any? (λ i → any? (λ j → ¬? (div? p (rest₀ i j) nz)))
-  ... | no ok = record
-    { C = S₂ ; to-C = to-S₂ ; g = p ; g≢0 = nz ; rest = rest₀
-    ; shape = shape₀ ; divides-rest = all-div₂ p rest₀ nz ok }
-  ... | yes (i , j , bad) = reduced-trans (eq-col-step op′ (eq-row-step op to-S₂)) (loop f T′ bound′ nz′)
+  on-column : Dec (∃ λ i → ¬ (B Fin.zero Fin.zero ∥ B (Fin.suc i) Fin.zero)) → Reduced B
+  on-column (yes (i , bad)) = reduced-trans (eq-row-step op refl-equivalent) (loop f B′ bound′ nz′)
     where
-    op = block-row add-pair {Fin.zero} {Fin.suc i} (λ ())
-    T = rows (Pair.forward add-pair) Fin.zero (Fin.suc i) S₂
-    T₀₀ : T Fin.zero Fin.zero ≈ p
-    T₀₀ = trans (add-entries (S₂ Fin.zero Fin.zero) (S₂ (Fin.suc i) Fin.zero))
-      (trans (+-congˡ (shape₀ (Fin.suc i) Fin.zero)) (+-identityʳ p))
-    T₀ⱼ : T Fin.zero (Fin.suc j) ≈ rest₀ i j
-    T₀ⱼ = trans (add-entries (S₂ Fin.zero (Fin.suc j)) (S₂ (Fin.suc i) (Fin.suc j)))
-      (trans (+-congʳ (shape₀ Fin.zero (Fin.suc j))) (+-identityˡ _))
-    G = gcd-cert E (T Fin.zero Fin.zero) (T Fin.zero (Fin.suc j))
-    op′ = block-col (gcd-pair G) {Fin.zero} {Fin.suc j} (λ ())
-    T′ = cols (Pair.forward (gcd-pair G)) Fin.zero (Fin.suc j) T
-    top : T′ Fin.zero Fin.zero ≈ GCD.g G
+    G = gcd-cert E (B Fin.zero Fin.zero) (B (Fin.suc i) Fin.zero)
+    op = block-row (gcd-pair G) {Fin.zero} {Fin.suc i} (λ ())
+    B′ = rows (Pair.forward (gcd-pair G)) Fin.zero (Fin.suc i) B
+    top : B′ Fin.zero Fin.zero ≈ GCD.g G
     top = gcd-top G
-    nzT : ¬ (T Fin.zero Fin.zero ≈ 0#)
-    nzT e = nz (trans (sym T₀₀) e)
-    badT : ¬ (T Fin.zero Fin.zero ∥ T Fin.zero (Fin.suc j))
-    badT d = bad (∥-cong T₀ⱼ (∥-mono T₀₀ d))
-    bound′ : ν (T′ Fin.zero Fin.zero) < f
-    bound′ = NP.≤-<-trans (NP.≤-reflexive (ν-cong top))
-      (bound-step (NP.<-≤-trans (gcd-smaller G nzT badT) (NP.≤-reflexive (ν-cong T₀₀))) bound)
-    nz′ : ¬ (T′ Fin.zero Fin.zero ≈ 0#)
-    nz′ e = gcd-nonzero G nzT (trans (sym top) e)
+    bound′ : ν (B′ Fin.zero Fin.zero) < f
+    bound′ = NP.≤-<-trans (NP.≤-reflexive (ν-cong top)) (bound-step (gcd-smaller G nz bad) bound)
+    nz′ : ¬ (B′ Fin.zero Fin.zero ≈ 0#)
+    nz′ e = gcd-nonzero G nz (trans (sym top) e)
+  on-column (no col-ok) = on-row (any? (λ j → ¬? (div? (B Fin.zero Fin.zero) (B Fin.zero (Fin.suc j)) nz)))
+    where
+    on-row : Dec (∃ λ j → ¬ (B Fin.zero Fin.zero ∥ B Fin.zero (Fin.suc j))) → Reduced B
+    on-row (yes (j , bad)) = reduced-trans (eq-col-step op refl-equivalent) (loop f B′ bound′ nz′)
+      where
+      G = gcd-cert E (B Fin.zero Fin.zero) (B Fin.zero (Fin.suc j))
+      op = block-col (gcd-pair G) {Fin.zero} {Fin.suc j} (λ ())
+      B′ = cols (Pair.forward (gcd-pair G)) Fin.zero (Fin.suc j) B
+      top : B′ Fin.zero Fin.zero ≈ GCD.g G
+      top = gcd-top G
+      bound′ : ν (B′ Fin.zero Fin.zero) < f
+      bound′ = NP.≤-<-trans (NP.≤-reflexive (ν-cong top)) (bound-step (gcd-smaller G nz bad) bound)
+      nz′ : ¬ (B′ Fin.zero Fin.zero ≈ 0#)
+      nz′ e = gcd-nonzero G nz (trans (sym top) e)
+    on-row (no row-ok) = on-interior (any? (λ i → any? (λ j → ¬? (div? p (rest₀ i j) nz))))
+      where
+      p = B Fin.zero Fin.zero
+      col-div = all-div p (λ i → B (Fin.suc i) Fin.zero) nz col-ok
+      row-div = all-div p (λ j → B Fin.zero (Fin.suc j)) nz row-ok
+      S₁ = sweep-rows (λ i → - proj₁ (col-div i)) B
+      S₂ = sweep-cols (λ j → - proj₁ (row-div j)) S₁
+      to-S₂ : Equivalent B S₂
+      to-S₂ = eq-col-step (sweep-col _) (eq-row-step (sweep-row _) refl-equivalent)
+      rest₀ : Matrix _ _
+      rest₀ i j = S₂ (Fin.suc i) (Fin.suc j)
+      shape₀ : S₂ ≋ corner p rest₀
+      shape₀ Fin.zero Fin.zero = refl
+      shape₀ Fin.zero (Fin.suc j) = vanish _ p (row-div j)
+      shape₀ (Fin.suc i) Fin.zero = vanish _ p (col-div i)
+      shape₀ (Fin.suc i) (Fin.suc j) = refl
+      on-interior : Dec (∃ λ i → ∃ λ j → ¬ (p ∥ rest₀ i j)) → Reduced B
+      on-interior (no ok) = record
+        { C = S₂ ; to-C = to-S₂ ; g = p ; g≢0 = nz ; rest = rest₀
+        ; shape = shape₀ ; divides-rest = all-div₂ p rest₀ nz ok }
+      on-interior (yes (i , j , bad)) = reduced-trans (eq-col-step op′ (eq-row-step op to-S₂)) (loop f T′ bound′ nz′)
+        where
+        op = block-row add-pair {Fin.zero} {Fin.suc i} (λ ())
+        T = rows (Pair.forward add-pair) Fin.zero (Fin.suc i) S₂
+        T₀₀ : T Fin.zero Fin.zero ≈ p
+        T₀₀ = trans (add-entries (S₂ Fin.zero Fin.zero) (S₂ (Fin.suc i) Fin.zero))
+          (trans (+-congˡ (shape₀ (Fin.suc i) Fin.zero)) (+-identityʳ p))
+        T₀ⱼ : T Fin.zero (Fin.suc j) ≈ rest₀ i j
+        T₀ⱼ = trans (add-entries (S₂ Fin.zero (Fin.suc j)) (S₂ (Fin.suc i) (Fin.suc j)))
+          (trans (+-congʳ (shape₀ Fin.zero (Fin.suc j))) (+-identityˡ _))
+        G = gcd-cert E (T Fin.zero Fin.zero) (T Fin.zero (Fin.suc j))
+        op′ = block-col (gcd-pair G) {Fin.zero} {Fin.suc j} (λ ())
+        T′ = cols (Pair.forward (gcd-pair G)) Fin.zero (Fin.suc j) T
+        top : T′ Fin.zero Fin.zero ≈ GCD.g G
+        top = gcd-top G
+        nzT : ¬ (T Fin.zero Fin.zero ≈ 0#)
+        nzT e = nz (trans (sym T₀₀) e)
+        badT : ¬ (T Fin.zero Fin.zero ∥ T Fin.zero (Fin.suc j))
+        badT d = bad (∥-cong T₀ⱼ (∥-mono T₀₀ d))
+        bound′ : ν (T′ Fin.zero Fin.zero) < f
+        bound′ = NP.≤-<-trans (NP.≤-reflexive (ν-cong top))
+          (bound-step (NP.<-≤-trans (gcd-smaller G nzT badT) (NP.≤-reflexive (ν-cong T₀₀))) bound)
+        nz′ : ¬ (T′ Fin.zero Fin.zero ≈ 0#)
+        nz′ e = gcd-nonzero G nzT (trans (sym top) e)
 
 ------------------------------------------------------------------------
 -- The algorithm.
@@ -193,26 +202,30 @@ loop (ℕ.suc f) B bound nz with any? (λ i → ¬? (div? (B Fin.zero Fin.zero) 
 smith : ∀ {m n} (A : Matrix m n) → Result A
 smith {ℕ.zero} A = record { D = A ; equivalent = refl-equivalent ; normal = no-rows A }
 smith {ℕ.suc m} {ℕ.zero} A = record { D = A ; equivalent = refl-equivalent ; normal = no-cols A }
-smith {ℕ.suc m} {ℕ.suc n} A with any? (λ i → any? (λ j → ¬? (zero? (A i j))))
-... | no none = record { D = A ; equivalent = refl-equivalent ; normal = zeros A all-zero }
+smith {ℕ.suc m} {ℕ.suc n} A = on-entry (any? (λ i → any? (λ j → ¬? (zero? (A i j)))))
   where
-  all-zero : A ≋ O
-  all-zero i j with zero? (A i j)
-  ... | yes e = e
-  ... | no ne = ⊥-elim (none (i , j , ne))
-... | yes (i , j , nz) = record
-  { D = corner (g Rd) (D sub)
-  ; equivalent = eq-trans (to-moved F)
-      (eq-trans (equivalent-≋ (to-C Rd) (shape Rd)) (corner-equivalent (g Rd) (equivalent sub)))
-  ; normal = pivot (g Rd) (D sub) (g≢0 Rd) ≋-refl divides-D (normal sub)
-  }
-  where
-  F = front A i j
-  nz-moved : ¬ (moved F Fin.zero Fin.zero ≈ 0#)
-  nz-moved e = nz (trans (sym (corner-entry F)) e)
-  Rd = loop (ℕ.suc (ν (moved F Fin.zero Fin.zero))) (moved F) (NP.n<1+n _) nz-moved
-  sub = smith (rest Rd)
-  divides-D : ∀ i j → g Rd ∥ D sub i j
-  divides-D i j = ∥-cong (certificate (equivalent sub) i j)
-    (∥-sandwich _ (left-factor (equivalent sub)) (rest Rd) (right-factor (equivalent sub)) (divides-rest Rd) i j)
+  on-entry : Dec (∃ λ i → ∃ λ j → ¬ (A i j ≈ 0#)) → Result A
+  on-entry (no none) = record { D = A ; equivalent = refl-equivalent ; normal = zeros A all-zero }
+    where
+    all-zero : A ≋ O
+    all-zero i j = on-zero (zero? (A i j))
+      where
+      on-zero : Dec (A i j ≈ 0#) → A i j ≈ 0#
+      on-zero (yes e) = e
+      on-zero (no ne) = ⊥-elim (none (i , j , ne))
+  on-entry (yes (i , j , nz)) = record
+    { D = corner (g Rd) (D sub)
+    ; equivalent = eq-trans (to-moved F)
+        (eq-trans (equivalent-≋ (to-C Rd) (shape Rd)) (corner-equivalent (g Rd) (equivalent sub)))
+    ; normal = pivot (g Rd) (D sub) (g≢0 Rd) ≋-refl divides-D (normal sub)
+    }
+    where
+    F = front A i j
+    nz-moved : ¬ (moved F Fin.zero Fin.zero ≈ 0#)
+    nz-moved e = nz (trans (sym (corner-entry F)) e)
+    Rd = loop (ℕ.suc (ν (moved F Fin.zero Fin.zero))) (moved F) (NP.n<1+n _) nz-moved
+    sub = smith (rest Rd)
+    divides-D : ∀ i j → g Rd ∥ D sub i j
+    divides-D i j = ∥-cong (certificate (equivalent sub) i j)
+      (∥-sandwich _ (left-factor (equivalent sub)) (rest Rd) (right-factor (equivalent sub)) (divides-rest Rd) i j)
 

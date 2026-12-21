@@ -43,24 +43,32 @@ record Principal {k} (g : Fin k → ℤ) : Set where
 
 compute : ∀ {k} (g : Fin k → ℤ) → Principal g
 compute {zero} g = principal 0 (λ ()) refl (λ ())
-compute {suc k} g with compute (λ i → g (s i))
-... | principal d v eq dv with bezout-of (g z) (+ d)
-...   | B@(bezout h x y a b ex ey _) = principal h w hit each
+compute {suc k} g = tail (compute (λ i → g (s i)))
   where
-  w : Fin (suc k) → ℤ
-  w z = a
-  w (s i) = b * v i
+  tail : Principal (λ i → g (s i)) → Principal g
+  tail (principal d v eq dv) = from-bezout (bezout-of (g z) (+ d))
+    where
+    from-bezout : Bezout (g z) (+ d) → Principal g
+    from-bezout B@(bezout h x y a b ex ey _) = principal h w hit each
+      where
+      w : Fin (suc k) → ℤ
+      w z = a
+      w (s i) = b * v i
 
-  hit : Combination w g ≡ + h
-  hit = trans (cong (λ u → a * g z Data.Integer.Base.+ u) (trans (scale b v (λ i → g (s i)))
-    (cong (b *_) eq))) (bezout-top B)
+      hit : Combination w g ≡ + h
+      hit = trans (cong (λ u → a * g z Data.Integer.Base.+ u) (trans (scale b v (λ i → g (s i)))
+        (cong (b *_) eq))) (bezout-top B)
 
-  each : ∀ i → + h ∣ g i
-  each z = divides x (trans ex (Z.*-comm (+ h) x))
-  each (s i) = ∣-trans (divides y (trans ey (Z.*-comm (+ h) y))) (dv i)
+      each : ∀ i → + h ∣ g i
+      each z = divides x (trans ex (Z.*-comm (+ h) x))
+      each (s i) = ∣-trans (divides y (trans ey (Z.*-comm (+ h) y))) (dv i)
 
 member? : ∀ {k} (g : Fin k → ℤ) d → Dec (∃ λ v → Combination v g ≡ d)
-member? g d with compute g
-... | h with + Principal.generator h ∣? d
-...   | yes p = yes (Equivalence.from (Principal.member h d) p)
-...   | no ne = no λ v → ne (Equivalence.to (Principal.member h d) v)
+member? g d = on-generator (compute g)
+  where
+  on-generator : Principal g → Dec (∃ λ v → Combination v g ≡ d)
+  on-generator h = on-div (+ Principal.generator h ∣? d)
+    where
+    on-div : Dec (+ Principal.generator h ∣ d) → Dec (∃ λ v → Combination v g ≡ d)
+    on-div (yes p) = yes (Equivalence.from (Principal.member h d) p)
+    on-div (no ne) = no λ v → ne (Equivalence.to (Principal.member h d) v)

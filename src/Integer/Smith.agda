@@ -17,7 +17,7 @@ open import Data.Fin.Base using (Fin; zero; suc)
 open import Data.Fin.Properties using (any?)
 open import Data.Product.Base using (∃; _,_)
 open import Data.Empty using (⊥-elim)
-open import Relation.Nullary.Decidable using (yes; no; ¬?)
+open import Relation.Nullary.Decidable using (Dec; yes; no; ¬?)
 open import Relation.Nullary.Negation using (¬_)
 open import Relation.Binary.PropositionalEquality as E using (_≡_; _≢_; refl; sym; trans; cong; subst)
 open import Algebra.Bundles using (CommutativeRing)
@@ -112,9 +112,11 @@ private
 
   -- Decide "every entry of f is divisible by p" from the failed search.
   all-divisible : ∀ {k} p (f : Fin k → ℤ) → ¬ (∃ λ i → ¬ (p ∣ f i)) → ∀ i → p ∣ f i
-  all-divisible p f none i with p ∣? f i
-  ... | yes d = d
-  ... | no nd = ⊥-elim (none (i , nd))
+  all-divisible p f none i = on-div (p ∣? f i)
+    where
+    on-div : Dec (p ∣ f i) → p ∣ f i
+    on-div (yes d) = d
+    on-div (no nd) = ⊥-elim (none (i , nd))
 
   all-divisible₂ : ∀ {m n} p (f : Fin m → Fin n → ℤ) →
     ¬ (∃ λ i → ∃ λ j → ¬ (p ∣ f i j)) → ∀ i j → p ∣ f i j
@@ -142,75 +144,78 @@ finish B C rest e -[1+ k ] shape nz div = record
 
 loop : ∀ {m n} fuel (B : Matrix (suc m) (suc n)) → ∣ B zero zero ∣ < fuel → B zero zero ≢ + 0 → Reduced B
 loop zero B () nz
-loop (suc f) B bound nz with any? (λ i → ¬? (B zero zero ∣? B (suc i) zero))
-... | yes (i , bad) = reduced-trans (eq-row-step op refl-equivalent) (loop f B′ bound′ nz′)
+loop (suc f) B bound nz = on-column (any? (λ i → ¬? (B zero zero ∣? B (suc i) zero)))
   where
-  Bz = bezout-of (B zero zero) (B (suc i) zero)
-  P = bezout-pair _ _ Bz
-  op = block-row P {zero} {suc i} (λ ())
-  B′ = rows (Pair.forward P) zero (suc i) B
-  top : B′ zero zero ≡ + Bezout.gcd Bz
-  top = bezout-top Bz
-  bound′ : ∣ B′ zero zero ∣ < f
-  bound′ = subst (λ x → ∣ x ∣ < f) (sym top) (bound-step (smaller Bz nz bad) bound)
-  nz′ : B′ zero zero ≢ + 0
-  nz′ e = nonzero Bz nz (trans (sym top) e)
-... | no col-ok with any? (λ j → ¬? (B zero zero ∣? B zero (suc j)))
-...   | yes (j , bad) = reduced-trans (eq-col-step op refl-equivalent) (loop f B′ bound′ nz′)
-  where
-  Bz = bezout-of (B zero zero) (B zero (suc j))
-  P = bezout-pair _ _ Bz
-  op = block-col P {zero} {suc j} (λ ())
-  B′ = cols (Pair.forward P) zero (suc j) B
-  top : B′ zero zero ≡ + Bezout.gcd Bz
-  top = bezout-top Bz
-  bound′ : ∣ B′ zero zero ∣ < f
-  bound′ = subst (λ x → ∣ x ∣ < f) (sym top) (bound-step (smaller Bz nz bad) bound)
-  nz′ : B′ zero zero ≢ + 0
-  nz′ e = nonzero Bz nz (trans (sym top) e)
-...   | no row-ok = interior
-  where
-  p = B zero zero
-  col-div = all-divisible p (λ i → B (suc i) zero) col-ok
-  row-div = all-divisible p (λ j → B zero (suc j)) row-ok
-  S₁ = sweep-rows (λ i → - _∣_.quotient (col-div i)) B
-  S₂ = sweep-cols (λ j → - _∣_.quotient (row-div j)) S₁
-  to-S₂ : Equivalent B S₂
-  to-S₂ = eq-col-step (sweep-col _) (eq-row-step (sweep-row _) refl-equivalent)
-  rest₀ : Matrix _ _
-  rest₀ i j = S₂ (suc i) (suc j)
-  shape₀ : S₂ ≋ corner p rest₀
-  shape₀ zero zero = refl
-  shape₀ zero (suc j) = vanish _ p (row-div j)
-  shape₀ (suc i) zero = vanish _ p (col-div i)
-  shape₀ (suc i) (suc j) = refl
-  interior : Reduced B
-  interior with any? (λ i → any? (λ j → ¬? (p ∣? rest₀ i j)))
-  ... | no ok = finish B S₂ rest₀ to-S₂ p shape₀ nz (all-divisible₂ p rest₀ ok)
-  ... | yes (i , j , bad) = reduced-trans (eq-col-step op′ (eq-row-step op to-S₂)) (loop f T′ bound′ nz′)
+  on-column : Dec (∃ λ i → ¬ (B zero zero ∣ B (suc i) zero)) → Reduced B
+  on-column (yes (i , bad)) = reduced-trans (eq-row-step op refl-equivalent) (loop f B′ bound′ nz′)
     where
-    op = block-row add-pair {zero} {suc i} (λ ())
-    T = rows (Pair.forward add-pair) zero (suc i) S₂
-    T₀₀ : T zero zero ≡ p
-    T₀₀ = trans (add-top (S₂ zero zero) (S₂ (suc i) zero)) (trans (cong (λ x → p ℤ.+ x) (shape₀ (suc i) zero)) (ZP.+-identityʳ p))
-    T₀ⱼ : T zero (suc j) ≡ rest₀ i j
-    T₀ⱼ = trans (add-top (S₂ zero (suc j)) (S₂ (suc i) (suc j))) (trans (cong (λ x → x ℤ.+ rest₀ i j) (shape₀ zero (suc j))) (ZP.+-identityˡ _))
-    Bz = bezout-of (T zero zero) (T zero (suc j))
+    Bz = bezout-of (B zero zero) (B (suc i) zero)
     P = bezout-pair _ _ Bz
-    op′ = block-col P {zero} {suc j} (λ ())
-    T′ = cols (Pair.forward P) zero (suc j) T
-    top : T′ zero zero ≡ + Bezout.gcd Bz
+    op = block-row P {zero} {suc i} (λ ())
+    B′ = rows (Pair.forward P) zero (suc i) B
+    top : B′ zero zero ≡ + Bezout.gcd Bz
     top = bezout-top Bz
-    nzT : T zero zero ≢ + 0
-    nzT e = nz (trans (sym T₀₀) e)
-    badT : ¬ (T zero zero ∣ T zero (suc j))
-    badT d = bad (subst₂ _∣_ T₀₀ T₀ⱼ d)
-      where open E using (subst₂)
-    bound′ : ∣ T′ zero zero ∣ < f
-    bound′ = subst (λ x → ∣ x ∣ < f) (sym top)
-      (bound-step (subst (λ x → Bezout.gcd Bz < ∣ x ∣) T₀₀ (smaller Bz nzT badT)) bound)
-    nz′ : T′ zero zero ≢ + 0
-    nz′ e = nonzero Bz nzT (trans (sym top) e)
+    bound′ : ∣ B′ zero zero ∣ < f
+    bound′ = subst (λ x → ∣ x ∣ < f) (sym top) (bound-step (smaller Bz nz bad) bound)
+    nz′ : B′ zero zero ≢ + 0
+    nz′ e = nonzero Bz nz (trans (sym top) e)
+  on-column (no col-ok) = on-row (any? (λ j → ¬? (B zero zero ∣? B zero (suc j))))
+    where
+    on-row : Dec (∃ λ j → ¬ (B zero zero ∣ B zero (suc j))) → Reduced B
+    on-row (yes (j , bad)) = reduced-trans (eq-col-step op refl-equivalent) (loop f B′ bound′ nz′)
+      where
+      Bz = bezout-of (B zero zero) (B zero (suc j))
+      P = bezout-pair _ _ Bz
+      op = block-col P {zero} {suc j} (λ ())
+      B′ = cols (Pair.forward P) zero (suc j) B
+      top : B′ zero zero ≡ + Bezout.gcd Bz
+      top = bezout-top Bz
+      bound′ : ∣ B′ zero zero ∣ < f
+      bound′ = subst (λ x → ∣ x ∣ < f) (sym top) (bound-step (smaller Bz nz bad) bound)
+      nz′ : B′ zero zero ≢ + 0
+      nz′ e = nonzero Bz nz (trans (sym top) e)
+    on-row (no row-ok) = on-interior (any? (λ i → any? (λ j → ¬? (p ∣? rest₀ i j))))
+      where
+      p = B zero zero
+      col-div = all-divisible p (λ i → B (suc i) zero) col-ok
+      row-div = all-divisible p (λ j → B zero (suc j)) row-ok
+      S₁ = sweep-rows (λ i → - _∣_.quotient (col-div i)) B
+      S₂ = sweep-cols (λ j → - _∣_.quotient (row-div j)) S₁
+      to-S₂ : Equivalent B S₂
+      to-S₂ = eq-col-step (sweep-col _) (eq-row-step (sweep-row _) refl-equivalent)
+      rest₀ : Matrix _ _
+      rest₀ i j = S₂ (suc i) (suc j)
+      shape₀ : S₂ ≋ corner p rest₀
+      shape₀ zero zero = refl
+      shape₀ zero (suc j) = vanish _ p (row-div j)
+      shape₀ (suc i) zero = vanish _ p (col-div i)
+      shape₀ (suc i) (suc j) = refl
+      on-interior : Dec (∃ λ i → ∃ λ j → ¬ (p ∣ rest₀ i j)) → Reduced B
+      on-interior (no ok) = finish B S₂ rest₀ to-S₂ p shape₀ nz (all-divisible₂ p rest₀ ok)
+      on-interior (yes (i , j , bad)) = reduced-trans (eq-col-step op′ (eq-row-step op to-S₂)) (loop f T′ bound′ nz′)
+        where
+        op = block-row add-pair {zero} {suc i} (λ ())
+        T = rows (Pair.forward add-pair) zero (suc i) S₂
+        T₀₀ : T zero zero ≡ p
+        T₀₀ = trans (add-top (S₂ zero zero) (S₂ (suc i) zero)) (trans (cong (λ x → p ℤ.+ x) (shape₀ (suc i) zero)) (ZP.+-identityʳ p))
+        T₀ⱼ : T zero (suc j) ≡ rest₀ i j
+        T₀ⱼ = trans (add-top (S₂ zero (suc j)) (S₂ (suc i) (suc j))) (trans (cong (λ x → x ℤ.+ rest₀ i j) (shape₀ zero (suc j))) (ZP.+-identityˡ _))
+        Bz = bezout-of (T zero zero) (T zero (suc j))
+        P = bezout-pair _ _ Bz
+        op′ = block-col P {zero} {suc j} (λ ())
+        T′ = cols (Pair.forward P) zero (suc j) T
+        top : T′ zero zero ≡ + Bezout.gcd Bz
+        top = bezout-top Bz
+        nzT : T zero zero ≢ + 0
+        nzT e = nz (trans (sym T₀₀) e)
+        badT : ¬ (T zero zero ∣ T zero (suc j))
+        badT d = bad (subst₂ _∣_ T₀₀ T₀ⱼ d)
+          where open E using (subst₂)
+        bound′ : ∣ T′ zero zero ∣ < f
+        bound′ = subst (λ x → ∣ x ∣ < f) (sym top)
+          (bound-step (subst (λ x → Bezout.gcd Bz < ∣ x ∣) T₀₀ (smaller Bz nzT badT)) bound)
+        nz′ : T′ zero zero ≢ + 0
+        nz′ e = nonzero Bz nzT (trans (sym top) e)
 
 ------------------------------------------------------------------------
 -- Moving a nonzero entry to the top left.
@@ -260,26 +265,30 @@ front {m} {n} B i j = record
 smith : ∀ {m n} (A : Matrix m n) → Result A
 smith {zero} A = record { D = A ; equivalent = refl-equivalent ; normal = no-rows A }
 smith {suc m} {zero} A = record { D = A ; equivalent = refl-equivalent ; normal = no-cols A }
-smith {suc m} {suc n} A with any? (λ i → any? (λ j → ¬? (A i j ZP.≟ + 0)))
-... | no none = record { D = A ; equivalent = refl-equivalent ; normal = zeros A all-zero }
+smith {suc m} {suc n} A = on-entry (any? (λ i → any? (λ j → ¬? (A i j ZP.≟ + 0))))
   where
-  all-zero : A ≋ O
-  all-zero i j with A i j ZP.≟ + 0
-  ... | yes e = e
-  ... | no ne = ⊥-elim (none (i , j , ne))
-... | yes (i , j , nz) = record
-  { D = corner (+ suc (g R)) (D sub)
-  ; equivalent = eq-trans (to-moved F)
-      (eq-trans (equivalent-≋ (to-C R) (shape R)) (corner-equivalent (+ suc (g R)) (equivalent sub)))
-  ; normal = pivot (g R) (D sub) ≋-refl divides-D (normal sub)
-  }
-  where
-  F = front A i j
-  R = loop (suc ∣ moved F zero zero ∣) (moved F) (s≤s NP.≤-refl) (λ e → nz (trans (sym (corner-entry F)) e))
-  sub = smith (rest R)
-  divides-D : ∀ i j → + suc (g R) ∣ D sub i j
-  divides-D i j = subst (+ suc (g R) ∣_) (certificate (equivalent sub) i j)
-    (∣-sandwich _ (left-factor (equivalent sub)) (rest R) (right-factor (equivalent sub)) (divides-rest R) i j)
+  on-entry : Dec (∃ λ i → ∃ λ j → ¬ (A i j ≡ + 0)) → Result A
+  on-entry (no none) = record { D = A ; equivalent = refl-equivalent ; normal = zeros A all-zero }
+    where
+    all-zero : A ≋ O
+    all-zero i j = on-zero (A i j ZP.≟ + 0)
+      where
+      on-zero : Dec (A i j ≡ + 0) → A i j ≡ + 0
+      on-zero (yes e) = e
+      on-zero (no ne) = ⊥-elim (none (i , j , ne))
+  on-entry (yes (i , j , nz)) = record
+    { D = corner (+ suc (g R)) (D sub)
+    ; equivalent = eq-trans (to-moved F)
+        (eq-trans (equivalent-≋ (to-C R) (shape R)) (corner-equivalent (+ suc (g R)) (equivalent sub)))
+    ; normal = pivot (g R) (D sub) ≋-refl divides-D (normal sub)
+    }
+    where
+    F = front A i j
+    R = loop (suc ∣ moved F zero zero ∣) (moved F) (s≤s NP.≤-refl) (λ e → nz (trans (sym (corner-entry F)) e))
+    sub = smith (rest R)
+    divides-D : ∀ i j → + suc (g R) ∣ D sub i j
+    divides-D i j = subst (+ suc (g R) ∣_) (certificate (equivalent sub) i j)
+      (∣-sandwich _ (left-factor (equivalent sub)) (rest R) (right-factor (equivalent sub)) (divides-rest R) i j)
 
 ------------------------------------------------------------------------
 -- Consequences of the Smith form.

@@ -45,19 +45,17 @@ vec : Fin 7 → Fin 7 → Fin 2 → Fin 7
 vec a b 0F = a
 vec a b 1F = b
 
-import Matrix.Krylov isCommutativeRing inverse (λ ()) N (vec 0F 1F) as NK₁
-import Matrix.Krylov isCommutativeRing inverse (λ ()) N (vec 1F 0F) as NK₂
-import Matrix.Krylov isCommutativeRing inverse (λ ()) N (vec 0F 0F) as NK₀
-import Matrix.Krylov isCommutativeRing inverse (λ ()) R (vec 1F 0F) as RK
+-- Field parameters once. Each matrix and vector is an argument of `krylov`.
+open import Matrix.Krylov isCommutativeRing inverse (λ ())
 
-nilpotent-two : NK₁.Annihilator.L NK₁.krylov ≡ 2
+nilpotent-two : Annihilator.L (krylov N (vec 0F 1F)) ≡ 2
 nilpotent-two = refl
 
-nilpotent-one : NK₂.Annihilator.L NK₂.krylov ≡ 1
+nilpotent-one : Annihilator.L (krylov N (vec 1F 0F)) ≡ 1
 nilpotent-one = refl
 
-zero-vector : NK₀.Annihilator.L NK₀.krylov ≡ 0
+zero-vector : Annihilator.L (krylov N (vec 0F 0F)) ≡ 0
 zero-vector = refl
 
-reflection : RK.Annihilator.L RK.krylov ≡ 2
+reflection : Annihilator.L (krylov R (vec 1F 0F)) ≡ 2
 reflection = refl

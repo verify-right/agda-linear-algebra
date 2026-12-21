@@ -37,18 +37,21 @@ euclid : ∀ fuel m n → n < fuel → Bezoutℕ m n
 euclid (suc f) zero zero _ = bezoutℕ 0 1 0 (+ 1) (+ 0) refl refl refl
 euclid (suc f) (suc m) zero _ =
   bezoutℕ (suc m) 1 0 (+ 1) (+ 0) (sym (NP.*-identityʳ (suc m))) (sym (NP.*-zeroʳ (suc m))) refl
-euclid (suc f) m (suc n) (s≤s n<f) with euclid f (suc n) (m % suc n) (NP.<-≤-trans (m%n<n m (suc n)) n<f)
-... | bezoutℕ d n₁ r₁ x y n≡ r≡ u =
-  bezoutℕ d (m / suc n ℕ.* n₁ ℕ.+ r₁) n₁ y (x - + (m / suc n) ℤ.* y) m≡ n≡ unit
+euclid (suc f) m (suc n) (s≤s n<f) =
+  step (euclid f (suc n) (m % suc n) (NP.<-≤-trans (m%n<n m (suc n)) n<f))
   where
-  q = m / suc n
-  m≡ : m ≡ d ℕ.* (q ℕ.* n₁ ℕ.+ r₁)
-  m≡ = trans (m≡m%n+[m/n]*n m (suc n))
-    (trans (cong₂ (λ r k → r ℕ.+ q ℕ.* k) r≡ n≡) (step-div d q n₁ r₁))
-  unit : y ℤ.* + (q ℕ.* n₁ ℕ.+ r₁) ℤ.+ (x - + q ℤ.* y) ℤ.* + n₁ ≡ + 1
-  unit = trans (cong (λ k → y ℤ.* k ℤ.+ (x - + q ℤ.* y) ℤ.* + n₁)
-      (trans (ZP.pos-+ (q ℕ.* n₁) r₁) (cong (ℤ._+ + r₁) (ZP.pos-* q n₁))))
-    (trans (step-unit x y (+ q) (+ n₁) (+ r₁)) u)
+  step : Bezoutℕ (suc n) (m % suc n) → Bezoutℕ m (suc n)
+  step (bezoutℕ d n₁ r₁ x y n≡ r≡ u) =
+    bezoutℕ d (m / suc n ℕ.* n₁ ℕ.+ r₁) n₁ y (x - + (m / suc n) ℤ.* y) m≡ n≡ unit
+    where
+    q = m / suc n
+    m≡ : m ≡ d ℕ.* (q ℕ.* n₁ ℕ.+ r₁)
+    m≡ = trans (m≡m%n+[m/n]*n m (suc n))
+      (trans (cong₂ (λ r k → r ℕ.+ q ℕ.* k) r≡ n≡) (step-div d q n₁ r₁))
+    unit : y ℤ.* + (q ℕ.* n₁ ℕ.+ r₁) ℤ.+ (x - + q ℤ.* y) ℤ.* + n₁ ≡ + 1
+    unit = trans (cong (λ k → y ℤ.* k ℤ.+ (x - + q ℤ.* y) ℤ.* + n₁)
+        (trans (ZP.pos-+ (q ℕ.* n₁) r₁) (cong (ℤ._+ + r₁) (ZP.pos-* q n₁))))
+      (trans (step-unit x y (+ q) (+ n₁) (+ r₁)) u)
 
 bezoutℕ-of : ∀ m n → Bezoutℕ m n
 bezoutℕ-of m n = euclid (suc n) m n (s≤s NP.≤-refl)
@@ -81,8 +84,10 @@ private
     (trans (cong -_ (ZP.pos-* d m′)) (ZP.neg-distribʳ-* (+ d) (+ m′)))
 
 bezout-of : ∀ a b → Bezout a b
-bezout-of a b with bezoutℕ-of ∣ a ∣ ∣ b ∣
-... | bezoutℕ d m′ n′ x y m≡ n≡ u =
-  bezout d (sgn a (+ m′)) (sgn b (+ n′)) (sgn a x) (sgn b y)
-    (sgn-mag a d m′ m≡) (sgn-mag b d n′ n≡)
-    (trans (cong₂ ℤ._+_ (sgn-sgn a x (+ m′)) (sgn-sgn b y (+ n′))) u)
+bezout-of a b = step (bezoutℕ-of ∣ a ∣ ∣ b ∣)
+  where
+  step : Bezoutℕ ∣ a ∣ ∣ b ∣ → Bezout a b
+  step (bezoutℕ d m′ n′ x y m≡ n≡ u) =
+    bezout d (sgn a (+ m′)) (sgn b (+ n′)) (sgn a x) (sgn b y)
+      (sgn-mag a d m′ m≡) (sgn-mag b d n′ n≡)
+      (trans (cong₂ ℤ._+_ (sgn-sgn a x (+ m′)) (sgn-sgn b y (+ n′))) u)
