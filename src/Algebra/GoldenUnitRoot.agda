@@ -26,7 +26,7 @@ open import Algebra.GoldenEuclid using (N; N-mul)
 open import Data.Nat.Base as ℕ using (ℕ; zero; suc; _≤_; _<_; z≤n; s≤s)
 import Data.Nat.Properties as ℕP
 open import Data.Nat.Induction using (<-rec)
-open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
+open import Data.Sum.Base using (_⊎_; inj₁; inj₂; [_,_]′)
 open import Relation.Nullary using (yes; no)
 import Ring.IntegerSolver ring as GS
 open import Algebra.Bundles using (CommutativeRing)
@@ -77,8 +77,7 @@ core′ t A B tA AB far big prod = contradiction
     where solveℕ-d : ∀ y → y ℕ.+ 6 ℕ.* y ≡ 7 ℕ.* y
           solveℕ-d y = refl
   contradiction : ⊥
-  contradiction with ℕP.≤-trans big (ℕP.≤-trans tt≤7tt cancel)
-  ... | ()
+  contradiction = ℕP.n≮0 (ℕP.≤-trans big (ℕP.≤-trans tt≤7tt cancel))
 
 -- t ≤ A and t ≤ B cannot both hold.
 core : ∀ t A B → 25 ≤ t ℕ.* t → A ℕ.* B ≤ 2 ℕ.* (t ℕ.* t) → 11 ℕ.* t ≤ A ℕ.+ B → A < t ⊎ B < t
@@ -296,9 +295,8 @@ private
     where bz : b ≡ + 0
           bz = trans bk (cong ((+ 5) *_) kz)
           sr = scalar-root a (P.subst (λ y → UnitNorm (a , y)) bz un)
-  ... | no kn with unit-reduce a b un (big-enough b k bk kn)
-  ...   | inj₁ lt = descend-φ n ih a b k eq un bk lt
-  ...   | inj₂ lt = descend-ψ n ih a b k eq un bk lt
+  ... | no kn = [ descend-φ n ih a b k eq un bk , descend-ψ n ih a b k eq un bk ]′
+    (unit-reduce a b un (big-enough b k bk kn))
 
 -- Every unit x = a + bφ with 5 ∣ b is a fifth power.
 unit-root : ∀ x → UnitNorm x → Div5 (proj₂ x) → Root x
