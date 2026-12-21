@@ -22,13 +22,12 @@ open import Data.Nat.Base as ℕ using (ℕ; _<_)
 open import Relation.Nullary using (¬_)
 import Relation.Binary.PropositionalEquality as P
 open import Matrix.Base semiring using (Matrix)
-open import Data.Product.Base using (_,_)
 open import Freyd.RelativeImage R using (Through)
 import Algebra.EuclideanSmith R E M as S
-open import Algebra.SmithDivisors R using (factor; prefix; product)
+open import Algebra.SmithDivisors R using (factor)
 open import Algebra.SmithPresentation R E M using (same-prefix)
-open import Algebra.UniformizerValuation R using (Uniformizer; valuation)
-open import Algebra.SmithLocalExponents R using (vsum; valuation-product; product-nz; exponent-assoc)
+open import Algebra.UniformizerValuation R using (Uniformizer)
+open import Algebra.SmithLocalExponents R using (vsum; vsum-assoc)
 
 private
   variable m n p : ℕ
@@ -39,7 +38,5 @@ local-length-presentation : (U : Uniformizer) {A : Matrix m n} {B : Matrix p n}
   (nz : ∀ i → i < k → ¬ (factor (S.Result.normal r) i ≈ 0#))
   (nz′ : ∀ i → i < k → ¬ (factor (S.Result.normal t) i ≈ 0#)) →
   vsum U (factor (S.Result.normal r)) k nz P.≡ vsum U (factor (S.Result.normal t)) k nz′
-local-length-presentation U r t f g k nz nz′ with same-prefix r t f g k
-... | rt , tr = P.trans (P.sym (valuation-product U _ k nz))
-  (P.trans (exponent-assoc U (product-nz U _ k nz) (product-nz U _ k nz′) rt tr)
-    (valuation-product U _ k nz′))
+local-length-presentation U r t f g k nz nz′ =
+  vsum-assoc U k nz nz′ (same-prefix r t f g k)

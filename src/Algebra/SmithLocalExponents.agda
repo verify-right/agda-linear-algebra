@@ -23,7 +23,7 @@ import Algebra.SmithShape R as S
 open S using (_∥_; Smith)
 open import Data.Nat.Base as ℕ using (ℕ; zero; suc; _≤_; _<_; s≤s; z≤n)
 import Data.Nat.Properties as ℕP
-open import Data.Product.Base using (_,_; proj₁; proj₂)
+open import Data.Product.Base using (_×_; _,_; proj₁; proj₂)
 open import Data.Fin.Base using (zero)
 open import Data.Empty using (⊥-elim)
 open import Relation.Nullary using (¬_)
@@ -63,6 +63,20 @@ module _ (U : Uniformizer) where
     P.trans (valuation-mul U (g 0) (product _ k) (nz 0 (s≤s z≤n)) (product-nz _ k (λ i lt → nz (suc i) (s≤s lt))))
       (P.cong (valuation U (g 0) (nz 0 (s≤s z≤n)) ℕ.+_) (valuation-product _ k (λ i lt → nz (suc i) (s≤s lt))))
 
+  -- Compare the sums directly from divisibility of the two products.
+  vsum-dvd : ∀ {g h} k (ng : ∀ i → i < k → ¬ (g i ≈ 0#))
+    (nh : ∀ i → i < k → ¬ (h i ≈ 0#)) →
+    product g k ∥ product h k → vsum g k ng ≤ vsum h k nh
+  vsum-dvd k ng nh d = P.subst₂ _≤_ (valuation-product _ k ng) (valuation-product _ k nh)
+    (valuation-dvd U _ _ (product-nz _ k ng) (product-nz _ k nh) d)
+
+  vsum-assoc : ∀ {g h} k (ng : ∀ i → i < k → ¬ (g i ≈ 0#))
+    (nh : ∀ i → i < k → ¬ (h i ≈ 0#)) →
+    (product g k ∥ product h k) × (product h k ∥ product g k) →
+    vsum g k ng P.≡ vsum h k nh
+  vsum-assoc k ng nh d = ℕP.≤-antisym
+    (vsum-dvd k ng nh (proj₁ d)) (vsum-dvd k nh ng (proj₂ d))
+
 -- The pivot sequence is a divisibility chain, at every index.
 factor-chain : ∀ {m n} {A : Matrix m n} (s : Smith A) i → factor s i ∥ factor s (suc i)
 factor-chain (S.no-rows A) i = S.∥-refl
@@ -99,11 +113,7 @@ module _ (U : Uniformizer) where
     (nz′ : ∀ i → i < k → ¬ (factor (S.Result.normal r′) i ≈ 0#)) →
     vsum U (factor (S.Result.normal r) ) k nz P.≡ vsum U (factor (S.Result.normal r′)) k nz′
   exponent-sum-unique r r′ k p q nz nz′ =
-    let mutual-divisibility = associate r r′ k p q
-    in P.trans (P.sym (valuation-product U _ k nz))
-      (P.trans (exponent-assoc U (product-nz U _ k nz) (product-nz U _ k nz′)
-        (proj₁ mutual-divisibility) (proj₂ mutual-divisibility))
-        (valuation-product U _ k nz′))
+    vsum-assoc U k nz nz′ (associate r r′ k p q)
 
   -- Change of presentation: equivalent matrices (U·A·V = A′, U, V invertible)
   -- have equal partial sums of local exponents, so the length of the

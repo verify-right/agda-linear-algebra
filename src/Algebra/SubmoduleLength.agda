@@ -23,7 +23,6 @@ open CommutativeRing R hiding (zero)
 open import Data.Nat.Base as ℕ using (ℕ; _<_; _≤_)
 open import Relation.Nullary using (¬_)
 open import Data.Product.Base using (_,_)
-import Relation.Binary.PropositionalEquality as P
 open import Matrix.Base semiring using (Matrix; _≋_; ≋-trans; ≋-sym; ·-identityʳ)
 open import Freyd.Presentation semiring using (Obj; obj; map)
 open import Freyd.Cokernel semiring using (stack; incl; π)
@@ -32,8 +31,8 @@ open import Freyd.RelativeImage R using (Through)
 import Algebra.EuclideanSmith R E M as S
 open import Algebra.SmithDivisors R using (factor)
 open import Algebra.SmithPresentation R E M using (monotone)
-open import Algebra.UniformizerValuation R using (Uniformizer; valuation; valuation-dvd)
-open import Algebra.SmithLocalExponents R using (vsum; valuation-product; product-nz)
+open import Algebra.UniformizerValuation R using (Uniformizer)
+open import Algebra.SmithLocalExponents R using (vsum; vsum-dvd)
 
 -- A = [I | 0]·[A ; G].
 stack-through : ∀ {m k n} (A : Matrix m n) (G : Matrix k n) → Through (stack A G) A
@@ -52,6 +51,5 @@ stack-length-le : (U : Uniformizer) {m k n : ℕ} {A : Matrix m n} {G : Matrix k
   (nz : ∀ i → i < j → ¬ (factor (S.Result.normal r) i ≈ 0#))
   (nz′ : ∀ i → i < j → ¬ (factor (S.Result.normal t) i ≈ 0#)) →
   vsum U (factor (S.Result.normal t)) j nz′ ≤ vsum U (factor (S.Result.normal r)) j nz
-stack-length-le U {A = A} {G} r t j nz nz′ with monotone t r (stack-through A G) j
-... | d = P.subst₂ _≤_ (valuation-product U _ j nz′) (valuation-product U _ j nz)
-      (valuation-dvd U _ _ (product-nz U _ j nz′) (product-nz U _ j nz) d)
+stack-length-le U {A = A} {G} r t j nz nz′ =
+  vsum-dvd U j nz′ nz (monotone t r (stack-through A G) j)
