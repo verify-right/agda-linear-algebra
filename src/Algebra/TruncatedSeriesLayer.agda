@@ -44,10 +44,11 @@ AugCong : ∀ k {m l} → Matrix m l → Col m → Col m → Set _
 AugCong k M v w = ∃ λ u → Cong M v (w ⊞ Xpow k ◇ u)
 
 aug-⇒ : ∀ k {m l} {M : Matrix m l} {v w} → Cong (aug k M) v w → AugCong k M v w
-aug-⇒ k {M = M} {v} {w} c with cong-hcat⇒ c
-... | z₁ , z₂ , e = z₂ , z₁ , λ i j → trans (e i j)
-  (trans (+-cong refl (scal-mul k z₂ i j))
-    (solve 3 (λ a b d → (a :+ b) :+ d := (a :+ d) :+ b) refl (w i j) ((M · z₁) i j) ((Xpow k ◇ z₂) i j)))
+aug-⇒ k {M = M} {w = w} c =
+  let z₁ , z₂ , e = cong-hcat⇒ c
+  in z₂ , z₁ , λ i j → trans (e i j)
+    (trans (+-cong refl (scal-mul k z₂ i j))
+      (solve 3 (λ a b d → (a :+ b) :+ d := (a :+ d) :+ b) refl (w i j) ((M · z₁) i j) ((Xpow k ◇ z₂) i j)))
 
 aug-⇐ : ∀ k {m l} {M : Matrix m l} {v w} → AugCong k M v w → Cong (aug k M) v w
 aug-⇐ k {M = M} {v} {w} (u , z , p) = cong-hcat⇐ z u λ i j → trans (p i j)
@@ -58,9 +59,11 @@ open import Algebra.TruncatedSeriesMap K zero? inv n using (cong-map)
 -- A map Φ with Φ·M₁ = M₂·Ψ preserves congruence modulo [M | Xᵏ I].
 pres-aug : ∀ k {m₁ l₁ m₂ l₂} (M₁ : Matrix m₁ l₁) (M₂ : Matrix m₂ l₂) (Φ : Matrix m₂ m₁) (Ψ : Matrix l₂ l₁) →
   Φ · M₁ ≋ M₂ · Ψ → ∀ {v w} → Cong (aug k M₁) v w → Cong (aug k M₂) (Φ · v) (Φ · w)
-pres-aug k M₁ M₂ Φ Ψ e {v} {w} c with aug-⇒ k c
-... | u , c₁ = aug-⇐ k (Φ · u , cong-resp {M = M₂} {M′ = M₂} refl′ refl′ step (cong-map M₁ M₂ Φ Ψ e c₁))
+pres-aug k M₁ M₂ Φ Ψ e {v} {w} c = aug-⇐ k (Φ · u , cong-resp {M = M₂} {M′ = M₂} refl′ refl′ step (cong-map M₁ M₂ Φ Ψ e c₁))
   where
+  witness = aug-⇒ k c
+  u = proj₁ witness
+  c₁ = proj₂ witness
   refl′ : ∀ {a b} {A : Matrix a b} → A ≋ A
   refl′ _ _ = refl
   step : Φ · (w ⊞ Xpow k ◇ u) ≋ Φ · w ⊞ Xpow k ◇ (Φ · u)
@@ -72,15 +75,16 @@ lift-exact : ∀ k {mA mB mC lB lC} (MB : Matrix mB lB) (MC : Matrix mC lC) (Φ 
   (∀ (c : Col mC) → ∃ λ (b : Col mB) → Cong MC c (Θ · b)) →
   (∀ (b : Col mB) → Cong MC (Θ · b) O → ∃ λ (a : Col mA) → Cong MB b (Φ · a)) →
   ∀ (v : Col mB) → AugCong k MC (Θ · v) O → ∃ λ (a : Col mA) → AugCong k MB v (Φ · a)
-lift-exact k MB MC Φ Θ surj exact v (u , c) with surj u
-... | b′ , cu with exact b₀ c4
+lift-exact k MB MC Φ Θ surj exact v (u , c) =
+  a , b′ , cong-≋ˡ {M = MB} (λ i j → sym (cancel i j)) (cong-add {M = MB} ca t)
   where
+  preimage = surj u
+  b′ = proj₁ preimage
+  cu = proj₂ preimage
   t : Col _
   t = Xpow k ◇ b′
   b₀ : Col _
   b₀ = v ⊞ negc t
-  refl′ : ∀ {a b} {A : Matrix a b} → A ≋ A
-  refl′ _ _ = refl
   c1 : Cong MC (Θ · v) (Xpow k ◇ u)
   c1 = cong-≋ʳ {M = MC} (λ i j → +-identityˡ _) c
   Θt : Θ · t ≋ Xpow k ◇ (Θ · b′)
@@ -92,10 +96,9 @@ lift-exact k MB MC Φ Θ surj exact v (u , c) with surj u
   c4 : Cong MC (Θ · b₀) O
   c4 = cong-≋ˡ {M = MC} (λ i j → sym (split i j))
          (cong-trans {M = MC} (cong-add {M = MC} c3 (negc (Θ · t))) (cong-neg-inverse MC (Θ · t)))
-... | a , ca = a , b′ , cong-≋ˡ {M = MB} (λ i j → sym (cancel i j)) (cong-add {M = MB} ca (Xpow k ◇ b′))
-  where
-  refl′ : ∀ {a b} {A : Matrix a b} → A ≋ A
-  refl′ _ _ = refl
+  lifted = exact b₀ c4
+  a = proj₁ lifted
+  ca = proj₂ lifted
   cancel : ∀ i j → v i j ≈ ((v ⊞ negc (Xpow k ◇ b′)) ⊞ Xpow k ◇ b′) i j
   cancel i j = solve 2 (λ x y → x := (x :+ (:- con (+ 1)) :* y) :+ y) refl (v i j) ((Xpow k ◇ b′) i j)
 
@@ -144,9 +147,11 @@ module _ {mA lA mB lB mC lC} (MA : Matrix mA lA) (MB : Matrix mB lB) (MC : Matri
     G = Fmat (aug k MB) (aug k MC) Θ
 
     exactFG : EB.Exact F G
-    exactFG x ann with coordF-onto (aug k MB) x
-    ... | v , hv = w , eq
+    exactFG x ann = w , eq
       where
+      witness = coordF-onto (aug k MB) x
+      v = proj₁ witness
+      hv = proj₂ witness
       toC : ∀ t → coordF (aug k MC) (Θ · v) t ≈ᴷ coordF (aug k MC) O t
       toC t = transᴷ (map-expand′ (aug k MB) (aug k MC) Θ (pres-aug k MB MC Θ Ψ₂ e₂) v t)
         (transᴷ (sumᴷ-cong _ (λ s → CommutativeRing.*-cong K (hv s) reflᴷ))
