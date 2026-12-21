@@ -53,8 +53,10 @@ N-scalar n (u , v) = N-scalar′ n u v
 
 -- b ≠ 0 ⇒ N b ≠ 0.
 norm-nonzero : ∀ b → b P.≢ 𝟘 → N b P.≢ + 0
-norm-nonzero (u , v) b≢0 n0 with norm-zero u v n0
-... | refl , refl = b≢0 refl
+norm-nonzero (u , v) b≢0 n0 = b≢0 (pair (proj₁ zeros) (proj₂ zeros))
+  where
+  zeros : u ≡ + 0 × v ≡ + 0
+  zeros = norm-zero u v n0
 
 ------------------------------------------------------------------------
 -- The box inequality
