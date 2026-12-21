@@ -23,7 +23,7 @@ import Algebra.SmithShape R as S
 open S using (_∥_; Smith)
 open import Data.Nat.Base as ℕ using (ℕ; zero; suc; _≤_; _<_; s≤s; z≤n)
 import Data.Nat.Properties as ℕP
-open import Data.Product.Base using (_,_; proj₁)
+open import Data.Product.Base using (_,_; proj₁; proj₂)
 open import Data.Fin.Base using (zero)
 open import Data.Empty using (⊥-elim)
 open import Relation.Nullary using (¬_)
@@ -98,10 +98,12 @@ module _ (U : Uniformizer) where
     (nz : ∀ i → i < k → ¬ (factor (S.Result.normal r) i ≈ 0#))
     (nz′ : ∀ i → i < k → ¬ (factor (S.Result.normal r′) i ≈ 0#)) →
     vsum U (factor (S.Result.normal r) ) k nz P.≡ vsum U (factor (S.Result.normal r′)) k nz′
-  exponent-sum-unique r r′ k p q nz nz′ with associate r r′ k p q
-  ... | rr′ , r′r = P.trans (P.sym (valuation-product U _ k nz))
-    (P.trans (exponent-assoc U (product-nz U _ k nz) (product-nz U _ k nz′) rr′ r′r)
-      (valuation-product U _ k nz′))
+  exponent-sum-unique r r′ k p q nz nz′ =
+    let mutual-divisibility = associate r r′ k p q
+    in P.trans (P.sym (valuation-product U _ k nz))
+      (P.trans (exponent-assoc U (product-nz U _ k nz) (product-nz U _ k nz′)
+        (proj₁ mutual-divisibility) (proj₂ mutual-divisibility))
+        (valuation-product U _ k nz′))
 
   -- Change of presentation: equivalent matrices (U·A·V = A′, U, V invertible)
   -- have equal partial sums of local exponents, so the length of the
