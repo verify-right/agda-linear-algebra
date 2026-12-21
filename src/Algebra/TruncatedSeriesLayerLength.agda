@@ -78,9 +78,10 @@ module _ {m l : ℕ} (M : Matrix m l) where
         (CommutativeRing.+-cong R (CommutativeRing.refl R) (mul-◇ U (Xpow k) u i Fin.zero))
 
       char⇒ : ∀ {v w} → Cong (aug k M) v w → ∀ i → ∃ λ x → (U · v) i Fin.zero ≈ᴿ ((U · w) i Fin.zero + g i * x)
-      char⇒ {v} {w} c i with aug-⇒ k c
-      ... | u , c₁ with cong-rect⇒ D off (cong-equivalent E c₁) i
-      ...   | x , e = ideal-sum⇒ nz1 n (d i) k ((U · v) i Fin.zero) ((U · w) i Fin.zero) x ((U · u) i Fin.zero)
+      char⇒ {v} {w} c i =
+        let u , c₁ = aug-⇒ k c
+            x , e = cong-rect⇒ D off (cong-equivalent E c₁) i
+        in ideal-sum⇒ nz1 n (d i) k ((U · v) i Fin.zero) ((U · w) i Fin.zero) x ((U · u) i Fin.zero)
               (CommutativeRing.trans R e (CommutativeRing.trans R (CommutativeRing.+-cong R (U-sum w u i) (CommutativeRing.refl R))
                 (solve 4 (λ q t a x′ → (q :+ t) :+ (a :* x′) := q :+ ((a :* x′) :+ t)) (CommutativeRing.refl R)
                   ((U · w) i Fin.zero) (Xpow k * (U · u) i Fin.zero) (d i) x)))
