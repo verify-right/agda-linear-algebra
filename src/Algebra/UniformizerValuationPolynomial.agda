@@ -40,22 +40,7 @@ private
   open Domain (LinearAlgebra.FieldIntegral.integral isField inverse) using (zero-product)
 
 -- X·y = 0 ∷ y.
-X-shift : ∀ y → X *ₚ y ≈ₚ (0# ∷ y)
-X-shift y = coeffs go
-  where
-  go : ∀ n → coeff (X *ₚ y) n ≡ coeff (0# ∷ y) n
-  go zero = P.trans (coeff-*-cons 0# (1# ∷ []) y 0)
-    (P.trans (P.cong₂ _+_ (F.zeroˡ _) refl) (F.+-identityˡ 0#))
-  go (suc m) = P.trans (coeff-*-cons 0# (1# ∷ []) y (suc m))
-    (P.trans (P.cong₂ _+_ (F.zeroˡ _) refl) (P.trans (F.+-identityˡ _) (inner m)))
-    where
-    inner : ∀ m → coeff ((1# ∷ []) *ₚ y) m ≡ coeff y m
-    inner m = P.trans (coeff-*-cons 1# [] y m)
-      (P.trans (P.cong₂ _+_ (F.*-identityˡ _) (zs m)) (F.+-identityʳ _))
-      where
-      zs : ∀ m → coeff (0# ∷ ([] *ₚ y)) m ≡ 0#
-      zs zero = refl
-      zs (suc _) = refl
+open import Polynomial.ListRing Ring public using (X-shift)
 
 -- X ∣ p ⟺ hd p = 0.
 dvd⇒hd : ∀ {p} → Dvd X p → hd p ≡ 0#
