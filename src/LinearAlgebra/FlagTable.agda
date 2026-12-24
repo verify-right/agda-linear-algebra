@@ -62,7 +62,8 @@ two-flag P P′ Q Q′ = subst₂ _≤_ (cong₂ _+_ e₁ e₂) (trans (+-comm (
 --   ∑_{j<J} (R(i,j) + R(i+1,j+1)) + R(i+1,0) + R(i,J) = ∑_{j<J} (R(i+1,j) + R(i,j+1)) + R(i,0) + R(i+1,J),
 -- i.e. ∑_{j<J} w(i,j) = (R(i,0) − R(i+1,0)) − (R(i,J) − R(i+1,J)).
 open import Data.Nat.Base using (zero; suc)
-open import Data.Nat.Properties using (+-assoc)
+open import Data.Nat.Properties using (+-0-monoid; +-0-commutativeMonoid)
+open import Algebra.BoundedSum using (IsSum; module CommutativeLaws)
 open import Data.Nat.Tactic.RingSolver using (solve-∀)
 open import Relation.Binary.PropositionalEquality using (cong)
 
@@ -71,9 +72,8 @@ open import Relation.Binary.PropositionalEquality using (cong)
 Σ< (suc J) g = Σ< J g + g J
 
 private
-  shuffle : ∀ a b c d → (a + b) + (c + d) ≡ (a + c) + (b + d)
-  shuffle a b c d = trans (+-assoc a b (c + d)) (trans (cong (a +_) (trans (sym (+-assoc b c d))
-    (trans (cong (_+ d) (+-comm b c)) (+-assoc c b d)))) (sym (+-assoc a c (b + d))))
+  rules : IsSum +-0-monoid Σ<
+  rules = record { at-zero = λ g → refl ; at-suc = λ J g → refl }
 
   rearrange₁ : ∀ A B′ b₀ a → (A + B′) + (b₀ + a) ≡ (A + a) + (B′ + b₀)
   rearrange₁ = solve-∀
@@ -91,8 +91,7 @@ telescope zero g = refl
 telescope (suc J) g = step-eq (Σ< J (λ j → g (suc j))) (g (suc J)) (g 0) (Σ< J g) (g J) (telescope J g)
 
 Σ<-+ : ∀ J (g h : ℕ → ℕ) → Σ< J (λ j → g j + h j) ≡ Σ< J g + Σ< J h
-Σ<-+ zero g h = refl
-Σ<-+ (suc J) g h = trans (cong (_+ (g J + h J)) (Σ<-+ J g h)) (shuffle (Σ< J g) (Σ< J h) (g J) (h J))
+Σ<-+ = CommutativeLaws.∙-homo +-0-commutativeMonoid rules
 
 marginal : ∀ (R : ℕ → ℕ → ℕ) i J →
   Σ< J (λ j → R i j + R (suc i) (suc j)) + (R (suc i) 0 + R i J)
