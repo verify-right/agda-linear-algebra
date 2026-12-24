@@ -27,7 +27,7 @@ jobs:
             printf '\n%s\n' "$RUNNER_TEMP/$1/$1.agda-lib" >> "$AGDA_DIR/libraries"
           }
           register agda-probability b5bea12e4cae7b862b6426b01753c6edfba2f9c1
-          register agda-polynomial-algebra cb96b27243e443d660bcacb3e08413972ba22168
+          register agda-polynomial-algebra b66801044cf85b8dd8c0707546336892d17a6bd8
 
       - uses: actions/cache@v4
         with:
