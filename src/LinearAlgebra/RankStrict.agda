@@ -20,7 +20,7 @@ open import Data.Fin.Base as Fin using ()
 open import Data.Fin.Properties using (_≟_)
 open import Data.Bool.Base using (if_then_else_)
 open import Data.Empty using (⊥; ⊥-elim)
-open import Data.Vec.Functional using () renaming (_∷_ to cons)
+open import Data.Vec.Functional using ([]) renaming (_∷_ to cons)
 open import Relation.Nullary using (Dec; yes; no; does)
 open import Relation.Binary.PropositionalEquality using (refl; sym; trans; subst)
 open import Algebra.Properties.CommutativeMonoid.Sum +-0-commutativeMonoid using (sum)
@@ -41,7 +41,7 @@ private
 
   Σrow-strict : ∀ {n} {f g : Row n → ℕ} → (∀ x y → x ≐ y → f x ≡ f y) → (∀ x y → x ≐ y → g x ≡ g y) →
     (∀ x → f x ≤ g x) → ∀ x₀ → f x₀ < g x₀ → Σrow f < Σrow g
-  Σrow-strict {zero} {f} {g} fi gi le x₀ lt = subst₂ʳ (fi x₀ (λ ()) (λ ())) (gi x₀ (λ ()) (λ ())) lt
+  Σrow-strict {zero} {f} {g} fi gi le x₀ lt = subst₂ʳ (fi x₀ [] (λ ())) (gi x₀ [] (λ ())) lt
     where subst₂ʳ : ∀ {a b c d : ℕ} → a ≡ b → c ≡ d → a < c → b < d
           subst₂ʳ refl refl l = l
   Σrow-strict {suc n} {f} {g} fi gi le x₀ lt = sum-strict q (x₀ Fin.zero)

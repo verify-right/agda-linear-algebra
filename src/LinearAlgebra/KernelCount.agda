@@ -32,8 +32,8 @@ open import Data.Fin.Base as Fin using ()
 open import Data.Fin.Properties using (_≟_; all?)
 open import Data.Bool.Base using (true; false; if_then_else_)
 open import Data.Product.Base using (_,_; _×_)
-open import Data.Unit.Base using (tt)
-open import Data.Vec.Functional using (tail) renaming (_∷_ to cons)
+open import Data.Unit.Base using (⊤; tt)
+open import Data.Vec.Functional using (tail; []) renaming (_∷_ to cons)
 open import Function.Bundles using (_⇔_; module Equivalence; mk⇔)
 open import Relation.Nullary using (Dec; yes; no; does; ¬_)
 open import Relation.Nullary.Decidable using (_×?_)
@@ -41,36 +41,28 @@ open import Relation.Binary.PropositionalEquality using (refl; sym; trans; cong;
 import Relation.Binary.PropositionalEquality
 open import Algebra.Properties.CommutativeMonoid.Sum ℕP.+-0-commutativeMonoid using (sum; sum-cong-≋; ∑-distrib-+)
 open import Fin.InjectiveSum using () renaming (Σ-const to sum-const)
+open import Algebra.LinearFunctional ℕP.+-*-semiring using (module IsLinear; IsLinear; pull; point; compose; finite; finite-central)
 open import LinearAlgebra.Elimination isField _≟_ inverse
 
 ------------------------------------------------------------------------
 -- Sums over all vectors
 
 Σrow : ∀ {n} → (Row n → ℕ) → ℕ
-Σrow {zero} f = f (λ ())
+Σrow {zero} f = f []
 Σrow {suc n} f = sum {q} (λ a → Σrow (λ y → f (cons a y)))
 
 private
+  -- Σrow is linear, because it is a composition of sums over Fin q.
+  Σrow-linear : ∀ n → IsLinear (λ _ → ⊤) (Σrow {n})
+  Σrow-linear zero = pull (λ i → i) _ (point [])
+  Σrow-linear (suc n) = pull (λ (a , y) → cons a y) _ (compose (finite q) (λ _ → Σrow-linear n))
+
   Σrow-cong : ∀ {n} {f g : Row n → ℕ} → (∀ x → f x ≡ g x) → Σrow f ≡ Σrow g
-  Σrow-cong {zero} e = e _
-  Σrow-cong {suc n} e = sum-cong-≋ {q} (λ a → Σrow-cong (λ y → e (cons a y)))
-
-  Σrow-+ : ∀ {n} (f g : Row n → ℕ) → Σrow (λ x → f x + g x) ≡ Σrow f + Σrow g
-  Σrow-+ {zero} f g = refl
-  Σrow-+ {suc n} f g = trans (sum-cong-≋ {q} (λ a → Σrow-+ {n} (λ y → f (cons a y)) (λ y → g (cons a y)))) (∑-distrib-+ {q} _ _)
-
-  Σrow-zero : ∀ {n} → Σrow {n} (λ _ → 0) ≡ 0
-  Σrow-zero {zero} = refl
-  Σrow-zero {suc n} = trans (sum-cong-≋ {q} (λ a → Σrow-zero {n})) (zeros q)
-    where
-    zeros : ∀ k → sum {k} (λ _ → 0) ≡ 0
-    zeros zero = refl
-    zeros (suc k) = zeros k
+  Σrow-cong {n} e = IsLinear.local (Σrow-linear n) (λ x _ → e x)
 
   -- Σ_a Σ_y g a y = Σ_y Σ_a g a y.
   Σrow-swap : ∀ {n k} (g : Fin k → Row n → ℕ) → sum {k} (λ a → Σrow (g a)) ≡ Σrow (λ y → sum {k} (λ a → g a y))
-  Σrow-swap {n} {k = zero} g = sym (Σrow-zero {n})
-  Σrow-swap {n} {k = suc k} g = trans (cong (Σrow (g Fin.zero) +_) (Σrow-swap (λ a → g (Fin.suc a)))) (sym (Σrow-+ {n} (g Fin.zero) (λ y → sum {k} (λ a → g (Fin.suc a) y))))
+  Σrow-swap {n} {k} g = sym (finite-central k (Σrow-linear n) g)
 
   -- Exactly one a equals c.
   one-hit : ∀ {k} (c : Fin k) → sum {k} (λ a → if does (a ≟ c) then 1 else 0) ≡ 1
