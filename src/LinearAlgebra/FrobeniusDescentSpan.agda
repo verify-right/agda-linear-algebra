@@ -10,7 +10,8 @@
 -- (`LinearAlgebra.CharacterIndependence`) gives βₜ = 0. With t = 0: λ·v = 0 for all v, hence λ = 0.
 -- Consequence: the F_A-fixed vectors span Kⁿ in the dual sense; this is the first step of
 -- multiplicative Hilbert 90 (Serre, Local Fields, Ch. X §1, Prop. 3; Lang, Algebra, Ch. VI, Thm. 10.1).
--- It does not construct an invertible matrix of fixed vectors B (so A = B σ(B)⁻¹ is still open).
+-- The invertible matrix of fixed vectors is constructed in `LinearAlgebra.FrobeniusDescentBasis` (`fixed-basis`);
+-- reconstruction is `LinearAlgebra.FrobeniusDescentCocycleExact.descent`.
 open import Algebra.Structures using (IsCommutativeRing)
 open import Data.Nat.Base using (ℕ)
 open import Data.Fin.Base using (Fin)
