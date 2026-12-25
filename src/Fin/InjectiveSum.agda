@@ -9,6 +9,9 @@
 -- Used for the pigeonhole step of the generator bound: a square minor of
 -- [D ; G] with k rows from G omits at most k diagonal entries, and the omitted
 -- exponents sum to at most the k largest (see `Algebra.StackedMinorDivisor`).
+--
+-- Σ n h is the standard library's sum over Fin n. Its laws for natural
+-- numbers: congruence (`Σ-cong`), a constant sum (`Σ-const`), monotonicity (`Σ-mono`).
 module Fin.InjectiveSum where
 
 open import Data.Nat.Base as ℕ using (ℕ; zero; suc; _+_; _≤_; z≤n; s≤s)
@@ -19,14 +22,17 @@ open import Data.Product.Base using (Σ-syntax; ∃; _,_; proj₁; proj₂)
 open import Data.Empty using (⊥-elim)
 open import Relation.Nullary using (yes; no; ¬_)
 open import Relation.Binary.PropositionalEquality as P using (_≡_; _≢_; refl; cong; sym; trans)
+open import Algebra.Properties.CommutativeMonoid.Sum NP.+-0-commutativeMonoid using (sum; sum-cong-≗)
 
 Σ : (n : ℕ) → (Fin n → ℕ) → ℕ
-Σ zero h = 0
-Σ (suc n) h = h zero + Σ n (λ j → h (suc j))
+Σ n h = sum {n} h
 
 Σ-cong : ∀ n {g h : Fin n → ℕ} → (∀ j → g j ≡ h j) → Σ n g ≡ Σ n h
-Σ-cong zero eq = refl
-Σ-cong (suc n) eq = P.cong₂ _+_ (eq zero) (Σ-cong n (λ j → eq (suc j)))
+Σ-cong n eq = sum-cong-≗ {n} eq
+
+Σ-const : ∀ n c → Σ n (λ _ → c) ≡ n ℕ.* c
+Σ-const zero c = refl
+Σ-const (suc n) c = cong (c +_) (Σ-const n c)
 
 Σ-mono : ∀ n {g h : Fin n → ℕ} → (∀ j → g j ≤ h j) → Σ n g ≤ Σ n h
 Σ-mono zero le = z≤n
