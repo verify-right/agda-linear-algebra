@@ -78,10 +78,7 @@ private
     l = solve-∀
 
   sum-zeros : ∀ {m} (c : Fin m → ℤ) (f : Fin m → ℤ) → (∀ i → f i ≡ + 0) → sum (λ i → c i ℤ.* f i) ≡ + 0
-  sum-zeros {zero} c f z = refl
-  sum-zeros {suc m} c f z = trans (cong₂ ℤ._+_ (trans (cong (c zero ℤ.*_) (z zero)) (ZP.*-zeroʳ (c zero)))
-    (sum-zeros (λ i → c (suc i)) (λ i → f (suc i)) (λ i → z (suc i)))) refl
-    where open E using (cong₂)
+  sum-zeros {m} c f z = trans (sum-cong-≋ {m} (λ i → trans (cong (c i ℤ.*_) (z i)) (ZP.*-zeroʳ (c i)))) (sum-zero m)
 
 -- Coefficients c such that r + Σ cᵢ·(row i of H) is reduced.
 reduce-row : ∀ {m n} {H : Matrix m n} {ps} → Hermite H ps → (r : Fin n → ℤ) →

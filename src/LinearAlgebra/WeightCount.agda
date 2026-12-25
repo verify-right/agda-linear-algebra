@@ -25,7 +25,8 @@ open import Data.Fin.Properties using (_≟_)
 open import Data.Vec.Base using (Vec; []; _∷_)
 open import Relation.Nullary using (Dec; does; yes; no)
 open import Relation.Binary.PropositionalEquality using (refl; sym; trans; cong; cong₂)
-open import Algebra.Properties.CommutativeMonoid.Sum NP.+-0-commutativeMonoid using (sum; sum-cong-≋)
+open import Algebra.Properties.CommutativeMonoid.Sum NP.+-0-commutativeMonoid using (sum; sum-cong-≋; sum-replicate-zero)
+open import Fin.InjectiveSum using () renaming (Σ-const to sum-const)
 open import Counting.Finite using (vectors; count; count-cons; indicator)
 open import Relation.Unary using (Pred; Decidable)
 import Counting.Finite
@@ -54,10 +55,6 @@ private
   count-≡ : ∀ n {a b} {P : Pred (Vec (Fin q) n) a} {Q : Pred (Vec (Fin q) n) b} (P? : Decidable P) (Q? : Decidable Q) →
     (∀ v → does (P? v) ≡ does (Q? v)) → count (vectors q n) P? ≡ count (vectors q n) Q?
   count-≡ n P? Q? e = sum-cong-≋ (λ i → cong indicator (e (Counting.Finite.to (vectors q n) i)))
-
-  sum-const : ∀ n c → sum {n} (λ _ → c) ≡ n * c
-  sum-const zero c = refl
-  sum-const (suc n) c = cong (c +_) (sum-const n c)
 
   wt-zero : ∀ {n} (u : Vec (Fin q) n) → wt (𝟘 ∷ u) ≡ wt u
   wt-zero u = cong (λ b → (if b then 0 else 1) + wt u) (dec-true (𝟘 ≟ 𝟘) refl)
@@ -103,7 +100,7 @@ weight-recursion n w = trans (count-cons q n (λ v → wt v NP.≟ w))
 private
   c1-zero : ∀ n → c1 n 0 ≡ 0
   c1-zero n = trans (sum-cong-≋ {x = λ i → indicator (does (suc (wt (Counting.Finite.to (vectors q n) i)) NP.≟ 0))} {y = λ _ → 0} (λ i → refl))
-    (trans (sum-const (Counting.Finite.size (vectors q n)) 0) (NP.*-zeroʳ (Counting.Finite.size (vectors q n))))
+    (sum-replicate-zero (Counting.Finite.size (vectors q n)))
 
   c1-suc : ∀ n w → c1 n (suc w) ≡ C n w
   c1-suc n w = count-≡ n (λ u → suc (wt u) NP.≟ suc w) (λ u → wt u NP.≟ w) (λ u → refl)

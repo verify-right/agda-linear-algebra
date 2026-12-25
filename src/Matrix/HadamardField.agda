@@ -30,7 +30,7 @@ open import Data.Fin.Base using (Fin) renaming (zero to fzero; suc to fsuc)
 open import Data.Product.Base using (_,_)
 open import Data.Sum.Base using (inj₁; inj₂)
 open import Relation.Binary.Reasoning.Setoid setoid
-open import Algebra.Properties.CommutativeMonoid.Sum +-commutativeMonoid using (sum; sum-cong-≋; ∑-distrib-+)
+open import Algebra.Properties.CommutativeMonoid.Sum +-commutativeMonoid using (sum; sum-cong-≋; ∑-distrib-+; sum-replicate-zero)
 open import Algebra.Properties.Semiring.Sum semiring using (*-distribˡ-sum)
 open import Matrix.Determinant R using (Row)
 open import Ring.IntegerSolver R using (solve; _:=_; _:+_; _:*_; :-_)
@@ -59,8 +59,7 @@ private
     0# ∎
 
   sum-zero : ∀ {n} (f : Fin n → Carrier) → (∀ i → f i ≈ 0#) → sum f ≈ 0#
-  sum-zero {zero} f z = refl
-  sum-zero {suc n} f z = trans (+-cong (z fzero) (sum-zero (λ i → f (fsuc i)) (λ i → z (fsuc i)))) (+-identityʳ 0#)
+  sum-zero {n} f z = trans (sum-cong-≋ {n} z) (sum-replicate-zero n)
 
 null : (x : Row k) → dot x x ≈ 0# → ∀ l → x l ≈ 0#
 null x e l = square-zero (antisym (≤-trans (term-le (λ l → x l * x l) (λ l → square-nonneg (x l)) l) (≤-reflexive e))

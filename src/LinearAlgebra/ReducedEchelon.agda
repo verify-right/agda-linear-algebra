@@ -53,7 +53,7 @@ open import Relation.Binary.PropositionalEquality.Properties using (module ≡-R
 Ring : CommutativeRing _ _
 Ring = record { isCommutativeRing = isRing }
 open CommutativeRing Ring using (_+_; _*_; 0#; 1#; +-identityˡ; +-identityʳ; *-identityʳ; *-identityˡ; zeroʳ; zeroˡ)
-open import Algebra.Properties.CommutativeMonoid.Sum (CommutativeRing.+-commutativeMonoid Ring) using (sum; sum-cong-≋)
+open import Algebra.Properties.CommutativeMonoid.Sum (CommutativeRing.+-commutativeMonoid Ring) using (sum; sum-cong-≋; sum-replicate-zero)
 open ≡-Reasoning
 
 private
@@ -93,8 +93,7 @@ E ⊑ E′ = ∀ i → Spans E′ (row E i)
 
 private
   sum-zeros : ∀ m (f : Fin m → A) → (∀ i → f i ≡ 𝟘) → sum {m} f ≡ 𝟘
-  sum-zeros zero f z = refl
-  sum-zeros (suc m) f z = trans (cong₂ _+_ (z fzero) (sum-zeros m (λ i → f (fsuc i)) (λ i → z (fsuc i)))) (+-identityʳ 𝟘)
+  sum-zeros m f z = trans (sum-cong-≋ {m} z) (sum-replicate-zero m)
 
   -- c₀·0 + Σ cᵢ₊₁·xᵢ = Σ cᵢ₊₁·xᵢ.
   drop-zero : ∀ (a s : A) → a * 𝟘 + s ≡ s

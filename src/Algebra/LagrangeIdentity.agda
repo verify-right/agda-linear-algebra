@@ -37,20 +37,13 @@ open import Data.Integer.Base using (+_)
 lower : ∀ {n} → (Fin n → Fin n → Carrier) → Carrier
 lower g = sum (λ i → sum (λ j → side j i (g i j) 0# 0#))
 
-private
-  sum-zero : ∀ m → sum {m} (λ _ → 0#) ≈ 0#
-  sum-zero ℕ.zero = refl
-    where import Data.Nat.Base as ℕ
-  sum-zero (ℕ.suc m) = trans (+-identityˡ _) (sum-zero m)
-    where import Data.Nat.Base as ℕ
-
 -- A kernel vanishing on the diagonal sums to the lower part of its symmetrization.
 off-diagonal : ∀ {n} (k s : Fin n → Fin n → Carrier) → (∀ i → k i i ≈ 0#) →
   (∀ i j → k i j + k j i ≈ s i j) → sum (λ i → sum (λ j → k i j)) ≈ lower s
 off-diagonal {n} k s diag sym-s = begin
   sum (λ i → sum (λ j → k i j))                                  ≈⟨ sum-diagonal k ⟩
   sum (λ i → k i i) + sum (λ i → sum (λ j → side j i (k i j + k j i) 0# 0#))
-     ≈⟨ +-cong (trans (sum-cong-≋ diag) (sum-zero n)) (sum-cong-≋ (λ i → sum-cong-≋ (λ j → side-cong j i (sym-s i j) refl refl))) ⟩
+     ≈⟨ +-cong (trans (sum-cong-≋ diag) (CSum.sum-replicate-zero n)) (sum-cong-≋ (λ i → sum-cong-≋ (λ j → side-cong j i (sym-s i j) refl refl))) ⟩
   0# + lower s                                                   ≈⟨ +-identityˡ _ ⟩
   lower s                                                        ∎
 

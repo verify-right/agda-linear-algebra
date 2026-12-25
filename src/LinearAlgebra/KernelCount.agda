@@ -40,6 +40,7 @@ open import Relation.Nullary.Decidable using (_×?_)
 open import Relation.Binary.PropositionalEquality using (refl; sym; trans; cong; cong₂)
 import Relation.Binary.PropositionalEquality
 open import Algebra.Properties.CommutativeMonoid.Sum ℕP.+-0-commutativeMonoid using (sum; sum-cong-≋; ∑-distrib-+)
+open import Fin.InjectiveSum using () renaming (Σ-const to sum-const)
 open import LinearAlgebra.Elimination isField _≟_ inverse
 
 ------------------------------------------------------------------------
@@ -70,10 +71,6 @@ private
   Σrow-swap : ∀ {n k} (g : Fin k → Row n → ℕ) → sum {k} (λ a → Σrow (g a)) ≡ Σrow (λ y → sum {k} (λ a → g a y))
   Σrow-swap {n} {k = zero} g = sym (Σrow-zero {n})
   Σrow-swap {n} {k = suc k} g = trans (cong (Σrow (g Fin.zero) +_) (Σrow-swap (λ a → g (Fin.suc a)))) (sym (Σrow-+ {n} (g Fin.zero) (λ y → sum {k} (λ a → g (Fin.suc a) y))))
-
-  sum-const : ∀ k c → sum {k} (λ _ → c) ≡ k * c
-  sum-const zero c = refl
-  sum-const (suc k) c = cong (c +_) (sum-const k c)
 
   -- Exactly one a equals c.
   one-hit : ∀ {k} (c : Fin k) → sum {k} (λ a → if does (a ≟ c) then 1 else 0) ≡ 1

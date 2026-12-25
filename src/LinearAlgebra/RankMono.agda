@@ -34,19 +34,15 @@ open import Data.Product.Base using (_,_)
 open import Data.Vec.Functional using () renaming (_∷_ to cons)
 open import Relation.Nullary using (Dec; yes; no; does)
 open import Relation.Binary.PropositionalEquality using (refl; sym; trans; subst)
-open import Algebra.Properties.CommutativeMonoid.Sum +-0-commutativeMonoid using (sum)
+open import Fin.InjectiveSum using (Σ-mono)
 open import LinearAlgebra.Elimination isField _≟_ inverse
 open import LinearAlgebra.KernelCount isField inverse using (Σrow; #; kernel?; kernel-count)
 open import LinearAlgebra.Factorization isField _≟_ inverse using (Factors; factor-kernel; comb)
 
 private
-  sum-mono : ∀ k {f g : Fin k → ℕ} → (∀ i → f i ≤ g i) → sum {k} f ≤ sum {k} g
-  sum-mono zero le = z≤n
-  sum-mono (suc k) le = +-mono-≤ (le Fin.zero) (sum-mono k (λ i → le (Fin.suc i)))
-
   Σrow-mono : ∀ {n} {f g : Row n → ℕ} → (∀ x → f x ≤ g x) → Σrow f ≤ Σrow g
   Σrow-mono {zero} le = le _
-  Σrow-mono {suc n} le = sum-mono q (λ a → Σrow-mono (λ y → le (cons a y)))
+  Σrow-mono {suc n} le = Σ-mono q (λ a → Σrow-mono (λ y → le (cons a y)))
 
   two≤q : 2 ≤ q
   two≤q = go 𝟙 𝟘 nontrivial

@@ -29,7 +29,7 @@ open import Data.Empty using (⊥-elim)
 open import Relation.Nullary using (does; yes; no; Dec)
 open import Relation.Nullary.Decidable using (T?)
 open import Relation.Binary.PropositionalEquality using (refl; sym; trans; cong; cong₂)
-open import Algebra.Properties.CommutativeMonoid.Sum NP.+-0-commutativeMonoid using (sum; sum-cong-≋; ∑-distrib-+)
+open import Algebra.Properties.CommutativeMonoid.Sum NP.+-0-commutativeMonoid using (sum; sum-cong-≋; ∑-distrib-+; sum-replicate-zero)
 open import Algebra.Bundles using (CommutativeRing)
 open import LinearAlgebra.Elimination isField _≟_ inverse using (Field)
 open import LinearAlgebra.ImageCount isField inverse nontrivial using (V; space)
@@ -78,15 +78,12 @@ private
 
   B-zero : ∀ M → B M 0 ≡ 0
   B-zero M = trans (sum-cong-≋ {x = λ i → indicator (does (T? (ball 0 (Counting.Finite.to (vectors q M) i))))} {y = λ _ → 0} (λ i → trans (ind-T (ball 0 (Counting.Finite.to (vectors q M) i))) (zero-ball (Counting.Finite.to (vectors q M) i))))
-    (trans (sum-const (Counting.Finite.size (vectors q M))) (NP.*-zeroʳ (Counting.Finite.size (vectors q M))))
+    (sum-replicate-zero (Counting.Finite.size (vectors q M)))
     where
     zero-ball : ∀ {n} (v : Vec (Fin q) n) → ind (ball 0 v) ≡ 0
     zero-ball v with wt v
     ... | zero = refl
     ... | suc _ = refl
-    sum-const : ∀ n → sum {n} (λ _ → 0) ≡ n * 0
-    sum-const zero = refl
-    sum-const (suc n) = sum-const n
 
   B-step : ∀ M t → B M (suc t) ≡ B M t + C M (suc t)
   B-step M t = trans (sum-cong-≋ {x = λ i → indicator (does (T? (ball (suc t) (Counting.Finite.to (vectors q M) i))))}

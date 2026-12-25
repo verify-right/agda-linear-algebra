@@ -30,7 +30,7 @@ open import Data.Product.Base using (_,_; proj₁; proj₂)
 open import Relation.Binary.Definitions using (Tri; tri<; tri≈; tri>)
 import Relation.Binary.PropositionalEquality as P
 open import Relation.Binary.Reasoning.Setoid setoid
-open import Algebra.Properties.CommutativeMonoid.Sum +-commutativeMonoid using (sum; sum-cong-≋; ∑-distrib-+)
+open import Algebra.Properties.CommutativeMonoid.Sum +-commutativeMonoid using (sum; sum-cong-≋; ∑-distrib-+; sum-replicate-zero)
 open import Algebra.Properties.Semiring.Sum semiring using (*-distribˡ-sum)
 open import Algebra.Alternating R using (Alternating)
 open import Matrix.Base semiring using (I; Matrix)
@@ -101,10 +101,6 @@ private
   box-zero {d = d} F z = trans (box-cong {d = d} (λ v → trans (z v) (sym (zeroˡ 0#))))
     (trans (box-scale {d = d} 0# (λ _ → 0#)) (zeroˡ _))
 
-  sum-zeros : ∀ n → sum {n} (λ _ → 0#) ≈ 0#
-  sum-zeros zero = refl
-  sum-zeros (suc n) = trans (+-identityˡ _) (sum-zeros n)
-
   -- Words containing the letter 0 contribute nothing.
   box-avoid : ∀ {n d} (F : Vec (Fin (suc n)) d → Carrier) → (∀ σ i → lookup σ i P.≡ Fin.zero → F σ ≈ 0#) →
     box F ≈ box (λ σ → F (map Fin.suc σ))
@@ -148,7 +144,7 @@ unit-first : ∀ {n} (rs : Vec (Row (suc n)) n) → (∀ i → lookup rs i Fin.z
 unit-first {n} rs z = begin
   box (λ σ → ε σ * term (I Fin.zero ∷ rs) σ)
     ≈⟨ +-congˡ (trans (sum-cong-≋ {n} (λ a → box-zero {d = n} (λ σ → ε (Fin.suc a ∷ σ) * (0# * term rs σ)) (λ σ → trans (*-congˡ (zeroˡ _)) (zeroʳ _))))
-                      (sum-zeros n)) ⟩
+                      (sum-replicate-zero n)) ⟩
   box (λ σ → ε (Fin.zero ∷ σ) * (1# * term rs σ)) + 0#
     ≈⟨ +-identityʳ _ ⟩
   box (λ σ → ε (Fin.zero ∷ σ) * (1# * term rs σ))

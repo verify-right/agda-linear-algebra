@@ -14,7 +14,7 @@ module LinearAlgebra.PowerFootprint {c ℓr} (R : CommutativeRing c ℓr) where
 
 open CommutativeRing R using (Carrier; _≈_; _*_; _+_; 0#; 1#; refl; sym; trans; semiring; commutativeSemiring; zeroʳ; zeroˡ; *-identityˡ; +-identityʳ)
   renaming (*-cong to *-cong; +-cong to +-cong′)
-open import Matrix.Base semiring using (Matrix; sum; sum-cong-≋; _·_; _≋_; I; _ᵀ; ∑-comm; delta-left; *-distribˡ-sum; *-distribʳ-sum; ≋-sym; ≋-trans; ·-cong)
+open import Matrix.Base semiring using (Matrix; sum; sum-cong-≋; sum-zero; _·_; _≋_; I; _ᵀ; ∑-comm; delta-left; *-distribˡ-sum; *-distribʳ-sum; ≋-sym; ≋-trans; ·-cong)
 open import Matrix.Kronecker commutativeSemiring using (power; power-mul; power-transpose; power-cong; _⊗_; ⊗-cong; identity)
 open import LinearAlgebra.LevelTriangular R using (Triangular; DiagonalInjective)
 open import LinearAlgebra.LevelTriangularPower R
@@ -40,8 +40,7 @@ assoc-vec {n} A B v i = trans (sum-cong-≋ {n} (λ κ → *-distribˡ-sum {n} (
         (sym (*-distribʳ-sum {n} (v j) (λ κ → A i κ * B κ j))))))
 
 sum-zeros : ∀ {n} (f : Fin n → Carrier) → (∀ q → f q ≈ 0#) → sum f ≈ 0#
-sum-zeros {zero} f z = refl
-sum-zeros {suc n} f z = trans (+-cong′ (z Fin.zero) (sum-zeros (λ q → f (Fin.suc q)) (λ q → z (Fin.suc q)))) (+-identityʳ 0#)
+sum-zeros {n} f z = trans (sum-cong-≋ {n} z) (sum-zero n)
 
 module _ {m : ℕ} (ℓ δ : Fin m → ℕ) (s : ℕ) (sℓδ : ∀ i → s ℕ.* ℓ i ≤ δ i) where
 

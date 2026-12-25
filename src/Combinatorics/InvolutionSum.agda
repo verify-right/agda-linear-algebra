@@ -23,6 +23,7 @@ module Combinatorics.InvolutionSum {a ℓ} (M : CommutativeMonoid a ℓ) where
 open CommutativeMonoid M renaming (_∙_ to _+_; ε to 0#; ∙-cong to +-cong; ∙-congˡ to +-congˡ; ∙-congʳ to +-congʳ;
   assoc to +-assoc; comm to +-comm; identityˡ to +-identityˡ; identityʳ to +-identityʳ)
 open import Algebra.Properties.CommutativeMonoid.Sum M using (sum; sum-cong-≋; ∑-distrib-+; ∑-comm; sum-permute)
+  renaming (sum-replicate-zero to sum-zero)
 open import Data.Fin.Base using (Fin; zero; suc; _<_)
 open import Data.Fin.Properties using (<-cmp; <-irrefl; <-asym)
 open import Data.Fin.Permutation using (permutation)
@@ -118,10 +119,6 @@ module Involution {n} (σ : Fin n → Fin n) (invol : ∀ x → σ (σ x) ≡ x)
 -- Diagonal and off-diagonal parts of a double sum
 
 private
-  sum-zero : ∀ m → sum {m} (λ _ → 0#) ≈ 0#
-  sum-zero ℕ.zero = refl
-  sum-zero (suc m) = trans (+-identityˡ _) (sum-zero m)
-
   -- Σⱼ [j = i] g j = g i.
   sum-diag : ∀ {n} (i : Fin n) (g : Fin n → Carrier) → sum (λ j → side j i 0# (g j) 0#) ≈ g i
   sum-diag {suc n} zero g = begin
