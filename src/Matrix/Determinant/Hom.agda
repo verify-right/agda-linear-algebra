@@ -26,6 +26,7 @@ open import Relation.Binary.Reasoning.Setoid setoid
 open import Algebra.Properties.CommutativeMonoid.Sum +-commutativeMonoid using (sum; sum-cong-≋)
 import Algebra.Properties.CommutativeMonoid.Sum R.+-commutativeMonoid as RS
 module DR = Data.Vec.Base
+import Algebra.WordSum as WordSum
 import Matrix.Determinant.Sign R as SR
 import Matrix.Determinant.Sign S as SS
 import Matrix.Determinant R as DetR
@@ -39,8 +40,8 @@ sum-hom {zero} g = 0#-homo
 sum-hom {suc n} g = trans (+-homo _ _) (+-congˡ (sum-hom (λ i → g (fsuc i))))
 
 box-hom : ∀ {d} (F : Vec (Fin m) d → R.Carrier) → f (DetR.box F) ≈ DetS.box (λ σ → f (F σ))
-box-hom {d = zero} F = refl
-box-hom {m = m} {d = suc d} F = trans (sum-hom {m} (λ a → DetR.box (λ v → F (a ∷ v)))) (sum-cong-≋ {m} (λ a → box-hom (λ σ → F (a ∷ σ))))
+box-hom {m = m} {d = d} F = WordSum.hom R.setoid setoid DetR.box-rules DetS.box-rules (λ _ → sum-cong-≋)
+  f ⟦⟧-cong (λ _ → sum-hom {m}) d F
 
 -- −1 ↦ −1.
 private

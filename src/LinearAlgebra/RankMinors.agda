@@ -57,7 +57,7 @@ open CommutativeRing Field using (_+_; _*_; 0#; 1#; *-assoc; *-comm; zeroˡ; zer
 open import Algebra.Properties.CommutativeMonoid.Sum (CommutativeRing.+-commutativeMonoid Field) using (sum; sum-cong-≋)
 import Matrix.Base (CommutativeRing.semiring Field) as MB
 import Matrix.Determinant
-open import Matrix.Determinant Field using (det; box; det-mul; det-identity; det-cong; rows-times)
+open import Matrix.Determinant Field using (det; box; box-vanishes; det-mul; det-identity; det-cong; rows-times)
 open import Matrix.Determinant.Sign Field using (Increasing; increasing?)
 open import Matrix.CauchyBinet Field using (cauchy-binet; restrict; increasing-weight)
 open import Matrix.Adjugate Field using (adj; adjugate-diagonal; adjugate-off)
@@ -104,11 +104,6 @@ private
   nonzero-box {d = suc d} G ne with nonzero-sum (λ a → box (λ v → G (a ∷ v))) ne
   ... | a , na with nonzero-box (λ v → G (a ∷ v)) na
   ...   | v , nv = a ∷ v , nv
-
-  box-zero : ∀ {m d} (G : Vec (Fin m) d → Fin q) → (∀ v → G v ≡ 0#) → box G ≡ 0#
-  box-zero {d = zero} G z = z []
-  box-zero {m} {suc d} G z = trans (sum-cong-≋ {m} (λ a → box-zero (λ v → G (a ∷ v)) (λ v → z (a ∷ v)))) (zeros m)
-    where open import Algebra.Properties.CommutativeMonoid.Sum (CommutativeRing.+-commutativeMonoid Field) using () renaming (sum-replicate-zero to zeros)
 
   Id≋I : ∀ k i j → Id k i j ≡ MB.I {k} i j
   Id≋I (suc k) F.zero F.zero = refl
@@ -233,7 +228,7 @@ module Minors {m n} (A : Matrix m n) where
   minor-vanishes : ∀ {r} (T : Vec (Fin m) (suc r)) (S′ : Vec (Fin n) (suc r)) → k < suc r → minor A T S′ ≡ 0#
   minor-vanishes {r} T S′ big = trans (minor-product T S′)
     (trans (cauchy-binet (tabulate (λ a → C (lookup T a))) (λ i b → E i (lookup S′ b)))
-      (box-zero G (λ W → trans (cong (_* rest W) (weight W)) (zeroˡ (rest W)))))
+      (box-vanishes G (λ W → trans (cong (_* rest W) (weight W)) (zeroˡ (rest W)))))
     where
     rs = tabulate (λ a → C (lookup T a))
     B : Fin k → Fin (suc r) → Fin q

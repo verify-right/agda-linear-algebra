@@ -218,8 +218,6 @@ cauchy-binet {k = k} {d = d} rs B = begin
     ≈⟨ expansion right-multilinear rs ⟨
   Φ rs ∎
   where
-  box-zero′ : ∀ e → box {m = k} {d = e} (λ _ → 0#) ≈ 0#
-  box-zero′ e = trans (box-cong {d = e} {F = λ _ → 0#} {G = λ _ → 0# * 0#} (λ _ → sym (zeroˡ 0#))) (trans (box-scale {d = e} 0# (λ _ → 0#)) (zeroˡ _))
   Φ : Vec (Row k) d → Carrier
   Φ rs = box {m = k} {d = d} (λ S → increasing-weight S * (D (map B S) * D (map (restrict S) rs)))
 
@@ -244,7 +242,7 @@ cauchy-binet {k = k} {d = d} rs B = begin
   ... | inj₂ adj = trans (left v) (trans (*-congʳ (ε-repeated v adj)) (trans (zeroˡ _) (sym (trans
           (box-cong {d = d} (λ S → trans (*-congˡ (*-congˡ (trans (Ψ-sort S v) (trans (*-congʳ (ε-repeated v adj)) (zeroˡ _)))))
                                    (trans (*-congˡ (zeroʳ _)) (zeroʳ _))))
-          (box-zero′ d)))))
+          (box-const-zero {m = k} {d = d})))))
   ... | inj₁ incw = sym (begin
     box {m = k} {d = d} (λ S → increasing-weight S * (D (map B S) * Ψ S v))
       ≈⟨ box-cong {d = d} point ⟩

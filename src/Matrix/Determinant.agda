@@ -43,9 +43,10 @@ open import Data.Product.Base using (_,_; proj₁; proj₂)
 open import Data.Unit.Polymorphic.Base using (tt)
 import Relation.Binary.PropositionalEquality as P
 open import Relation.Binary.Reasoning.Setoid setoid
-open import Algebra.Properties.CommutativeMonoid.Sum +-commutativeMonoid using (sum; sum-cong-≋; ∑-comm; ∑-distrib-+)
+open import Algebra.Properties.CommutativeMonoid.Sum +-commutativeMonoid using (sum; sum-cong-≋; sum-replicate-zero; ∑-comm; ∑-distrib-+)
 open import Algebra.Properties.Semiring.Sum semiring using (*-distribˡ-sum; *-distribʳ-sum)
 open import Algebra.Alternating R
+open import Algebra.WordSum as WordSum using (IsWordSum)
 open import Matrix.Determinant.Sign R using (ε; ε-alternating; square-alternating; ε-identity)
 open import Matrix.Base semiring using (Matrix; _·_; I; _≋_; delta-left; delta-right)
 open import Ring.IntegerSolver R using (solve; _:=_; _:+_; _:*_; :-_; con)
@@ -64,22 +65,27 @@ box : ∀ {d} → (Vec (Fin m) d → Carrier) → Carrier
 box {d = zero} F = F []
 box {d = suc d} F = sum (λ a → box (λ v → F (a ∷ v)))
 
+-- `box` follows the rules of a word sum with letters Fin m, so its laws come from those of `sum`.
+box-rules : IsWordSum setoid [] (_∷_ {A = Fin m}) (λ _ → sum) (λ d → box {d = d})
+box-rules = record { at-nil = λ F → refl ; at-cons = λ d F → refl }
+
+private module Box {m} = WordSum.Laws setoid (box-rules {m}) (λ _ → sum-cong-≋)
+
 box-cong : ∀ {d} {F G : Vec (Fin m) d → Carrier} → (∀ v → F v ≈ G v) → box F ≈ box G
-box-cong {d = zero} e = e []
-box-cong {d = suc d} e = sum-cong-≋ (λ a → box-cong (λ v → e (a ∷ v)))
+box-cong {d = d} = Box.cong d
 
 box-scale : ∀ {d} x (F : Vec (Fin m) d → Carrier) → box (λ v → x * F v) ≈ x * box F
-box-scale {d = zero} x F = refl
-box-scale {d = suc d} x F = trans (sum-cong-≋ (λ a → box-scale {d = d} x (λ v → F (a ∷ v)))) (sym (*-distribˡ-sum x (λ a → box (λ v → F (a ∷ v)))))
+box-scale {d = d} x F = sym (Box.image (x *_) *-congˡ (λ _ → *-distribˡ-sum x) d F)
 
 sum-box : ∀ {d n} (F : Fin n → Vec (Fin m) d → Carrier) → sum (λ a → box (F a)) ≈ box (λ v → sum (λ a → F a v))
-sum-box {d = zero} F = refl
-sum-box {d = suc d} F = trans (∑-comm (λ a b → box (λ v → F a (b ∷ v)))) (sum-cong-≋ (λ b → sum-box (λ a v → F a (b ∷ v))))
+sum-box {d = d} F = Box.exchange sum sum-cong-≋ (λ _ G → ∑-comm (λ i a → G a i)) d (λ v i → F i v)
 
 box-swap : ∀ {d e} (F : Vec (Fin m) d → Vec (Fin k) e → Carrier) →
   box (λ σ → box (λ τ → F σ τ)) ≈ box (λ τ → box (λ σ → F σ τ))
-box-swap {d = zero} F = refl
-box-swap {d = suc d} F = trans (sum-cong-≋ (λ a → box-swap (λ σ τ → F (a ∷ σ) τ))) (sum-box (λ a τ → box (λ σ → F (a ∷ σ) τ)))
+box-swap {d = d} {e} F = Box.exchange (box {d = d}) box-cong (λ _ G → sym (sum-box {d = d} G)) e (λ τ σ → F σ τ)
+
+box-vanishes : ∀ {d} (F : Vec (Fin m) d → Carrier) → (∀ v → F v ≈ 0#) → box F ≈ 0#
+box-vanishes {m} {d} F = Box.closed (_≈ 0#) trans (λ _ h → trans (sum-cong-≋ h) (sum-replicate-zero m)) d
 
 ------------------------------------------------------------------------
 -- The determinant
@@ -99,7 +105,7 @@ det : ∀ {n} → Matrix n n → Carrier
 det A = D (tabulate A)
 
 box-const-zero : ∀ {d} → box {m = m} {d = d} (λ _ → 0#) ≈ 0#
-box-const-zero {d = d} = trans (box-cong {d = d} {F = λ _ → 0#} {G = λ _ → 0# * 0#} (λ _ → sym (zeroˡ 0#))) (trans (box-scale {d = d} 0# (λ _ → 0#)) (zeroˡ _))
+box-const-zero {d = d} = box-vanishes {d = d} _ (λ _ → refl)
 
 private
   sum-neg : ∀ {n} (f : Fin n → Carrier) → sum (λ a → - f a) ≈ - sum f

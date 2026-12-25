@@ -97,15 +97,11 @@ D-scale {d = d} x c w = head-scale {Φ = D {d = suc d}} D-multilinear x c w
 -- A first row e₀
 
 private
-  box-zero : ∀ {n d} (F : Vec (Fin n) d → Carrier) → (∀ v → F v ≈ 0#) → box F ≈ 0#
-  box-zero {d = d} F z = trans (box-cong {d = d} (λ v → trans (z v) (sym (zeroˡ 0#))))
-    (trans (box-scale {d = d} 0# (λ _ → 0#)) (zeroˡ _))
-
   -- Words containing the letter 0 contribute nothing.
   box-avoid : ∀ {n d} (F : Vec (Fin (suc n)) d → Carrier) → (∀ σ i → lookup σ i P.≡ Fin.zero → F σ ≈ 0#) →
     box F ≈ box (λ σ → F (map Fin.suc σ))
   box-avoid {d = zero} F _ = refl
-  box-avoid {n} {d = suc d} F z = trans (+-congʳ (box-zero (λ σ → F (Fin.zero ∷ σ)) (λ σ → z _ Fin.zero P.refl)))
+  box-avoid {n} {d = suc d} F z = trans (+-congʳ (box-vanishes (λ σ → F (Fin.zero ∷ σ)) (λ σ → z _ Fin.zero P.refl)))
     (trans (+-identityˡ _) (sum-cong-≋ {n} (λ a → box-avoid (λ σ → F (Fin.suc a ∷ σ)) (λ σ i e → z _ (Fin.suc i) e))))
 
   sgn-suc : ∀ {n} (a b : Fin n) → sgn (Fin.suc a) (Fin.suc b) ≈ sgn a b
@@ -143,7 +139,7 @@ unit-first : ∀ {n} (rs : Vec (Row (suc n)) n) → (∀ i → lookup rs i Fin.z
   D (I Fin.zero ∷ rs) ≈ D (map (λ r j → r (Fin.suc j)) rs)
 unit-first {n} rs z = begin
   box (λ σ → ε σ * term (I Fin.zero ∷ rs) σ)
-    ≈⟨ +-congˡ (trans (sum-cong-≋ {n} (λ a → box-zero {d = n} (λ σ → ε (Fin.suc a ∷ σ) * (0# * term rs σ)) (λ σ → trans (*-congˡ (zeroˡ _)) (zeroʳ _))))
+    ≈⟨ +-congˡ (trans (sum-cong-≋ {n} (λ a → box-vanishes {d = n} (λ σ → ε (Fin.suc a ∷ σ) * (0# * term rs σ)) (λ σ → trans (*-congˡ (zeroˡ _)) (zeroʳ _))))
                       (sum-replicate-zero n)) ⟩
   box (λ σ → ε (Fin.zero ∷ σ) * (1# * term rs σ)) + 0#
     ≈⟨ +-identityʳ _ ⟩

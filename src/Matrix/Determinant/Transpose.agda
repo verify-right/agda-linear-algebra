@@ -159,10 +159,6 @@ private
   term-tabulate {n} A σ = trans (term-prod (tabulate A) σ)
     (prod-cong {n} (λ i → reflexive (P.cong (λ r → r (lookup σ i)) (lookup∘tabulate A i))))
 
-  box-zero : ∀ {n d} (F : Vec (Fin n) d → Carrier) → (∀ v → F v ≈ 0#) → box F ≈ 0#
-  box-zero {d = d} F z = trans (box-cong {d = d} (λ v → trans (z v) (sym (zeroˡ 0#))))
-    (trans (box-scale {d = d} 0# (λ _ → 0#)) (zeroˡ _))
-
 module _ {n} (A : Matrix n n) where
   private
     P : Vec (Fin n) n → Carrier
@@ -205,7 +201,7 @@ module _ {n} (A : Matrix n n) where
 
     second : ∀ τ → box (λ σ → ε σ * K σ τ) ≈ ε τ
     second τ with classify (lookup τ)
-    ... | inj₁ (i , j , i<j , eq) = trans (box-zero (λ σ → ε σ * K σ τ) (λ σ → trans (*-congˡ (K-zero σ)) (zeroʳ _)))
+    ... | inj₁ (i , j , i<j , eq) = trans (box-vanishes (λ σ → ε σ * K σ τ) (λ σ → trans (*-congˡ (K-zero σ)) (zeroʳ _)))
           (sym (ε-repeat τ i<j eq))
       where
       K-zero : ∀ σ → K σ τ ≈ 0#
