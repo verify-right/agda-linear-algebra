@@ -11,6 +11,7 @@ module LinearAlgebra.LevelTriangularPower {c ℓr} (R : CommutativeRing c ℓr) 
 open CommutativeRing R using (Carrier; _≈_; _*_; _+_; 0#; 1#; refl; sym; trans; semiring; commutativeSemiring; zeroʳ; zeroˡ; *-identityˡ; +-identityʳ)
   renaming (*-cong to *-cong; +-cong to +-cong′)
 open import Matrix.Base semiring using (Matrix; sum; sum-cong-≋)
+open import Algebra.FinSumSupport (CommutativeRing.+-monoid R) using () renaming (sum-zeros to sum-zero)
 open import Matrix.Kronecker commutativeSemiring using (_⊗_; entry; sum-combine; power)
 open import LinearAlgebra.LevelTriangular R using (Triangular; DiagonalInjective; level-injective-below)
 open import LinearAlgebra.LevelTriangularTensor R using (tensor-injective-below)
@@ -61,9 +62,6 @@ module _ {m p : ℕ} (ℓ₁ : Fin m → ℕ) (ℓ₂ : Fin p → ℕ) where
     pair-sum : ∀ i k → sum (λ κ′ → (A ⊗ B) (combine i k) κ′ * w κ′) ≈ sum (λ j → sum (λ l → A i j * B k l * v j l))
     pair-sum i k = trans (sum-combine m {p} (λ κ′ → (A ⊗ B) (combine i k) κ′ * w κ′))
       (sum-cong-≋ {m} (λ j → sum-cong-≋ {p} (λ l → CommutativeRing.reflexive R (≡.cong (_* w (combine j l)) (entry-eq i k j l)))))
-    sum-zero : ∀ {n} (f : Fin n → Carrier) → (∀ q → f q ≈ 0#) → sum f ≈ 0#
-    sum-zero {zero} f z = refl
-    sum-zero {suc n} f z = trans (+-cong′ (z Fin.zero) (sum-zero (λ q → f (Fin.suc q)) (λ q → z (Fin.suc q)))) (+-identityʳ 0#)
     rows′ : ∀ i k → ℓ₁ i ℕ.+ ℓ₂ k < suc L → sum (λ j → sum (λ l → A i j * B k l * v j l)) ≈ 0#
     rows′ i k lt = by (NP.<-cmp (ℓ₁ i ℕ.+ ℓ₂ k) L)
       where

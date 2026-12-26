@@ -13,8 +13,9 @@ import Level
 module LinearAlgebra.TensorPairing {c ℓr} (R : CommutativeRing c ℓr) where
 
 open CommutativeRing R using (Carrier; _≈_; _*_; _+_; 0#; 1#; refl; sym; trans; semiring; commutativeSemiring; zeroʳ; zeroˡ; *-comm; +-identityʳ)
-  renaming (*-cong to *-cong; +-cong to +-cong′)
+  renaming (*-cong to *-cong)
 open import Matrix.Base semiring using (Matrix; sum; sum-cong-≋; _·_; _≋_; _ᵀ; ∑-comm; *-distribˡ-sum; *-distribʳ-sum; ≋-sym; ≋-trans; ≋-refl; ·-cong; ·-assoc)
+open import Algebra.FinSumSupport (CommutativeRing.+-monoid R) using () renaming (sum-zeros to sum-zeros′)
 open import Matrix.Kronecker commutativeSemiring using (power; power-cong; _⊗_; ⊗-cong; transpose; mixed-product)
 open import LinearAlgebra.LevelTriangularPower R using (⊗level; powerLevel)
 open import Data.Nat.Base as ℕ using (ℕ; zero; suc; _<_; _≤_; _^_; _∸_)
@@ -90,9 +91,6 @@ form-vanishing : ∀ {B} (H : Matrix B B) δ T k → k ≤ T → Vanishing H δ 
   (∀ e → k ≤ δ e → V e Fin.zero ≈ 0#) → (∀ e → T ∸ k < δ e → U e Fin.zero ≈ 0#) → form H V U ≈ 0#
 form-vanishing {B} H δ T k k≤T van V U vs us = sum-zeros′ _ (λ e′ → by e′ (T ∸ k NP.<? δ e′))
   where
-  sum-zeros′ : ∀ {n} (f : Fin n → Carrier) → (∀ q → f q ≈ 0#) → sum f ≈ 0#
-  sum-zeros′ {zero} f z = refl
-  sum-zeros′ {suc n} f z = trans (+-cong′ (z Fin.zero) (sum-zeros′ (λ q → f (Fin.suc q)) (λ q → z (Fin.suc q)))) (+-identityʳ 0#)
   by : ∀ e′ → Dec (T ∸ k < δ e′) → (sum {B} (λ e → (V ᵀ) Fin.zero e * H e e′) * U e′ Fin.zero) ≈ 0#
   by e′ (yes gt) = trans (*-cong refl (us e′ gt)) (zeroʳ _)
   by e′ (no ngt) = trans (*-cong (sum-zeros′ _ (λ e → term e (k NP.≤? δ e))) refl) (zeroˡ _)
