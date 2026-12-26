@@ -7,10 +7,9 @@
 -- d-element subsets), where B_S has the rows s₁, …, s_d of B and A^S the
 -- columns s₁, …, s_d of A. The sum runs over all words with weight
 -- [S increasing] (`increasing-weight`).
--- Proof: both sides are multilinear in the rows of A (`Multilinear`), and
--- a multilinear Φ is determined by its values on matrices with unit rows,
---   Φ(A) = Σ_σ term(A, σ)·Φ(e_{σ₁}, …, e_{σ_d})        (`expansion`).
--- For unit rows e_v, the left side is det(B_v) = ε(v)·det(B_{sort v}); on
+-- Proof: both sides are multilinear in the rows of A, so by `product-expansion`
+-- and `Matrix.Determinant.Multilinear.expansion` it is enough to compare them
+-- for unit rows e_v. There the left side is det(B_v) = ε(v)·det(B_{sort v}); on
 -- the right only S = sort v contributes, because for increasing S and w the
 -- d × d matrix (δ(wᵢ, s_j)) has determinant δ(w, S) (`unit-minor`).
 -- References: F. R. Gantmacher, The Theory of Matrices, Vol. 1, Chelsea,
@@ -47,6 +46,8 @@ import Algebra.Alternating
 open import Matrix.Base semiring using (I; delta-left; delta-right)
 open import Matrix.Determinant.Sign R
 open import Matrix.Determinant R
+open import Matrix.Determinant.Multilinear R using (ml-cong; ml-scale; ml-box; term-multilinear)
+open import Matrix.Determinant.Multilinear R public using (Multilinear; expansion; D-multilinear)
 open import Ring.IntegerSolver R using (solve; _:=_; _:+_; _:*_)
 
 private
@@ -80,72 +81,6 @@ pick : ∀ {d} (v : Vec (Fin m) d) (f : Vec (Fin m) d → Carrier) → box (λ �
 pick {d = d} v f = trans (box-cong {d = d} (λ τ → *-comm _ _)) (weighted-units f v)
 
 ------------------------------------------------------------------------
--- Multilinear functions of rows
-
-Multilinear : ∀ {d} → (Vec (Row k) d → Carrier) → Set (c Level.⊔ ℓ)
-Multilinear {d = zero} Φ = ⊤
-Multilinear {k = k} {d = suc d} Φ = (∀ r rs → Φ (r ∷ rs) ≈ sum (λ a → r a * Φ (I a ∷ rs))) × (∀ r → Multilinear (λ rs → Φ (r ∷ rs)))
-
-expansion : ∀ {d} {Φ : Vec (Row k) d → Carrier} → Multilinear Φ → ∀ rs → Φ rs ≈ box (λ σ → term rs σ * Φ (map I σ))
-expansion {d = zero} _ [] = sym (*-identityˡ _)
-expansion {k = k} {d = suc d} {Φ} (head , rest) (r ∷ rs) = begin
-  Φ (r ∷ rs)
-    ≈⟨ head r rs ⟩
-  sum (λ a → r a * Φ (I a ∷ rs))
-    ≈⟨ sum-cong-≋ {k} (λ a → *-congˡ (expansion (rest (I a)) rs)) ⟩
-  sum (λ a → r a * box (λ σ → term rs σ * Φ (I a ∷ map I σ)))
-    ≈⟨ sum-cong-≋ {k} (λ a → trans (sym (box-scale {d = d} (r a) _)) (box-cong {d = d} (λ σ → sym (*-assoc _ _ _)))) ⟩
-  sum (λ a → box (λ σ → (r a * term rs σ) * Φ (I a ∷ map I σ))) ∎
-
-private
-  ml-cong : ∀ {d} {Φ Ψ : Vec (Row k) d → Carrier} → (∀ rs → Φ rs ≈ Ψ rs) → Multilinear Φ → Multilinear Ψ
-  ml-cong {d = zero} e _ = tt
-  ml-cong {k = k} {d = suc d} e (head , rest) =
-    (λ r rs → trans (sym (e _)) (trans (head r rs) (sum-cong-≋ {k} (λ a → *-congˡ (e _)))))
-    , λ r → ml-cong (λ rs → e (r ∷ rs)) (rest r)
-
-  ml-scale : ∀ {d} x {Φ : Vec (Row k) d → Carrier} → Multilinear Φ → Multilinear (λ rs → x * Φ rs)
-  ml-scale {d = zero} x _ = tt
-  ml-scale {k = k} {d = suc d} x (head , rest) =
-    (λ r rs → trans (*-congˡ (head r rs)) (trans (*-distribˡ-sum {k} x _)
-       (sum-cong-≋ {k} (λ a → solve 3 (λ x p q → x :* (p :* q) := p :* (x :* q)) refl x _ _))))
-    , λ r → ml-scale x (rest r)
-
-  ml-zero : ∀ {d} → Multilinear {k = k} {d = d} (λ _ → 0#)
-  ml-zero {d = zero} = tt
-  ml-zero {k = k} {d = suc d} = (λ r rs → sym (trans (sum-cong-≋ {k} (λ a → zeroʳ (r a))) (zero-sum k))) , λ r → ml-zero
-    where
-    zero-sum : ∀ n → sum {n} (λ _ → 0#) ≈ 0#
-    zero-sum zero = refl
-    zero-sum (suc n) = trans (+-identityˡ _) (zero-sum n)
-
-  ml-+ : ∀ {d} {Φ Ψ : Vec (Row k) d → Carrier} → Multilinear Φ → Multilinear Ψ → Multilinear (λ rs → Φ rs + Ψ rs)
-  ml-+ {d = zero} _ _ = tt
-  ml-+ {k = k} {d = suc d} (hΦ , rΦ) (hΨ , rΨ) =
-    (λ r rs → trans (+-cong (hΦ r rs) (hΨ r rs)) (trans (sym (∑-distrib-+ {k} _ _)) (sum-cong-≋ {k} (λ a → sym (distribˡ (r a) _ _)))))
-    , λ r → ml-+ (rΦ r) (rΨ r)
-
-  ml-sum : ∀ {d n} (Φ : Fin n → Vec (Row k) d → Carrier) → (∀ i → Multilinear (Φ i)) → Multilinear (λ rs → sum (λ i → Φ i rs))
-  ml-sum {n = zero} Φ h = ml-zero
-  ml-sum {n = suc n} Φ h = ml-+ (h Fin.zero) (ml-sum (λ i → Φ (Fin.suc i)) (λ i → h (Fin.suc i)))
-
-  ml-box : ∀ {d e} (Φ : Vec (Fin m) e → Vec (Row k) d → Carrier) → (∀ S → Multilinear (Φ S)) →
-    Multilinear (λ rs → box (λ S → Φ S rs))
-  ml-box {e = zero} Φ h = h []
-  ml-box {e = suc e} Φ h = ml-sum (λ a rs → box (λ S → Φ (a ∷ S) rs)) (λ a → ml-box (λ S → Φ (a ∷ S)) (λ S → h (a ∷ S)))
-
-  term-multilinear : ∀ {d} (τ : Vec (Fin k) d) → Multilinear (λ rs → term rs τ)
-  term-multilinear [] = tt
-  term-multilinear {k = k} (b ∷ τ) =
-    (λ r rs → sym (trans (sum-cong-≋ {k} (λ a → sym (*-assoc (r a) (I a b) _))) (trans (sym (*-distribʳ-sum {k} _ (λ a → r a * I a b)))
-                 (*-congʳ (delta-right b r)))))
-    , λ r → ml-scale (r b) (term-multilinear τ)
-
--- D is multilinear in its rows.
-D-multilinear : ∀ {d} → Multilinear {k = k} {d = d} D
-D-multilinear {k = k} {d = d} = ml-box {m = k} (λ σ rs → ε σ * term rs σ) (λ σ → ml-scale (ε σ) (term-multilinear σ))
-
-------------------------------------------------------------------------
 -- Minors
 
 -- The columns s₁, …, s_d of a row.
@@ -164,10 +99,6 @@ private
   minor-multilinear : ∀ {d} (S : Vec (Fin k) d) → Multilinear (λ rs → D (map (restrict S) rs))
   minor-multilinear {d = d} S = ml-cong (λ rs → box-cong {d = d} (λ σ → *-congˡ (reflexive (P.sym (term-restrict S rs σ)))))
     (ml-box (λ σ rs → ε σ * term rs (map (lookup S) σ)) (λ σ → ml-scale (ε σ) (term-multilinear (map (lookup S) σ))))
-
-  product-multilinear : ∀ {d} (B : Fin k → Row d) → Multilinear (λ rs → D (rows-times rs B))
-  product-multilinear {k = k} {d = d} B = ml-cong {Φ = λ rs → box {m = k} {d = d} (λ τ → term rs τ * D (map B τ))} (λ rs → sym (product-expansion rs B))
-    (ml-box {m = k} (λ τ rs → term rs τ * D (map B τ)) (λ τ → ml-cong (λ rs → *-comm _ _) (ml-scale (D (map B τ)) (term-multilinear τ))))
 
   -- For increasing S and w, det(δ(wᵢ, s_j)) = δ(w, S).
   unit-minor : ∀ {d} (S : Vec (Fin k) d) (w : Vec (Fin k) d) → Increasing 0 S → Increasing 0 w →
@@ -211,8 +142,8 @@ cauchy-binet : ∀ {d} (rs : Vec (Row k) d) (B : Fin k → Row d) →
   D (rows-times rs B) ≈ box {m = k} {d = d} (λ S → increasing-weight S * (D (map B S) * D (map (restrict S) rs)))
 cauchy-binet {k = k} {d = d} rs B = begin
   D (rows-times rs B)
-    ≈⟨ expansion (product-multilinear B) rs ⟩
-  box {m = k} {d = d} (λ σ → term rs σ * D (rows-times (map I σ) B))
+    ≈⟨ product-expansion rs B ⟩
+  box {m = k} {d = d} (λ σ → term rs σ * D (map B σ))
     ≈⟨ box-cong {d = d} (λ σ → *-congˡ (units σ)) ⟩
   box {m = k} {d = d} (λ σ → term rs σ * Φ (map I σ))
     ≈⟨ expansion right-multilinear rs ⟨
@@ -233,11 +164,10 @@ cauchy-binet {k = k} {d = d} rs B = begin
     (Algebra.Alternating.alt-cong R {G = λ v → D (map (λ a → restrict S (I a)) v)} {H = Ψ S} (λ v → reflexive (P.cong D (map-∘ (restrict S) I v)))
       (alt-map (λ a → restrict S (I a)) (D-alternating d))) v
 
-  left : ∀ v → D (rows-times (map I v) B) ≈ ε v * D (map B (sort v))
-  left v = trans (product-expansion (map I v) B) (trans (pick v (λ τ → D (map B τ)))
-    (sort-alternating (alt-map B (D-alternating d)) v))
+  left : ∀ v → D (map B v) ≈ ε v * D (map B (sort v))
+  left = sort-alternating (alt-map B (D-alternating d))
 
-  units : ∀ v → D (rows-times (map I v) B) ≈ Φ (map I v)
+  units : ∀ v → D (map B v) ≈ Φ (map I v)
   units v with sort-classify v
   ... | inj₂ adj = trans (left v) (trans (*-congʳ (ε-repeated v adj)) (trans (zeroˡ _) (sym (trans
           (box-cong {d = d} (λ S → trans (*-congˡ (*-congˡ (trans (Ψ-sort S v) (trans (*-congʳ (ε-repeated v adj)) (zeroˡ _)))))
@@ -252,7 +182,7 @@ cauchy-binet {k = k} {d = d} rs B = begin
       ≈⟨ trans (*-congʳ (weight-one w incw)) (trans (*-identityˡ _) (*-comm _ _)) ⟩
     ε v * D (map B w)
       ≈⟨ left v ⟨
-    D (rows-times (map I v) B) ∎)
+    D (map B v) ∎)
     where
     w = sort v
     point : ∀ S → increasing-weight S * (D (map B S) * Ψ S v) ≈ term (map I w) S * (increasing-weight S * (D (map B S) * ε v))

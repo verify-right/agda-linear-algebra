@@ -37,7 +37,7 @@ open import Matrix.Base semiring using (I; Matrix)
 open import Matrix.Determinant.Sign R
 open import Matrix.Determinant R
 open import Matrix.Determinant.Transpose R using (det-transpose)
-open import Matrix.CauchyBinet R using (Multilinear; D-multilinear)
+open import Matrix.Determinant.Multilinear R using (Multilinear; D-multilinear; ml-respects)
 open import Ring.IntegerSolver R using (solve; _:=_; _:+_; _:*_; :-_)
 
 private
@@ -153,13 +153,8 @@ unit-first {n} rs z = begin
 ------------------------------------------------------------------------
 -- Block expansion along the first column
 
-private
-  term-cong′ : ∀ {d} (u v : Vec (Row k) d) → (∀ i l → lookup u i l ≈ lookup v i l) → ∀ σ → term u σ ≈ term v σ
-  term-cong′ [] [] _ [] = refl
-  term-cong′ (x ∷ u) (y ∷ v) e (a ∷ σ) = *-cong (e Fin.zero a) (term-cong′ u v (λ i → e (Fin.suc i)) σ)
-
 D-cong : ∀ {d} (u v : Vec (Row k) d) → (∀ i l → lookup u i l ≈ lookup v i l) → D u ≈ D v
-D-cong {d = d} u v e = box-cong {d = d} (λ σ → *-congˡ (term-cong′ u v e σ))
+D-cong = ml-respects D-multilinear
 
 private
   sheared-tabulate : ∀ {n} (x : Row k) (cs : Fin n → Carrier) (R : Fin n → Row k) →

@@ -12,8 +12,9 @@
 --   * closure: alternating functions are closed under pointwise ≈
 --     (`alt-cong`), +, scaling, finite
 --     sums (`alt-+`, `alt-scale`, `alt-sum`), products with symmetric
---     functions (`sym-alt`), and precomposition with a letter map
---     (`alt-map`).
+--     functions (`sym-alt`), precomposition with a letter map
+--     (`alt-map`), and fixing the last or first letters (`alt-prefix`,
+--     `alt-suffix`).
 -- Vanishing on equal adjacent letters, not only antisymmetry, is required:
 -- in characteristic 2 antisymmetry says nothing.
 -- Reference: S. Lang, Algebra, revised 3rd ed., Springer GTM 211, 2002,
@@ -24,9 +25,9 @@ module Algebra.Alternating {c ℓ} (R : CommutativeRing c ℓ) where
 
 open CommutativeRing R hiding (zero)
 open import Level using (Level; _⊔_)
-open import Data.Nat.Base using (ℕ; zero; suc)
+open import Data.Nat.Base as ℕ using (ℕ; zero; suc)
 open import Data.Fin.Base using (Fin)
-open import Data.Vec.Base using (Vec; []; _∷_; map)
+open import Data.Vec.Base using (Vec; []; _∷_; _++_; map)
 open import Data.Product.Base using (_×_; _,_; proj₁; proj₂)
 open import Data.Unit.Polymorphic.Base using (⊤; tt)
 open import Algebra.Properties.CommutativeMonoid.Sum +-commutativeMonoid using (sum; sum-cong-≋; ∑-distrib-+)
@@ -121,3 +122,13 @@ alt-map : ∀ {X : Set a} {Y : Set b} (f : X → Y) {d} {G : Vec Y d → Carrier
 alt-map f {zero} _ = tt
 alt-map f {suc zero} (_ , g) = tt , λ _ → tt
 alt-map f {suc (suc d)} ((gs , gz) , g) = ((λ x y v → gs (f x) (f y) (map f v)) , (λ x v → gz (f x) (map f v))) , λ x → alt-map f (g (f x))
+
+-- Fixing the last letters, or the first letters.
+alt-prefix : ∀ {X : Set a} {d e} {G : Vec X (d ℕ.+ e) → Carrier} → Alternating G → ∀ w → Alternating {d = d} (λ v → G (v ++ w))
+alt-prefix {d = zero} _ w = tt
+alt-prefix {d = suc zero} _ w = tt , λ _ → tt
+alt-prefix {d = suc (suc d)} ((gs , gz) , g) w = ((λ x y v → gs x y (v ++ w)) , (λ x v → gz x (v ++ w))) , λ x → alt-prefix {d = suc d} (g x) w
+
+alt-suffix : ∀ {X : Set a} {d e} {G : Vec X (d ℕ.+ e) → Carrier} → Alternating G → (v : Vec X d) → Alternating {d = e} (λ w → G (v ++ w))
+alt-suffix alt [] = alt
+alt-suffix (_ , g) (x ∷ v) = alt-suffix (g x) v

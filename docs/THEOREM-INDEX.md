@@ -7,6 +7,8 @@ Modules of `agda-linear-algebra` with the first line of each module header; the 
 | Statement | Module.name |
 |---|---|
 | det(AB) = det A · det B | `Matrix.Determinant.det-mul` |
+| G(AB) = det A · G(B) for alternating multilinear G; det is the only one with value 1 at I | `Matrix.Determinant.Multilinear.alternating-times`, `alternating-unique` |
+| det [P C; 0 S] = det P · det S | `Matrix.Determinant.BlockTriangular.det-ut` |
 | det(Aᵀ) = det A | `Matrix.Determinant.Transpose.det-transpose` |
 | Cauchy–Binet: det(AB) = Σ_S det(B_S) det(A^S) | `Matrix.CauchyBinet.cauchy-binet` |
 | Cauchy–Binet for arbitrary minors, rectangular A, B | `Matrix.Compound.minor-product` |

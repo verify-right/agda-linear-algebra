@@ -279,8 +279,11 @@ import LinearAlgebra.UnitTriangularInverse
 import Matrix.Block
 import Matrix.RingOperations
 import Matrix.Corner
+import Matrix.Determinant.Base
 import Matrix.Determinant.Block
+import Matrix.Determinant.BlockTriangular
 import Matrix.Determinant.Hom
+import Matrix.Determinant.Multilinear
 import Matrix.Determinant.Triangular
 import Matrix.Equivalence
 import Tensor.Amplification
