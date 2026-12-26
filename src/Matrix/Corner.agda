@@ -76,8 +76,7 @@ sweep-rows q A zero j = A zero j
 sweep-rows q A (suc i) j = A (suc i) j + q i * A zero j
 
 sweep-cols : ∀ {m n} → (Fin n → Carrier) → Matrix m (suc n) → Matrix m (suc n)
-sweep-cols q A i zero = A i zero
-sweep-cols q A i (suc j) = A i (suc j) + q j * A i zero
+sweep-cols q A = sweep-rows q (A ᵀ) ᵀ
 
 private
   -- Σ (xₗ + c·yₗ)·zₗ = Σ xₗzₗ + c·Σ yₗzₗ.
@@ -89,11 +88,6 @@ private
     sum (λ l → x l * z l) + sum (λ l → c * (y l * z l))
                                                ≈⟨ +-cong refl (*-distribˡ-sum {k} c _) ⟨
     sum (λ l → x l * z l) + c * sum (λ l → y l * z l) ∎
-
-  sum-shear′ : ∀ {k} c (x y z : Fin k → Carrier) →
-    sum (λ l → z l * (x l + c * y l)) ≈ sum (λ l → z l * x l) + c * sum (λ l → z l * y l)
-  sum-shear′ {k} c x y z = trans (sum-cong-≋ {k} (λ l → *-comm _ _))
-    (trans (sum-shear c x y z) (+-cong (sum-cong-≋ {k} (λ l → *-comm _ _)) (*-cong refl (sum-cong-≋ {k} (λ l → *-comm _ _)))))
 
   cancel : ∀ x y → (x + y) + - y ≈ x
   cancel x y = trans (+-assoc x y (- y)) (trans (+-cong refl (-‿inverseʳ y)) (+-identityʳ x))
@@ -124,26 +118,7 @@ sweep-row {m} q = record
     (trans (+-cong (neg-mul _ _) refl) (-‿inverseˡ _))) (+-identityʳ _))
 
 sweep-col : ∀ {n} → (Fin n → Carrier) → ColOp (suc n)
-sweep-col {n} q = record
-  { act = sweep-cols q ; act⁻¹ = sweep-cols (λ j → - q j)
-  ; act-cong = cong q ; act⁻¹-cong = cong (λ j → - q j)
-  ; natural = natural q ; natural⁻¹ = natural (λ j → - q j)
-  ; undo = λ A → undo q A ; redo = λ A → redo q A
-  }
-  where
-  cong : ∀ q {m} {A B : Matrix m (suc n)} → A ≋ B → sweep-cols q A ≋ sweep-cols q B
-  cong q e i zero = e i zero
-  cong q e i (suc j) = +-cong (e i (suc j)) (*-cong refl (e i zero))
-  natural : ∀ q {m k} (A : Matrix m k) (B : Matrix k (suc n)) → sweep-cols q (A · B) ≋ A · sweep-cols q B
-  natural q A B i zero = refl
-  natural q A B i (suc j) = sym (sum-shear′ (q j) (λ l → B l (suc j)) (λ l → B l zero) (A i))
-  undo : ∀ q {m} (A : Matrix m (suc n)) → sweep-cols (λ j → - q j) (sweep-cols q A) ≋ A
-  undo q A i zero = refl
-  undo q A i (suc j) = trans (+-cong refl (neg-mul _ _)) (cancel _ _)
-  redo : ∀ q {m} (A : Matrix m (suc n)) → sweep-cols q (sweep-cols (λ j → - q j) A) ≋ A
-  redo q A i zero = refl
-  redo q A i (suc j) = trans (+-assoc _ _ _) (trans (+-cong refl
-    (trans (+-cong (neg-mul _ _) refl) (-‿inverseˡ _))) (+-identityʳ _))
+sweep-col q = transpose-op (sweep-row q)
 
 -- row 0 ← row 0 + Σᵢ cᵢ·row (1+i).
 gather-rows : ∀ {m n} → (Fin m → Carrier) → Matrix (suc m) n → Matrix (suc m) n

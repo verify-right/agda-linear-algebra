@@ -16,6 +16,7 @@ open CommutativeRing R using (Carrier; _≈_; _*_; _+_; 0#; 1#; refl; sym; trans
   renaming (*-cong to *-cong)
 open import Matrix.Base semiring using (Matrix; sum; sum-cong-≋; _·_; _≋_; _ᵀ; ∑-comm; *-distribˡ-sum; *-distribʳ-sum; ≋-sym; ≋-trans; ≋-refl; ·-cong; ·-assoc)
 open import Algebra.FinSumSupport (CommutativeRing.+-monoid R) using () renaming (sum-zeros to sum-zeros′)
+open import Matrix.Transpose commutativeSemiring public using () renaming (·-transpose to transpose-mul)
 open import Matrix.Kronecker commutativeSemiring using (power; power-cong; _⊗_; ⊗-cong; transpose; mixed-product)
 open import LinearAlgebra.LevelTriangularPower R using (⊗level; powerLevel)
 open import Data.Nat.Base as ℕ using (ℕ; zero; suc; _<_; _≤_; _^_; _∸_)
@@ -73,9 +74,6 @@ power-vanishing {B} {H} {δ} {T} v (suc n) = ⊗-vanishing {B} {B ^ n} {H} {powe
 
 form : ∀ {m n} → Matrix m n → Matrix m 1 → Matrix n 1 → Carrier
 form A V U = (((V ᵀ) · A) · U) Fin.zero Fin.zero
-
-transpose-mul : ∀ {m k n} (A : Matrix m k) (B : Matrix k n) → (A · B) ᵀ ≋ B ᵀ · A ᵀ
-transpose-mul {k = k} A B i j = sum-cong-≋ {k} (λ l → *-comm _ _)
 
 -- Vᵀ (Jᵀ M J) U = (J V)ᵀ M (J U).
 form-factor : ∀ {q B} (J : Matrix q B) (M : Matrix q q) (H : Matrix B B) → Factor J M H → ∀ V U → form H V U ≈ form M (J · V) (J · U)

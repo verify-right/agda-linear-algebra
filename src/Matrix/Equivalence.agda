@@ -14,6 +14,7 @@ open import Data.Product.Base using (∃; _,_)
 import Relation.Binary.PropositionalEquality as E
 open import Matrix.Base semiring
 open import Matrix.Block R
+open import Matrix.Transpose commutativeSemiring using (·-transpose)
 
 record Invertible {n} (U : Matrix n n) : Set (r ⊔ ℓ) where
   field
@@ -66,6 +67,27 @@ record ColOp (n : ℕ) : Set (r ⊔ ℓ) where
     natural⁻¹ : ∀ {m k} (A : Matrix m k) (B : Matrix k n) → act⁻¹ (A · B) ≋ A · act⁻¹ B
     undo : ∀ {m} (A : Matrix m n) → act⁻¹ (act A) ≋ A
     redo : ∀ {m} (A : Matrix m n) → act (act⁻¹ A) ≋ A
+
+-- Transposition reverses products, so a row operation on Aᵀ is a column
+-- operation on A.
+transpose-op : ∀ {n} → RowOp n → ColOp n
+transpose-op O = record
+  { act = λ A → act (A ᵀ) ᵀ ; act⁻¹ = λ A → act⁻¹ (A ᵀ) ᵀ
+  ; act-cong = λ e i j → act-cong (λ k l → e l k) j i
+  ; act⁻¹-cong = λ e i j → act⁻¹-cong (λ k l → e l k) j i
+  ; natural = reverse act-cong natural
+  ; natural⁻¹ = reverse act⁻¹-cong natural⁻¹
+  ; undo = λ A i j → undo (A ᵀ) j i
+  ; redo = λ A i j → redo (A ᵀ) j i
+  }
+  where
+  open RowOp O
+  reverse : ∀ {n} {f : ∀ {k} → Matrix n k → Matrix n k} →
+    (∀ {k} {A B : Matrix n k} → A ≋ B → f A ≋ f B) →
+    (∀ {k l} (A : Matrix n k) (B : Matrix k l) → f (A · B) ≋ f A · B) →
+    ∀ {m k} (A : Matrix m k) (B : Matrix k n) → f ((A · B) ᵀ) ᵀ ≋ A · f (B ᵀ) ᵀ
+  reverse {f = f} f-cong f-natural A B i j =
+    trans (f-cong (·-transpose A B) j i) (trans (f-natural (B ᵀ) (A ᵀ) j i) (sym (·-transpose A (f (B ᵀ) ᵀ) j i)))
 
 module _ {m} (O : RowOp m) where
   open RowOp O
@@ -229,13 +251,7 @@ block-row P {p} {q} p≢q = record
   }
 
 block-col : ∀ {n} (P : Pair) {p q : Fin n} → p E.≢ q → ColOp n
-block-col P {p} {q} p≢q = record
-  { act = cols (forward P) p q ; act⁻¹ = cols (backward P) p q
-  ; act-cong = cols-cong (forward P) p q ; act⁻¹-cong = cols-cong (backward P) p q
-  ; natural = cols-natural (forward P) p q ; natural⁻¹ = cols-natural (backward P) p q
-  ; undo = cols-inverse (backward P) (forward P) p≢q (back-forth P)
-  ; redo = cols-inverse (forward P) (backward P) p≢q (forth-back P)
-  }
+block-col P p≢q = transpose-op (block-row P p≢q)
 
 record Unit : Set (r ⊔ ℓ) where
   field
@@ -254,13 +270,7 @@ scale-row u p = record
   }
 
 scale-col : ∀ {n} (u : Unit) (p : Fin n) → ColOp n
-scale-col u p = record
-  { act = scale-cols (unit u) p ; act⁻¹ = scale-cols (unit⁻¹ u) p
-  ; act-cong = scale-cols-cong (unit u) p ; act⁻¹-cong = scale-cols-cong (unit⁻¹ u) p
-  ; natural = scale-cols-natural (unit u) p ; natural⁻¹ = scale-cols-natural (unit⁻¹ u) p
-  ; undo = scale-cols-inverse (unit u) (unit⁻¹ u) p (unit-left u)
-  ; redo = scale-cols-inverse (unit⁻¹ u) (unit u) p (unit-right u)
-  }
+scale-col u p = transpose-op (scale-row u p)
 
 -- The row lattice: x is an integral combination cᵀA of the rows of A.
 RowSpan : ∀ {m n} → Matrix m n → (Fin n → Carrier) → Set (r ⊔ ℓ)
