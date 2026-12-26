@@ -10,6 +10,7 @@
 open import Algebra.Bundles using (CommutativeRing)
 module Matrix.SeriesExpansion {c ℓ} (K : CommutativeRing c ℓ) where
 
+open import Fin.Elimination using (*-elim)
 open import Data.Nat.Base as ℕ using (ℕ)
 open import Data.Fin.Base using (Fin; toℕ; combine; remQuot)
 open import Data.Fin.Properties using (remQuot-combine; combine-remQuot; toℕ<n)
@@ -111,6 +112,4 @@ module _ (N : ℕ) where
       diag (no na) = trans (tm-one-off (toℕ a) (toℕ b) (λ e → na (toℕ-injective e))) (sym (IK.I-off a b na))
 
   expand-I : ∀ {m} → expand (MR.I {m}) MK.≋ MK.I
-  expand-I {m} p q =
-    PE.subst₂ (λ x y → expand (MR.I {m}) x y ≈ MK.I x y) (combine-remQuot {m} N p) (combine-remQuot {m} N q)
-      (expand-I-combine (proj₁ (remQuot {m} N p)) (proj₁ (remQuot {m} N q)) (proj₂ (remQuot {m} N p)) (proj₂ (remQuot {m} N q)))
+  expand-I {m} = *-elim m N _ λ i a → *-elim m N _ λ j b → expand-I-combine i j a b

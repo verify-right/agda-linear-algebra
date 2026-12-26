@@ -20,6 +20,7 @@ module Semilinear.Tensor {c ℓ} (R : CommutativeRing c ℓ)
   (σ : CommutativeRing.Carrier R → CommutativeRing.Carrier R)
   (hom : IsRingHomomorphism (CommutativeRing.rawRing R) (CommutativeRing.rawRing R) σ) where
 
+open import Fin.Elimination using (+-elim)
 open import Data.Nat.Base as ℕ using (ℕ; zero; suc)
 open import Data.Fin.Base using (Fin; combine; splitAt; _↑ˡ_; _↑ʳ_)
 open import Data.Fin.Properties using (splitAt-↑ˡ; splitAt-↑ʳ)
@@ -95,10 +96,7 @@ _⊕_ : Matrix m n → Matrix p q → Matrix (m ℕ.+ p) (n ℕ.+ q)
 -- Every index of Fin (m + p) is of one of the two forms.
 split-elim : ∀ {r} m {p} (P′ : Fin (m ℕ.+ p) → Set r) →
   (∀ i → P′ (i ↑ˡ p)) → (∀ k → P′ (m ↑ʳ k)) → ∀ x → P′ x
-split-elim zero P′ f g x = g x
-split-elim (suc m) P′ f g Fin.zero = f Fin.zero
-split-elim (suc m) {p} P′ f g (Fin.suc x) =
-  split-elim m (λ z → P′ (Fin.suc z)) (λ i → f (Fin.suc i)) (λ k → g k) x
+split-elim = +-elim
 
 ⊕-· : ∀ {k r} (A : Matrix m n) (B : Matrix p q) (C : Matrix n k) (D : Matrix q r) →
   (A ⊕ B) · (C ⊕ D) ≋ (A · C) ⊕ (B · D)

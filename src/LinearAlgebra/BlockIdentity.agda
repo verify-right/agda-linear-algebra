@@ -5,6 +5,7 @@
 -- into four blocks (`stack-cat-LL`, …). `Id-LL`, `Id-RR` and `Id-LR`, `Id-RL` give the blocks of I_{a+b}.
 -- `block-cases` reduces a statement about all i, j : Fin (a+b) to the four block statements.
 open import Algebra.Structures using (IsCommutativeRing)
+open import Fin.Elimination using (+-elim)
 open import Data.Nat.Base using (ℕ)
 open import Data.Fin.Base using (Fin)
 open import Data.Product.Base using (∃)
@@ -17,14 +18,14 @@ module LinearAlgebra.BlockIdentity {q : ℕ}
 
 open import Data.Nat.Base using (_+_)
 import Data.Nat.Properties as NP
-open import Data.Fin.Base as Fin using (Fin; _↑ˡ_; _↑ʳ_; splitAt; join; toℕ)
+open import Data.Fin.Base as Fin using (Fin; _↑ˡ_; _↑ʳ_; splitAt; toℕ)
 import Data.Fin.Properties as FP
 open import Data.Fin.Properties using (_≟_)
-open import Data.Sum.Base using (_⊎_; inj₁; inj₂; [_,_])
+open import Data.Sum.Base using (_⊎_; [_,_])
 open import Data.Empty using (⊥; ⊥-elim)
 open import Data.Bool.Base using (if_then_else_)
 open import Relation.Nullary using (does; yes; no)
-open import Relation.Binary.PropositionalEquality using (refl; sym; trans; cong; subst)
+open import Relation.Binary.PropositionalEquality using (refl; sym; trans; cong)
 open import Algebra.Bundles using (CommutativeRing)
 open import LinearAlgebra.Elimination isField _≟_ inverse using (Matrix; Field)
 open import LinearAlgebra.RankTranspose isField inverse nontrivial using (Id)
@@ -62,11 +63,7 @@ Id-RL {a} {b} i j with (a ↑ʳ i) ≟ (j ↑ˡ b)
 
 -- Every index of Fin (a + b) is in the left or the right block.
 block-cases : ∀ {a b} (P : Fin (a + b) → Set) → (∀ i → P (i ↑ˡ b)) → (∀ j → P (a ↑ʳ j)) → ∀ k → P k
-block-cases {a} {b} P l r k = subst P (FP.join-splitAt a b k) (go (splitAt a k))
-  where
-  go : ∀ s → P (join a b s)
-  go (inj₁ i) = l i
-  go (inj₂ j) = r j
+block-cases {a} = +-elim a
 
 -- Rows U / W against columns A | B.
 open import LinearAlgebra.ImageCount isField inverse nontrivial using (_∙_)

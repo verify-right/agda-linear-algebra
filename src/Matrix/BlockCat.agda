@@ -14,19 +14,16 @@ open Semiring R using (Carrier; _≈_; _+_; _*_; 0#; refl; sym; trans; +-cong; +
 open import Matrix.Base R using (Matrix; sum; sum-cong-≋; sum-zero; _·_; _≋_)
 open import Freyd.Cokernel R using (sum-split)
 open import Freyd.Presentation R using (_⊞_)
+open import Fin.Elimination using (+-elim)
 open import Data.Nat.Base as ℕ using (ℕ)
-open import Data.Fin.Base using (Fin; _↑ˡ_; _↑ʳ_; splitAt; join)
+open import Data.Fin.Base using (Fin; _↑ˡ_; _↑ʳ_; splitAt)
 import Data.Fin.Properties as FP
-open import Data.Sum.Base using (inj₁; inj₂; [_,_])
+open import Data.Sum.Base using ([_,_])
 import Relation.Binary.PropositionalEquality as P
 
 -- Case analysis on an index of Fin (p + q).
 fin-cases : ∀ {a} p q (P′ : Fin (p ℕ.+ q) → Set a) → (∀ m → P′ (m ↑ˡ q)) → (∀ m → P′ (p ↑ʳ m)) → ∀ l → P′ l
-fin-cases p q P′ hl hr l = P.subst P′ (FP.join-splitAt p q l) (go (splitAt p l))
-  where
-  go : ∀ s → P′ (join p q s)
-  go (inj₁ m) = hl m
-  go (inj₂ m) = hr m
+fin-cases p q = +-elim p
 
 vcat : ∀ {p q n} → Matrix p n → Matrix q n → Matrix (p ℕ.+ q) n
 vcat {p} A B i j = [ (λ k → A k j) , (λ k → B k j) ] (splitAt p i)

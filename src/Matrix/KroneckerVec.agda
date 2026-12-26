@@ -19,10 +19,11 @@ open import Algebra.Bundles using (CommutativeSemiring)
 module Matrix.KroneckerVec {c ℓ} (R : CommutativeSemiring c ℓ) where
 
 open CommutativeSemiring R hiding (zero)
+open import Fin.Elimination using (*-elim)
 open import Data.Nat.Base as ℕ using (ℕ)
 open import Data.Fin.Base using (Fin; combine; remQuot)
 open import Data.Fin.Properties using (remQuot-combine; combine-remQuot)
-open import Data.Product.Base using (_×_; _,_; proj₁; proj₂; uncurry)
+open import Data.Product.Base using (_×_; _,_; uncurry)
 import Relation.Binary.PropositionalEquality as P
 open P using (_≡_)
 open import Relation.Binary.Reasoning.Setoid setoid
@@ -61,9 +62,7 @@ vec-unvec {m} {n} v x = reflexive (P.cong v (combine-remQuot {n} m x))
 -- Entrywise claims about vectors over Fin (n * m) reduce to pairs.
 by-pairs-vec : ∀ {n m} {u v : Vector (n ℕ.* m)} →
   (∀ j i → u (combine j i) ≈ v (combine j i)) → u ≐ v
-by-pairs-vec {n} {m} {u} {v} h x =
-  P.subst (λ x → u x ≈ v x) (combine-remQuot {n} m x)
-    (h (proj₁ (remQuot {n} m x)) (proj₂ (remQuot {n} m x)))
+by-pairs-vec {n} {m} = *-elim n m _
 
 kronecker-mulVec-vec : ∀ {l m n p} (A : Matrix l m) (X : Matrix m n) (B : Matrix p n) →
   mulVec (B ⊗ A) (vec X) ≐ vec (A · X · B ᵀ)

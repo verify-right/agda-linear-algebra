@@ -24,10 +24,11 @@ open import Algebra.Bundles using (CommutativeSemiring)
 module Matrix.Kronecker {c ℓ} (R : CommutativeSemiring c ℓ) where
 
 open CommutativeSemiring R hiding (zero)
+open import Fin.Elimination using (*-elim)
 open import Data.Nat.Base as ℕ using (ℕ; _^_)
 open import Data.Fin.Base using (Fin; zero; suc; combine; remQuot; _↑ˡ_; _↑ʳ_)
-open import Data.Fin.Properties using (remQuot-combine; combine-remQuot)
-open import Data.Product.Base using (_×_; _,_; proj₁; proj₂)
+open import Data.Fin.Properties using (remQuot-combine)
+open import Data.Product.Base using (_×_; _,_)
 open import Function.Base using (_∘_)
 import Relation.Binary.PropositionalEquality as P
 open P using (_≡_)
@@ -78,9 +79,7 @@ entry {p = p} {q} A B i j k l =
 -- pairs of indices.
 by-pairs : ∀ {m n p q} {M N : Matrix (m ℕ.* p) (n ℕ.* q)} →
   (∀ i j k l → M (combine i k) (combine j l) ≈ N (combine i k) (combine j l)) → M ≋ N
-by-pairs {m} {n} {p} {q} {M} {N} h x y =
-  P.subst₂ (λ x y → M x y ≈ N x y) (combine-remQuot {m} p x) (combine-remQuot {n} q y)
-    (h (proj₁ (remQuot {m} p x)) (proj₁ (remQuot {n} q y)) (proj₂ (remQuot {m} p x)) (proj₂ (remQuot {n} q y)))
+by-pairs {m} {n} {p} {q} h = *-elim m p _ λ i k → *-elim n q _ λ j l → h i j k l
 
 mixed-product : ∀ {m n o p q r} (A : Matrix m n) (B : Matrix p q) (C : Matrix n o) (D : Matrix q r) →
   (A ⊗ B) · (C ⊗ D) ≋ (A · C) ⊗ (B · D)
