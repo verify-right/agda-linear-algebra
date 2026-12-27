@@ -33,16 +33,10 @@ open import Fin.Elimination using (*-elim)
 open import Relation.Binary.PropositionalEquality as P using (_≡_)
 open import Matrix.Category R using (category)
 open import Matrix.Kronecker R
+open import Matrix.Resize semiring public using (resize; resize-cong)
 import Shape.Category as Category
 import Shape.Tambara as Tambara
 import Shape.Tensor as Tensor
-
--- A matrix read along equalities of its sizes.
-resize : ∀ {m m′ n n′} → .(m ≡ m′) → .(n ≡ n′) → Matrix m′ n′ → Matrix m n
-resize p q A i j = A (cast p i) (cast q j)
-
-resize-cong : ∀ {m m′ n n′} .(p : m ≡ m′) .(q : n ≡ n′) {A B : Matrix m′ n′} → A ≋ B → resize p q A ≋ resize p q B
-resize-cong p q e i j = e _ _
 
 ------------------------------------------------------------------------
 -- Indices
