@@ -341,3 +341,5 @@ import Semilinear.Matrix
 import Semilinear.Tensor
 import Semilinear.Cocycle
 import Semilinear.CocycleF4
+import Matrix.Category
+import Tensor.Presheaf
