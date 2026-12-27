@@ -344,3 +344,17 @@ import Semilinear.Cocycle
 import Semilinear.CocycleF4
 import Matrix.Category
 import Tensor.Presheaf
+import NumberTheory.PowerDivides
+import NumberTheory.CoprimeSquare
+import NumberTheory.PythagoreanTriple
+import NumberTheory.PythagoreanTripleExample
+import NumberTheory.GaussianDivision
+import NumberTheory.GaussianDivisionExample
+import NumberTheory.GaussianGCD
+import NumberTheory.GaussianGCDExample
+import NumberTheory.EisensteinDivision
+import NumberTheory.EisensteinDivisionExample
+import NumberTheory.EisensteinGCD
+import NumberTheory.EisensteinGCDExample
+import Ring.QuadraticExtension
+import Ring.QuadraticExtensionExample
