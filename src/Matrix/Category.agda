@@ -13,7 +13,8 @@
 -- Commutativity of the product is used only through Probability.Weights.
 -- References: T. Altenkirch, J. Chapman, T. Uustalu, Monads need not be
 -- endofunctors, 2015, https://doi.org/10.2168/LMCS-11(1:3)2015, for vectors as a
--- relative monad; E. Riehl, The Yoneda lemma in the category of matrices, 2020,
+-- relative monad (Example 1.1) with matrices as Kleisli category (Example 2.13);
+-- E. Riehl, The Yoneda lemma in the category of matrices, 2020,
 -- http://www.math.jhu.edu/~eriehl/matrices.pdf, for natural-row.
 open import Algebra.Bundles using (CommutativeSemiring)
 
