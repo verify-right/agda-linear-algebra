@@ -26,14 +26,7 @@ open import Ring.IntegerSolver R using (solve; _:=_; _:*_)
 open import Relation.Binary.PropositionalEquality as ≡ using (_≡_)
 open import Shape.Category using (IsPresheaf; IsFunctorial; restrict)
 open import Tensor.Finite commutativeSemiring
-
-presheaf : IsPresheaf {Hom = Maps} {X = Tensor} _≋ᵐ_ (λ {ds} → idMaps ds) _⊙_ _≈ᵗ_ act
-presheaf = record
-  { isEquivalence = record { refl = λ _ → refl ; sym = λ e i → sym (e i) ; trans = λ e e′ i → trans (e i) (e′ i) }
-  ; act-cong = act-cong
-  ; act-id   = act-id _
-  ; act-⨾    = act-comp
-  }
+open import Tensor.RestrictionCategory commutativeSemiring public using (presheaf)
 
 -- The same matrix on each of d legs.
 diag : ∀ {a b} d → Matrix a b → Maps (replicate d a) (replicate d b)

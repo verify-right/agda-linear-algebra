@@ -347,6 +347,7 @@ import Semilinear.Cocycle
 import Semilinear.CocycleF4
 import Matrix.Category
 import Tensor.Presheaf
+import Tensor.RestrictionCategory
 import NumberTheory.PowerDivides
 import NumberTheory.CoprimeSquare
 import NumberTheory.PythagoreanTriple
