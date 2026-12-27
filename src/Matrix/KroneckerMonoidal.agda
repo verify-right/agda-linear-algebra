@@ -11,6 +11,7 @@
 --   unitˡ      I ⊗ A = A
 --   unitʳ      A ⊗ I = A
 --   swap       A ⊗ B = B ⊗ A
+--   exchange   (A ⊗ I) · (I ⊗ B) = (I ⊗ B) · (A ⊗ I)
 --   power-+    the Kronecker power of j + k is the product of the powers of j and k
 --   tensor     the Kronecker product is a tensor product on the category of matrices
 --   strength   A ↦ I ⊗ A is natural and respects I and products of sizes
@@ -168,3 +169,7 @@ strength = Tensor.tensor-strength category tensor
 -- A ⊗ B = (A ⊗ I) · (I ⊗ B).
 split : ∀ {m m′ n n′} (A : Matrix m m′) (B : Matrix n n′) → A ⊗ B ≋ (A ⊗ I {n}) · (I {m′} ⊗ B)
 split = Tensor.split category tensor
+
+-- A ⊗ I and I ⊗ B commute.
+exchange : ∀ {m m′ n n′} (A : Matrix m m′) (B : Matrix n n′) → (A ⊗ I {n}) · (I {m′} ⊗ B) ≋ (I {m} ⊗ B) · (A ⊗ I {n′})
+exchange = Tensor.exchange category tensor
