@@ -17,6 +17,7 @@ module Counting.WeightedFinite {c ℓ} (M : CommutativeMonoid c ℓ) where
 
 open CommutativeMonoid M renaming (Carrier to C)
 open import Algebra.Properties.CommutativeMonoid.Sum M using (sum; sum-permute; sum-cong-≋)
+open import Algebra.FinSumBlocks monoid using (sum-+; sum-*)
 open import Data.Nat.Base as ℕ using (ℕ; zero; suc; _+_; _*_)
 open import Data.Fin.Base as F using (Fin; _↑ˡ_; _↑ʳ_; combine; remQuot)
 open import Data.Fin.Properties using (*↔×; remQuot-combine)
@@ -57,12 +58,10 @@ bijection E E′ φ F = enumeration-independent E′ (transport E φ) F
 -- Index arithmetic.
 
 sum-↑ : ∀ a b (f : Fin (a + b) → C) → sum {a + b} f ≈ sum {a} (λ i → f (i ↑ˡ b)) ∙ sum {b} (λ j → f (a ↑ʳ j))
-sum-↑ zero b f = sym (identityˡ _)
-sum-↑ (suc a) b f = trans (∙-congˡ (sum-↑ a b (λ k → f (F.suc k)))) (sym (assoc (f F.zero) _ _))
+sum-↑ = sum-+
 
 sum-combine : ∀ m n (f : Fin (m * n) → C) → sum {m * n} f ≈ sum {m} (λ i → sum {n} (λ j → f (combine i j)))
-sum-combine zero n f = refl
-sum-combine (suc m) n f = trans (sum-↑ n (m * n) f) (∙-congˡ (sum-combine m n (λ k → f (n ↑ʳ k))))
+sum-combine = sum-*
 
 ------------------------------------------------------------------------
 -- Vectors over a finite alphabet.

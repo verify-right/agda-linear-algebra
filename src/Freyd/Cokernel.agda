@@ -6,6 +6,7 @@ open import Algebra.Bundles using (Semiring)
 module Freyd.Cokernel {c ℓ} (R : Semiring c ℓ) where
 
 open Semiring R using (Carrier; _≈_; _+_; _*_; 0#; 1#; refl; sym; trans; +-cong; +-identityˡ; +-identityʳ; +-assoc; zeroˡ; *-identityˡ)
+open import Algebra.FinSumBlocks (Semiring.+-monoid R) using (sum-+)
 open import Matrix.Base R using (Matrix; sum; sum-cong-≋; sum-zero; _·_; _≋_; I; ≋-refl; ≋-trans; ≋-sym; delta-left; ·-identityʳ)
 open import Freyd.Presentation R using (Obj; obj; Map; map)
 open Obj
@@ -18,8 +19,7 @@ import Relation.Binary.PropositionalEquality as ≡
 
 -- Σ over a concatenated index set splits.
 sum-split : ∀ p q (f : Fin (p ℕ.+ q) → Carrier) → sum {p ℕ.+ q} f ≈ sum {p} (λ i → f (i ↑ˡ q)) + sum {q} (λ j → f (p ↑ʳ j))
-sum-split zero q f = sym (+-identityˡ _)
-sum-split (suc p) q f = trans (+-cong refl (sum-split p q (λ k → f (suc k)))) (sym (+-assoc _ _ _))
+sum-split = sum-+
 
 -- Vertical stacking.
 stack : ∀ {p q g} → Matrix p g → Matrix q g → Matrix (p ℕ.+ q) g

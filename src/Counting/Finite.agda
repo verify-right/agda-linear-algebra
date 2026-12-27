@@ -16,7 +16,7 @@ module Counting.Finite where
 
 open import Data.Bool.Base using (Bool; true; false; if_then_else_)
 open import Data.Nat.Base using (ℕ; _^_)
-open import Data.Nat.Properties using (+-0-commutativeMonoid)
+open import Data.Nat.Properties using (+-0-commutativeMonoid; +-0-monoid)
 open import Data.Fin.Base using (Fin)
 open import Data.Fin.Permutation using (permutation; _⟨$⟩ʳ_)
 open import Data.Vec.Base using (Vec)
@@ -24,7 +24,6 @@ open import Function.Bundles using (_↔_; Inverse)
 open import Function.Properties.Inverse using (↔-trans)
 open import Data.Vec.Base using ([]; _∷_)
 open import Data.Nat.Base using (zero; suc; _+_; _*_)
-open import Data.Nat.Properties using (+-assoc)
 import Data.Fin.Base as F
 open import Data.Fin.Base using (_↑ˡ_; _↑ʳ_; combine)
 open import Data.Fin.Properties using (*↔×; remQuot-combine)
@@ -34,6 +33,7 @@ open import Relation.Nullary using (Dec; yes; no; does)
 open import Relation.Unary using (Pred; Decidable)
 open import Relation.Binary.PropositionalEquality
 open import Data.Empty using (⊥-elim)
+open import Algebra.FinSumBlocks +-0-monoid using (sum-*)
 open import Algebra.Properties.CommutativeMonoid.Sum +-0-commutativeMonoid using (sum; sum-permute; sum-cong-≋)
 
 record Finite (X : Set) : Set where
@@ -88,16 +88,9 @@ vectors N (suc n) = record { size = N * size V ; enumerate = ↔-trans *↔× (m
   uncons-cons : ∀ p → uncons (cons p) ≡ p
   uncons-cons (x , i) = cong (x ,_) (strictlyInverseʳ V i)
 
-private
-  -- Σ_{k < a+b} f k = Σ_{i<a} f(i ↑ˡ b) + Σ_{j<b} f(a ↑ʳ j).
-  sum-↑ : ∀ a b (f : Fin (a + b) → ℕ) → sum {a + b} f ≡ sum {a} (λ i → f (i ↑ˡ b)) + sum {b} (λ j → f (a ↑ʳ j))
-  sum-↑ zero b f = refl
-  sum-↑ (suc a) b f = trans (cong (f F.zero +_) (sum-↑ a b (λ k → f (F.suc k)))) (sym (+-assoc (f F.zero) _ _))
-
 -- Σ_{k < m·n} f k = Σ_{i<m} Σ_{j<n} f(combine i j).
 sum-combine : ∀ m n (f : Fin (m * n) → ℕ) → sum {m * n} f ≡ sum {m} (λ i → sum {n} (λ j → f (combine i j)))
-sum-combine zero n f = refl
-sum-combine (suc m) n f = trans (sum-↑ n (m * n) f) (cong (sum {n} (λ j → f (j ↑ˡ m * n)) +_) (sum-combine m n (λ k → f (n ↑ʳ k))))
+sum-combine = sum-*
 
 count-cons : ∀ N n {p} {P : Pred (Vec (Fin N) (suc n)) p} (P? : Decidable P) →
   count (vectors N (suc n)) P? ≡ sum {N} (λ x → count (vectors N n) (λ w → P? (x ∷ w)))

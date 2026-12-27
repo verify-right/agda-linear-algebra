@@ -33,6 +33,8 @@ open import Function.Base using (_∘_)
 import Relation.Binary.PropositionalEquality as P
 open P using (_≡_)
 open import Relation.Binary.Reasoning.Setoid setoid
+open import Algebra.FinSumBlocks +-monoid using (sum-+; sum-*)
+open import Matrix.IdentityBlocks semiring using (I-ll; I-lr; I-rl; I-rr)
 open import Matrix.Base semiring public
 open import Matrix.Trace R public using (tr)
 
@@ -41,18 +43,11 @@ open import Matrix.Trace R public using (tr)
 
 sum-↑ : ∀ m {n} (f : Fin (m ℕ.+ n) → Carrier) →
   sum f ≈ sum {m} (λ i → f (i ↑ˡ n)) + sum {n} (λ j → f (m ↑ʳ j))
-sum-↑ ℕ.zero f = sym (+-identityˡ _)
-sum-↑ (ℕ.suc m) f = trans (+-cong refl (sum-↑ m (f ∘ suc))) (sym (+-assoc _ _ _))
+sum-↑ m {n} = sum-+ m n
 
 sum-combine : ∀ m {n} (f : Fin (m ℕ.* n) → Carrier) →
   sum f ≈ sum {m} (λ i → sum {n} (λ j → f (combine i j)))
-sum-combine ℕ.zero f = refl
-sum-combine (ℕ.suc m) {n} f = begin
-  sum f
-    ≈⟨ sum-↑ n f ⟩
-  sum {n} (λ j → f (j ↑ˡ (m ℕ.* n))) + sum {m ℕ.* n} (λ x → f (n ↑ʳ x))
-    ≈⟨ +-cong refl (sum-combine m (λ x → f (n ↑ʳ x))) ⟩
-  sum {ℕ.suc m} (λ i → sum {n} (λ j → f (combine i j)))  ∎
+sum-combine m {n} = sum-* m n
 
 -- (Σ f)(Σ g) = Σ_i Σ_j f i · g j.
 sum-product : ∀ {m n} (f : Fin m → Carrier) (g : Fin n → Carrier) →
@@ -109,31 +104,11 @@ mixed-product {m} {n} {o} {p} {q} {r} A B C D = by-pairs {m} {o} {p} {r} λ i j 
 ------------------------------------------------------------------------
 -- Identity
 
--- I on Fin (m + n) splits into blocks.
-private
-  I-ˡˡ : ∀ {m} n (a b : Fin m) → I (a ↑ˡ n) (b ↑ˡ n) ≡ I a b
-  I-ˡˡ n zero zero = P.refl
-  I-ˡˡ n zero (suc b) = P.refl
-  I-ˡˡ n (suc a) zero = P.refl
-  I-ˡˡ n (suc a) (suc b) = I-ˡˡ n a b
-
-  I-ʳʳ : ∀ m {n} (a b : Fin n) → I (m ↑ʳ a) (m ↑ʳ b) ≡ I a b
-  I-ʳʳ ℕ.zero a b = P.refl
-  I-ʳʳ (ℕ.suc m) a b = I-ʳʳ m a b
-
-  I-ˡʳ : ∀ {m n} (a : Fin m) (b : Fin n) → I (a ↑ˡ n) (m ↑ʳ b) ≡ 0#
-  I-ˡʳ zero b = P.refl
-  I-ˡʳ (suc a) b = I-ˡʳ a b
-
-  I-ʳˡ : ∀ {m n} (a : Fin n) (b : Fin m) → I (m ↑ʳ a) (b ↑ˡ n) ≡ 0#
-  I-ʳˡ a zero = P.refl
-  I-ʳˡ a (suc b) = I-ʳˡ a b
-
 I-combine : ∀ {m p} (i j : Fin m) (k l : Fin p) → I (combine i k) (combine j l) ≈ I i j * I k l
-I-combine {ℕ.suc m} {p} zero zero k l = trans (reflexive (I-ˡˡ (m ℕ.* p) k l)) (sym (*-identityˡ _))
-I-combine {ℕ.suc m} {p} zero (suc j) k l = trans (reflexive (I-ˡʳ k (combine j l))) (sym (zeroˡ _))
-I-combine {ℕ.suc m} {p} (suc i) zero k l = trans (reflexive (I-ʳˡ (combine i k) l)) (sym (zeroˡ _))
-I-combine {ℕ.suc m} {p} (suc i) (suc j) k l = trans (reflexive (I-ʳʳ p (combine i k) (combine j l))) (I-combine i j k l)
+I-combine {ℕ.suc m} {p} zero zero k l = trans (I-ll (m ℕ.* p) k l) (sym (*-identityˡ _))
+I-combine {ℕ.suc m} {p} zero (suc j) k l = trans (I-lr (m ℕ.* p) k (combine j l)) (sym (zeroˡ _))
+I-combine {ℕ.suc m} {p} (suc i) zero k l = trans (I-rl (m ℕ.* p) l (combine i k)) (sym (zeroˡ _))
+I-combine {ℕ.suc m} {p} (suc i) (suc j) k l = trans (I-rr p (combine i k) (combine j l)) (I-combine i j k l)
 
 identity : ∀ {m p} → I {m} ⊗ I {p} ≋ I
 identity {m} {p} = by-pairs {m} {m} {p} {p} λ i j k l → trans (reflexive (entry I I i j k l)) (sym (I-combine i j k l))
