@@ -71,3 +71,8 @@ module _ {n} (σ : Fin n → Fin n) (inj : ∀ {i j} → σ i P.≡ σ j → i P
     where
     shuffle : ∀ x y z → x * y * z ≈ (x * z) * y
     shuffle x y z = trans (*-assoc x y z) (trans (*-congˡ (*-comm y z)) (sym (*-assoc x z y)))
+
+-- The same for an injective renaming between index types whose sizes are only propositionally equal.
+det-rename : ∀ {p q} → p P.≡ q → (σ : Fin p → Fin q) → (∀ {i j} → σ i P.≡ σ j → i P.≡ j) →
+  (M : Matrix q q) → det (λ i j → M (σ i) (σ j)) ≈ det M
+det-rename P.refl = det-reindex

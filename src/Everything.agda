@@ -124,6 +124,7 @@ import Matrix.Determinant
 import Matrix.Determinant.Sign
 import Matrix.Determinant.Transpose
 import Matrix.Kronecker
+import Matrix.KroneckerMonoidal
 import Matrix.Commutation
 import Matrix.TracePairing
 import Matrix.KroneckerVec
