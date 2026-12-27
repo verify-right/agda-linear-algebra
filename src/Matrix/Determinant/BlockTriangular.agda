@@ -25,6 +25,7 @@ open import Data.Sum.Base using (inj₁; inj₂)
 import Relation.Binary.PropositionalEquality as P
 open import Relation.Binary.Reasoning.Setoid setoid
 open import Matrix.Base semiring using (Matrix; _·_; _≋_; I; ·-identityʳ; sum-cong-≋; sum-zero)
+open import Matrix.Identity semiring using (I-sym)
 open import Matrix.BlockCat semiring using (vcat; hcat; fin-cases; vcat-↑ˡ; vcat-↑ʳ; hcat-↑ˡ; hcat-↑ʳ; ·-hcat; vcat-cong; hcat-cong)
 open import Matrix.IdentityBlocks semiring using (I-off; I-same)
 open import Matrix.Determinant R using (det; det-cong)
@@ -45,10 +46,7 @@ ut {k} {n} P C S = vcat (hcat P C) (hcat (Z {n} {k}) S)
 
 private
   I-swap : ∀ {k} (i j : Fin k) → I i j ≈ I j i
-  I-swap zero zero = refl
-  I-swap zero (suc j) = refl
-  I-swap (suc i) zero = refl
-  I-swap (suc i) (suc j) = I-swap i j
+  I-swap i j = reflexive (I-sym i j)
 
   -- [A B; C D]ᵀ = [Aᵀ Cᵀ; Bᵀ Dᵀ]
   block-transpose : ∀ {k n} (A : Matrix k k) (B : Matrix k n) (C : Matrix n k) (D : Matrix n n) i j →

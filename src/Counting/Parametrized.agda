@@ -27,27 +27,16 @@ open import Data.Product.Base using (_×_; _,_; proj₁; proj₂)
 open import Data.Empty using (⊥-elim)
 open import Function.Bundles using (Inverse)
 open import Algebra.Properties.CommutativeMonoid.Sum ℕP.+-0-commutativeMonoid using (sum; sum-cong-≋; ∑-comm)
+open import Probability.FibreSum ℕP.+-*-commutativeSemiring using (pointˡ)
 open import Counting.Finite using (Finite; size; to; from; strictlyInverseˡ; strictlyInverseʳ; count; indicator)
 
 private
   ind : Bool → ℕ
   ind = indicator
 
-  -- Σ_{i < n} [i = j] = 1.
+  -- Σ_{i < n} [i = j]·g(i) = g(j).
   point-sum : ∀ {n} (j : Fin n) (g : Fin n → ℕ) → sum {n} (λ i → ind (does (i FP.≟ j)) * g i) ≡ g j
-  point-sum {suc n} F.zero g = trans (cong₂ _+_ (ℕP.*-identityˡ (g F.zero) ) (trans (sum-cong-≋ {n} (λ i → refl)) (zeros n)))
-    (ℕP.+-identityʳ _)
-    where
-    zeros : ∀ k → sum {k} (λ _ → 0) ≡ 0
-    zeros zero = refl
-    zeros (suc k) = zeros k
-    -- (F.suc i ≟ F.zero) is `no` by computation
-  point-sum {suc n} (F.suc j) g = trans (cong₂ _+_ refl (trans (sum-cong-≋ {n} (λ i → cong (λ b → ind b * g (F.suc i)) (suc-eq i j))) (point-sum j (λ i → g (F.suc i))))) refl
-    where
-    suc-eq : ∀ {n} (i j : Fin n) → does (F.suc i FP.≟ F.suc j) ≡ does (i FP.≟ j)
-    suc-eq i j with i FP.≟ j
-    ... | yes refl = refl
-    ... | no _ = refl
+  point-sum = pointˡ
 
 module _ {X U : Set} (EX : Finite X) (EU : Finite U) (_≟_ : Decidable₂ {A = X} _≡_)
   {s} {S : Pred X s} (S? : Decidable S) (φ : U → X) (ψ : X → U)

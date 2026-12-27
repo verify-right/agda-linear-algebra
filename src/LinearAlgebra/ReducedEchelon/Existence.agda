@@ -41,6 +41,7 @@ open import Relation.Nullary using (yes; no; ¬_; Dec)
 open import Relation.Binary.PropositionalEquality using (refl; sym; trans; cong; cong₂)
 open import Relation.Binary.PropositionalEquality.Properties using (module ≡-Reasoning)
 open import LinearAlgebra.ReducedEchelon isField nontrivial
+import Matrix.Base (CommutativeRing.semiring Ring) as MB
 open CommutativeRing Ring using (_+_; _*_; -_; _-_; 0#; 1#)
 open import Algebra.Properties.CommutativeMonoid.Sum (CommutativeRing.+-commutativeMonoid Ring) using (sum; sum-cong-≋; ∑-distrib-+; ∑-comm)
 open import Algebra.Properties.Semiring.Sum (CommutativeRing.semiring Ring) using (*-distribˡ-sum)
@@ -66,10 +67,7 @@ InSpan {d = d} rs x = Σ (Fin d → A) (λ c → ∀ j → x j ≡ span rs c j)
 -- Linear algebra of coefficient vectors
 
 δ : Fin d → Fin d → A
-δ fzero fzero = 𝟙
-δ fzero (fsuc _) = 𝟘
-δ (fsuc _) fzero = 𝟘
-δ (fsuc s) (fsuc r) = δ s r
+δ = MB.I
 
 open CommutativeRing Ring using (+-identityʳ; +-identityˡ; *-identityʳ; *-identityˡ; zeroʳ; zeroˡ; -‿inverseʳ; *-comm)
 
@@ -80,8 +78,7 @@ private
 
 -- Σ_r δ_{s,r}·f_r = f_s.
 pick : ∀ {d} (s : Fin d) (f : Fin d → A) → sum {d} (λ r → δ s r * f r) ≡ f s
-pick {suc d} fzero f = trans (cong₂ _+_ (*-identityˡ _) (zeros d _ (λ r → zeroˡ _))) (+-identityʳ _)
-pick {suc d} (fsuc s) f = trans (cong (_+ sum {d} (λ r → δ s r * f (fsuc r))) (zeroˡ (f fzero))) (trans (+-identityˡ _) (pick s (λ r → f (fsuc r))))
+pick = MB.delta-left
 
 module _ (rs : Fin d → Fin n → A) where
 

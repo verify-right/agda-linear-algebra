@@ -21,6 +21,7 @@ import Polynomial.ListRing K as B
 open import Polynomial.ListTruncated K using (_≈[_]_; low; agree)
 open import Algebra.TruncatedSeriesSmith K zero? inv n using (R)
 open import Matrix.Base (CommutativeRing.semiring R)
+import Matrix.Base (CommutativeRing.semiring K) as KB
 import Data.Nat.Properties as NP
 open import Data.Fin.Properties using (toℕ<n)
 open import Data.Product.Base using (_,_)
@@ -34,8 +35,7 @@ open CommutativeRing R using (_*_) renaming (_≈_ to _≈ᴿ_)
 
 -- Coefficients of a finite sum of series.
 sumᴷ : ∀ s → (Fin s → Scalar) → Scalar
-sumᴷ ℕ.zero g = 0ᴷ
-sumᴷ (ℕ.suc s) g = g Fin.zero +ᴷ sumᴷ s (λ t → g (Fin.suc t))
+sumᴷ s g = KB.sum {s} g
 
 coeff-Σ : ∀ s (f : Fin s → B.Poly) k → B.coeff (sum {s} f) k ≈ᴷ sumᴷ s (λ t → B.coeff (f t) k)
 coeff-Σ ℕ.zero f k = reflᴷ
@@ -82,10 +82,7 @@ coordF-Σ M f t = coord-Σ M f (to-index M t)
 
 -- The Kronecker delta on Fin n.
 δ : ∀ {n} → Fin n → Fin n → Scalar
-δ Fin.zero Fin.zero = CommutativeRing.1# K
-δ Fin.zero (Fin.suc t) = 0ᴷ
-δ (Fin.suc s) Fin.zero = 0ᴷ
-δ (Fin.suc s) (Fin.suc t) = δ s t
+δ = KB.I
 
 sumᴷ-cong : ∀ s {f g : Fin s → Scalar} → (∀ i → f i ≈ᴷ g i) → sumᴷ s f ≈ᴷ sumᴷ s g
 sumᴷ-cong ℕ.zero e = reflᴷ
@@ -98,13 +95,7 @@ sumᴷ-zero (ℕ.suc s) f z = transᴷ (CommutativeRing.+-cong K (z Fin.zero) (s
 
 -- Σₛ cₛ·δₛₜ = cₜ
 sumᴷ-δ : ∀ {n} (c : Fin n → Scalar) (t : Fin n) → sumᴷ n (λ s → CommutativeRing._*_ K (c s) (δ s t)) ≈ᴷ c t
-sumᴷ-δ {ℕ.suc n} c Fin.zero = transᴷ
-  (CommutativeRing.+-cong K (CommutativeRing.*-identityʳ K (c Fin.zero))
-    (sumᴷ-zero n _ (λ i → CommutativeRing.zeroʳ K (c (Fin.suc i)))))
-  (CommutativeRing.+-identityʳ K (c Fin.zero))
-sumᴷ-δ {ℕ.suc n} c (Fin.suc t) = transᴷ
-  (CommutativeRing.+-cong K (CommutativeRing.zeroʳ K (c Fin.zero)) (sumᴷ-δ (λ s → c (Fin.suc s)) t))
-  (CommutativeRing.+-identityˡ K (c (Fin.suc t)))
+sumᴷ-δ c t = KB.delta-right t c
 
 ------------------------------------------------------------------------
 -- Basis columns, expansion, and the K-matrix of a module map.

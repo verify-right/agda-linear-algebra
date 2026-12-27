@@ -26,6 +26,7 @@ open import Data.Nat.Base as ℕ using (ℕ)
 open import Data.Fin.Base using (Fin; zero; suc)
 open import Data.Product.Base using (Σ; ∃; _,_; _×_; proj₁; proj₂)
 open import Matrix.Base semiring using (Matrix; _·_; _≋_; I; _ᵀ; ≋-refl; ≋-sym; ≋-trans; ·-cong; ·-assoc; ·-identityˡ; ·-identityʳ)
+open import Matrix.Identity semiring using (I-sym)
 open import Matrix.Kronecker commutativeSemiring using (_⊗_; mixed-product; ⊗-cong)
 open import Matrix.VecSystem commutativeSemiring using (vecR; kron-row; vec-cong; vec-reflects; ·-transpose)
 open import Matrix.KroneckerVec commutativeSemiring using (vec; unvec; unvec-vec; vec-unvec)
@@ -37,15 +38,8 @@ open Obj
 open Map
 
 private
-  -- The identity matrix is symmetric; `Matrix.Base` does not say so.
-  I-sym : ∀ {m} (i j : Fin m) → I i j ≈ I j i
-  I-sym zero zero = refl
-  I-sym zero (suc j) = refl
-  I-sym (suc i) zero = refl
-  I-sym (suc i) (suc j) = I-sym i j
-
   Iᵀ≋I : ∀ {m} → ((I {m}) ᵀ) ≋ I
-  Iᵀ≋I i j = I-sym j i
+  Iᵀ≋I i j = CommutativeRing.reflexive R (I-sym j i)
 
   vecR-cong : ∀ {m n} {X Y : Matrix m n} → X ≋ Y → vecR X ≋ vecR Y
   vecR-cong e _ j = vec-cong e j
