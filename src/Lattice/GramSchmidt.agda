@@ -23,6 +23,7 @@ import Data.Fin.Properties as FP
 open import Data.Empty using (⊥-elim)
 open import Relation.Binary.PropositionalEquality as E using (_≡_; _≢_)
 open import Algebra.Properties.Semiring.Sum semiring using (sum; sum-cong-≋)
+import Algebra.FinSumSupport +-monoid as Support
 open import Algebra.Properties.Ring ring using (-‿distribˡ-*)
 open import Relation.Binary.Reasoning.Setoid setoid
 
@@ -71,9 +72,7 @@ sum-zero zero = refl
 sum-zero (suc k) = trans (+-identityˡ _) (sum-zero k)
 
 sum-single : ∀ {k} (f : Fin k → Carrier) l → (∀ j → j ≢ l → f j ≈ 0#) → sum f ≈ f l
-sum-single {suc k} f zero z = trans (+-cong refl (trans (sum-cong-≋ {k} (λ j → z (suc j) (λ ()))) (sum-zero k))) (+-identityʳ _)
-sum-single {suc k} f (suc l) z = trans (+-cong (z zero (λ ())) (sum-single (λ j → f (suc j)) l (λ j ne → z (suc j) (λ eq → ne (FP.suc-injective eq)))))
-  (+-identityˡ _)
+sum-single = Support.sum-single
 
 ------------------------------------------------------------------------
 -- Appending one vector to a family.

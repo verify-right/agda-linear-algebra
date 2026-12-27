@@ -18,12 +18,12 @@ open import Relation.Nullary.Decidable using (Dec; yes; no)
 import Relation.Binary.PropositionalEquality as P
 open import Data.Empty using (⊥-elim)
 open import Matrix.Base semiring
+import Algebra.FinSumSupport +-monoid as Support
 open import Matrix.QuotientRelation R
 
 -- A sum with a single possibly nonzero term.
 sum-point : ∀ {k} (f : Fin k → Carrier) (j : Fin k) → (∀ l → ¬ l P.≡ j → f l ≈ 0#) → sum f ≈ f j
-sum-point {ℕ.suc k} f Fin.zero h = trans (+-cong refl (trans (sum-cong-≋ {k} (λ l → h (Fin.suc l) (λ ()))) (sum-zero k))) (+-identityʳ _)
-sum-point {ℕ.suc k} f (Fin.suc j) h = trans (+-cong (h Fin.zero (λ ())) (sum-point (λ l → f (Fin.suc l)) j (λ l ne → h (Fin.suc l) (λ e → ne (P.cong (λ { (Fin.suc t) → t ; Fin.zero → l }) e))))) (+-identityˡ _)
+sum-point = Support.sum-single
 
 module _ {m n : ℕ} (D : Matrix m n) (off : ∀ i j → ¬ toℕ i P.≡ toℕ j → D i j ≈ 0#) where
 

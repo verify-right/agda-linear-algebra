@@ -9,11 +9,11 @@ open import Data.Product.Base using (_×_; _,_)
 import Data.Empty
 open import Relation.Nullary using (yes; no)
 open import Relation.Binary.PropositionalEquality as E using (_≡_; _≢_)
+import Algebra.FinSumSupport +-monoid as Support
 open import Matrix.Base semiring using (sum; sum-cong-≋; sum-zero)
 
 single : ∀ {n} (i : Fin n) (f : Fin n → Carrier) → (∀ u → u ≢ i → f u ≈ 0#) → sum f ≈ f i
-single {Data.Nat.Base.suc n} zero f h = trans (+-cong refl (trans (sum-cong-≋ (λ u → h (suc u) (λ ()))) (sum-zero n))) (+-identityʳ _)
-single (suc i) f h = trans (+-cong (h zero (λ ())) (single i (λ u → f (suc u)) (λ u p → h (suc u) (λ { E.refl → p E.refl })))) (+-identityˡ _)
+single i f = Support.sum-single f i
 
 -- The two axes enumerate finite supports. A grade can be a tuple
 -- (total multidegree, first multidegree) or a coarser tag.

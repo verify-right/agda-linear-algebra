@@ -23,6 +23,7 @@ open import Relation.Binary.PropositionalEquality using (refl; sym; trans; cong;
 open import Relation.Nullary using (yes; no)
 open import Data.Empty using (⊥-elim)
 open import Algebra.Properties.CommutativeMonoid.Sum +-commutativeMonoid using (sum; sum-cong-≋; ∑-distrib-+; sum-replicate-zero)
+import Algebra.FinSumSupport +-monoid as Support
 open import Algebra.Properties.Semiring.Sum semiring using (*-distribˡ-sum)
 
 module Family {X : Set} (_∙_ : X → X → X) (e : X) {n : ℕ}
@@ -79,11 +80,7 @@ module Family {X : Set} (_∙_ : X → X → X) (e : X) {n : ℕ}
 
   private
     single : ∀ {k} (t : Fin k) (v : Fin k → A) → (∀ j → t ≢ j → v j ≡ 0#) → sum v ≡ v t
-    single {suc k} z v off = trans (cong (v z +_) (trans
-      (sum-cong-≋ {n = k} (λ j → off (s j) (λ ()))) (sum-replicate-zero k))) (+-identityʳ _)
-    single (s t) v off = trans (cong₂ _+_ (off z (λ ()))
-      (single t (λ j → v (s j)) (λ j ne → off (s j) (λ e → ne (Data.Fin.Properties.suc-injective e)))))
-      (+-identityˡ _)
+    single t v off = Support.sum-single v t (λ j j≢t → off j (λ t≡j → j≢t (sym t≡j)))
 
   select : ∀ t → Separates t → ∃ λ u → Span u ×
     (∀ (v : Fin n → A) → sum (λ i → u i * v i) ≡ v t)
