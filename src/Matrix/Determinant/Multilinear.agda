@@ -33,6 +33,7 @@ open import Data.Vec.Properties using (tabulate-allFin; tabulate-∘; lookup∘t
 open import Algebra.LinearFunctional semiring using (IsLinear; module IsLinear; combination; point; pull; compose; finite)
 open import Data.Bool.Base using (false; true; if_then_else_)
 open import Data.Product.Base using (_,_)
+open import Matrix.UnitRows semiring using (extend; extend-cong)
 open import Shape.Separate using (module Separate)
 open import Data.Unit.Polymorphic.Base using (⊤; tt)
 import Relation.Binary.PropositionalEquality as P
@@ -49,12 +50,8 @@ open import Ring.IntegerSolver R using (solve; _:=_; _:+_; _:*_)
 private
   variable k m : ℕ
 
-private
-  combine : (Fin k → Carrier) → Row k → Carrier
-  combine g r = sum (λ a → r a * g a)
-
 -- Multilinear Φ: Φ(r, rs) = Σ_a r(a)·Φ(e_a, rs), and Φ(r, ·) is multilinear.
-open module Rows {k} = Separate isEquivalence I (combine {k}) (λ e r → sum-cong-≋ {k} (λ a → *-congˡ (e a))) public
+open module Rows {k} = Separate isEquivalence I (extend {k}) (λ e r → sum-cong-≋ {k} (λ a → *-congˡ (e a))) public
   using () renaming (Separately to Multilinear; separate-cong to ml-cong; separate-prefix to ml-prefix; separate-suffix to ml-suffix)
 
 ------------------------------------------------------------------------
@@ -107,7 +104,7 @@ D-multilinear {k = k} {d = d} = ml-box {m = k} (λ σ rs → ε σ * term rs σ)
 -- Values on products and on unit rows
 
 ml-respects : ∀ {d} {Φ : Vec (Row k) d → Carrier} → Multilinear Φ → ∀ u v → (∀ i l → lookup u i l ≈ lookup v i l) → Φ u ≈ Φ v
-ml-respects {k = k} ml u v e = Rows.separate-respects {_~_ = λ r s → ∀ l → r l ≈ s l} (λ g r~s → sum-cong-≋ {k} (λ a → *-congʳ (r~s a))) ml u v e
+ml-respects {k = k} ml u v e = Rows.separate-respects {_~_ = λ r s → ∀ l → r l ≈ s l} extend-cong ml u v e
 
 -- Φ(AB) = Σ_τ term(A, τ)·Φ(B_τ), for A (d × k) and B (k × m).
 expansion-times : ∀ {d} {Φ : Vec (Row m) d → Carrier} → Multilinear Φ → ∀ rs (B : Fin k → Row m) →
