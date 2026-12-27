@@ -15,10 +15,12 @@ import Algebra.Bundles
 import Level
 module Freyd.Kernel {c ℓ} (R : CommutativeRing c ℓ) where
 
-open CommutativeRing R using (Carrier; _≈_; _+_; _*_; -_; 0#; semiring; refl; sym; trans; +-cong; +-identityˡ; +-identityʳ; -‿inverseʳ; -‿inverseˡ; +-assoc; +-comm; *-cong; zeroˡ; zeroʳ)
+open CommutativeRing R using (Carrier; _≈_; _+_; _*_; -_; 0#; semiring; refl; reflexive; sym; trans; +-cong; +-identityˡ; +-identityʳ; -‿inverseʳ; -‿inverseˡ; +-assoc; +-comm; *-cong; zeroˡ; zeroʳ)
 open import Matrix.Base semiring using (Matrix; sum; sum-zero; sum-cong-≋; _·_; _≋_; ≋-refl; ≋-sym; ≋-trans; ·-cong; ·-assoc)
 open import Algebra.Properties.CommutativeMonoid.Sum (Algebra.Bundles.Semiring.+-commutativeMonoid semiring) using (∑-distrib-+)
 open import Freyd.Presentation semiring using (Obj; obj; Map; map; _∘_; _≈P_; equal; _⊞_; ⊞-cong; ≋⇒≈P; ·-distribʳ-⊞)
+import Matrix.BlockCat semiring as Block
+open Block using (·-vcat; hcat-vcat; hcat-↑ˡ; hcat-↑ʳ)
 open import Freyd.Cokernel semiring using (stack; sum-split; zeroMap)
 open import Freyd.RingBridge R using (negM; zero-·; _≈¹_; one; ≈P⇒≈¹; ≈¹⇒≈P)
 open Obj
@@ -47,28 +49,21 @@ colR {p = p} K i l = K i (p ↑ʳ l)
 
 split-product : ∀ {k p q n} (K : Matrix k (p ℕ.+ q)) (F : Matrix p n) (G : Matrix q n) →
   (K · stack F G) ≋ ((colL K · F) ⊞ (colR {p = p} K · G))
-split-product {k} {p} {q} {n} K F G i j = trans (sum-split p q _) (+-cong (sum-cong-≋ {p} (λ l → left l)) (sum-cong-≋ {q} (λ l → right l)))
-  where
-  left : ∀ l → K i (l ↑ˡ q) * stack F G (l ↑ˡ q) j ≈ K i (l ↑ˡ q) * F l j
-  left l rewrite FP.splitAt-↑ˡ p l q = refl
-  right : ∀ l → K i (p ↑ʳ l) * stack F G (p ↑ʳ l) j ≈ K i (p ↑ʳ l) * G l j
-  right l rewrite FP.splitAt-↑ʳ p q l = refl
+split-product {p = p} {q} = ·-vcat p q
 
 -- Row concatenation [A | B] and its column blocks.
 hcat : ∀ {k p q} → Matrix k p → Matrix k q → Matrix k (p ℕ.+ q)
-hcat {p = p} A B i l = [ (λ x → A i x) , (λ y → B i y) ] (splitAt p l)
+hcat = Block.hcat
 
 colL-hcat : ∀ {k p q} (A : Matrix k p) (B : Matrix k q) → colL {p = p} {q = q} (hcat A B) ≋ A
-colL-hcat {p = p} {q} A B i l rewrite FP.splitAt-↑ˡ p l q = refl
+colL-hcat A B i l = reflexive (hcat-↑ˡ A B i l)
 
 colR-hcat : ∀ {k p q} (A : Matrix k p) (B : Matrix k q) → colR {p = p} {q = q} (hcat A B) ≋ B
-colR-hcat {p = p} {q} A B i l rewrite FP.splitAt-↑ʳ p q l = refl
+colR-hcat A B i l = reflexive (hcat-↑ʳ A B i l)
 
 hcat-product : ∀ {k p q n} (A : Matrix k p) (B : Matrix k q) (F : Matrix p n) (G : Matrix q n) →
   (hcat A B · stack F G) ≋ ((A · F) ⊞ (B · G))
-hcat-product {k} {p} {q} {n} A B F G = ≋-trans {k} {n} (split-product (hcat A B) F G)
-  (⊞-cong {k} {n} (·-cong {k} {p} {n} {colL (hcat A B)} {A} {F} {F} (colL-hcat A B) (≋-refl {p} {n} {F}))
-                  (·-cong {k} {q} {n} {colR {p = p} (hcat A B)} {B} {G} {G} (colR-hcat A B) (≋-refl {q} {n} {G})))
+hcat-product = hcat-vcat
 
 private
   -- a + t = 0 ⇒ a = −t.

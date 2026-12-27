@@ -12,13 +12,13 @@ module Matrix.BlockCat {c ℓ} (R : Semiring c ℓ) where
 
 open Semiring R using (Carrier; _≈_; _+_; _*_; 0#; refl; sym; trans; +-cong; +-identityʳ; zeroˡ)
 open import Matrix.Base R using (Matrix; sum; sum-cong-≋; sum-zero; _·_; _≋_)
-open import Freyd.Cokernel R using (sum-split)
+open import Algebra.FinSumBlocks (Semiring.+-monoid R) using () renaming (sum-+ to sum-split)
 open import Freyd.Presentation R using (_⊞_)
 open import Fin.Elimination using (+-elim)
 open import Data.Nat.Base as ℕ using (ℕ)
 open import Data.Fin.Base using (Fin; _↑ˡ_; _↑ʳ_; splitAt)
 import Data.Fin.Properties as FP
-open import Data.Sum.Base using ([_,_])
+open import Data.Sum.Base using (inj₁; inj₂; [_,_])
 import Relation.Binary.PropositionalEquality as P
 
 -- Case analysis on an index of Fin (p + q).
@@ -46,20 +46,29 @@ hcat-↑ʳ {p = p} {q} A B i k rewrite FP.splitAt-↑ʳ p q k = P.refl
 -- Stacking commutes with right multiplication.
 vcat-· : ∀ {p q k n} (A : Matrix p k) (B : Matrix q k) (C : Matrix k n) →
   (vcat A B · C) ≋ vcat (A · C) (B · C)
-vcat-· {p} {q} A B C i j = fin-cases p q (λ i → (vcat A B · C) i j ≈ vcat (A · C) (B · C) i j)
-  (λ m → trans (sum-cong-≋ (λ l → Semiring.reflexive R (P.cong (_* C l j) (vcat-↑ˡ A B m l))))
-               (Semiring.reflexive R (P.sym (vcat-↑ˡ (A · C) (B · C) m j))))
-  (λ m → trans (sum-cong-≋ (λ l → Semiring.reflexive R (P.cong (_* C l j) (vcat-↑ʳ A B m l))))
-               (Semiring.reflexive R (P.sym (vcat-↑ʳ (A · C) (B · C) m j)))) i
+vcat-· {p} A B C i j with splitAt p i
+... | inj₁ _ = refl
+... | inj₂ _ = refl
 
 -- Left multiplication distributes over placing side by side.
 ·-hcat : ∀ {m k p q} (D : Matrix m k) (A : Matrix k p) (B : Matrix k q) →
   (D · hcat A B) ≋ hcat (D · A) (D · B)
-·-hcat {p = p} {q} D A B i l = fin-cases p q (λ l → (D · hcat A B) i l ≈ hcat (D · A) (D · B) i l)
-  (λ m → trans (sum-cong-≋ (λ k → Semiring.reflexive R (P.cong (D i k *_) (hcat-↑ˡ A B k m))))
-               (Semiring.reflexive R (P.sym (hcat-↑ˡ (D · A) (D · B) i m))))
-  (λ m → trans (sum-cong-≋ (λ k → Semiring.reflexive R (P.cong (D i k *_) (hcat-↑ʳ A B k m))))
-               (Semiring.reflexive R (P.sym (hcat-↑ʳ (D · A) (D · B) i m)))) l
+·-hcat {p = p} D A B i l with splitAt p l
+... | inj₁ _ = refl
+... | inj₂ _ = refl
+
+-- A product through Fin (p + q) is the sum of the products through its blocks.
+·-vcat : ∀ {k} p q {n} (K : Matrix k (p ℕ.+ q)) (F : Matrix p n) (G : Matrix q n) →
+  (K · vcat F G) ≋ (((λ i l → K i (l ↑ˡ q)) · F) ⊞ ((λ i l → K i (p ↑ʳ l)) · G))
+·-vcat p q K F G i j = trans (sum-split p q _)
+  (+-cong (sum-cong-≋ {p} (λ l → Semiring.reflexive R (P.cong (K i (l ↑ˡ q) *_) (vcat-↑ˡ F G l j))))
+          (sum-cong-≋ {q} (λ l → Semiring.reflexive R (P.cong (K i (p ↑ʳ l) *_) (vcat-↑ʳ F G l j)))))
+
+hcat-· : ∀ {m} p q {n} (A : Matrix m p) (B : Matrix m q) (Z : Matrix (p ℕ.+ q) n) →
+  (hcat A B · Z) ≋ ((A · (λ l j → Z (l ↑ˡ q) j)) ⊞ (B · (λ l j → Z (p ↑ʳ l) j)))
+hcat-· p q A B Z i j = trans (sum-split p q _)
+  (+-cong (sum-cong-≋ {p} (λ l → Semiring.reflexive R (P.cong (_* Z (l ↑ˡ q) j) (hcat-↑ˡ A B i l))))
+          (sum-cong-≋ {q} (λ l → Semiring.reflexive R (P.cong (_* Z (p ↑ʳ l) j) (hcat-↑ʳ A B i l)))))
 
 -- A row of blocks times a column of blocks.
 hcat-vcat : ∀ {m p q n} (A : Matrix m p) (B : Matrix m q) (C : Matrix p n) (D : Matrix q n) →
@@ -70,14 +79,14 @@ hcat-vcat {p = p} {q} A B C D i j = trans (sum-split p q _)
 
 -- Concatenation respects entrywise equality.
 vcat-cong : ∀ {p q n} {A A′ : Matrix p n} {B B′ : Matrix q n} → A ≋ A′ → B ≋ B′ → vcat A B ≋ vcat A′ B′
-vcat-cong {p} {q} {A = A} {A′} {B} {B′} e f i j = fin-cases p q (λ i → vcat A B i j ≈ vcat A′ B′ i j)
-  (λ m → trans (Semiring.reflexive R (vcat-↑ˡ A B m j)) (trans (e m j) (Semiring.reflexive R (P.sym (vcat-↑ˡ A′ B′ m j)))))
-  (λ m → trans (Semiring.reflexive R (vcat-↑ʳ A B m j)) (trans (f m j) (Semiring.reflexive R (P.sym (vcat-↑ʳ A′ B′ m j))))) i
+vcat-cong {p} e f i j with splitAt p i
+... | inj₁ k = e k j
+... | inj₂ k = f k j
 
 hcat-cong : ∀ {m p q} {A A′ : Matrix m p} {B B′ : Matrix m q} → A ≋ A′ → B ≋ B′ → hcat A B ≋ hcat A′ B′
-hcat-cong {p = p} {q} {A = A} {A′} {B} {B′} e f i l = fin-cases p q (λ l → hcat A B i l ≈ hcat A′ B′ i l)
-  (λ m → trans (Semiring.reflexive R (hcat-↑ˡ A B i m)) (trans (e i m) (Semiring.reflexive R (P.sym (hcat-↑ˡ A′ B′ i m)))))
-  (λ m → trans (Semiring.reflexive R (hcat-↑ʳ A B i m)) (trans (f i m) (Semiring.reflexive R (P.sym (hcat-↑ʳ A′ B′ i m))))) l
+hcat-cong {p = p} e f i l with splitAt p l
+... | inj₁ k = e i k
+... | inj₂ k = f i k
 
 -- Left and right column blocks, and the eta law.
 lcols : ∀ {m} p q → Matrix m (p ℕ.+ q) → Matrix m p
@@ -93,11 +102,9 @@ hcat-eta p q M i l = fin-cases p q (λ l → M i l ≈ hcat (lcols p q M) (rcols
 
 -- Entrywise sum of blocks.
 hcat-⊞ : ∀ {m p q} (A A′ : Matrix m p) (B B′ : Matrix m q) → (hcat A B ⊞ hcat A′ B′) ≋ hcat (A ⊞ A′) (B ⊞ B′)
-hcat-⊞ {p = p} {q} A A′ B B′ i l = fin-cases p q (λ l → (hcat A B ⊞ hcat A′ B′) i l ≈ hcat (A ⊞ A′) (B ⊞ B′) i l)
-  (λ m → trans (+-cong (Semiring.reflexive R (hcat-↑ˡ A B i m)) (Semiring.reflexive R (hcat-↑ˡ A′ B′ i m)))
-               (Semiring.reflexive R (P.sym (hcat-↑ˡ (A ⊞ A′) (B ⊞ B′) i m))))
-  (λ m → trans (+-cong (Semiring.reflexive R (hcat-↑ʳ A B i m)) (Semiring.reflexive R (hcat-↑ʳ A′ B′ i m)))
-               (Semiring.reflexive R (P.sym (hcat-↑ʳ (A ⊞ A′) (B ⊞ B′) i m)))) l
+hcat-⊞ {p = p} A A′ B B′ i l with splitAt p l
+... | inj₁ _ = refl
+... | inj₂ _ = refl
 
 -- Equal block rows have equal blocks.
 hcat-left : ∀ {m p q} {A A′ : Matrix m p} {B B′ : Matrix m q} → hcat A B ≋ hcat A′ B′ → A ≋ A′

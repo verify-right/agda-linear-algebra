@@ -8,6 +8,7 @@ module Freyd.Cokernel {c ℓ} (R : Semiring c ℓ) where
 open Semiring R using (Carrier; _≈_; _+_; _*_; 0#; 1#; refl; sym; trans; +-cong; +-identityˡ; +-identityʳ; +-assoc; zeroˡ; *-identityˡ)
 open import Algebra.FinSumBlocks (Semiring.+-monoid R) using (sum-+)
 open import Matrix.Base R using (Matrix; sum; sum-cong-≋; sum-zero; _·_; _≋_; I; ≋-refl; ≋-trans; ≋-sym; delta-left; ·-identityʳ)
+open import Matrix.BlockCat R using (vcat; vcat-·; vcat-cong)
 open import Freyd.Presentation R using (Obj; obj; Map; map)
 open Obj
 open Map
@@ -23,7 +24,7 @@ sum-split = sum-+
 
 -- Vertical stacking.
 stack : ∀ {p q g} → Matrix p g → Matrix q g → Matrix (p ℕ.+ q) g
-stack {p} A B i j = [ (λ k → A k j) , (λ k → B k j) ] (splitAt p i)
+stack = vcat
 
 -- Left block inclusion [I | 0].
 incl : ∀ p q → Matrix p (p ℕ.+ q)
@@ -90,18 +91,10 @@ open import Matrix.Base R using (·-identityˡ)
 open import Data.Product.Base using (∃; _,_)
 
 stack-· : ∀ {p q g r} (A : Matrix p g) (B : Matrix q g) (C : Matrix g r) → (stack A B · C) ≋ stack (A · C) (B · C)
-stack-· {p} {q} {g} A B C i j = lemma (splitAt p i)
-  where
-  lemma : ∀ s → sum {g} (λ l → [ (λ k → A k l) , (λ k → B k l) ] s * C l j) ≈ [ (λ k → (A · C) k j) , (λ k → (B · C) k j) ] s
-  lemma (inj₁ k) = refl
-  lemma (inj₂ k) = refl
+stack-· = vcat-·
 
 stack-cong : ∀ {p q g} {A A′ : Matrix p g} {B B′ : Matrix q g} → A ≋ A′ → B ≋ B′ → stack A B ≋ stack A′ B′
-stack-cong {p} {q} {g} {A} {A′} {B} {B′} e e′ i j = lemma (splitAt p i)
-  where
-  lemma : ∀ s → [ (λ k → A k j) , (λ k → B k j) ] s ≈ [ (λ k → A′ k j) , (λ k → B′ k j) ] s
-  lemma (inj₁ k) = e k j
-  lemma (inj₂ k) = e′ k j
+stack-cong = vcat-cong
 
 cokernel-lift : ∀ {A B C} (f : Map A B) (g : Map B C) → (∃ λ k → (datum f · datum g) ≋ (k · ρ C)) → Map (coker f) C
 cokernel-lift {A} {B} {C} f g (k , kk) = map (datum g) (stack (witness g) k)

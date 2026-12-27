@@ -9,23 +9,20 @@ module Matrix.ColumnConcat {r ℓ} (R : CommutativeRing r ℓ) where
 
 open CommutativeRing R
 open import Data.Nat.Base as ℕ using (ℕ)
-open import Data.Fin.Base using (Fin; _↑ˡ_; _↑ʳ_; splitAt)
-open import Data.Fin.Properties using (splitAt-↑ˡ; splitAt-↑ʳ)
-open import Data.Sum.Base using ([_,_]′; inj₁; inj₂)
+open import Data.Fin.Base using (Fin; _↑ˡ_; _↑ʳ_)
 open import Data.Product.Base using (∃; _,_)
-import Relation.Binary.PropositionalEquality as P
 open import Matrix.Base semiring
+import Matrix.BlockCat semiring as Block
 open import Matrix.QuotientRelation R using (Col; _⊞_; ·-distribˡ)
-open import Polynomial.FinSum R using (sum-split)
 
 hcat : ∀ {m a b} → Matrix m a → Matrix m b → Matrix m (a ℕ.+ b)
-hcat {a = a} A B i j = [ A i , B i ]′ (splitAt a j)
+hcat = Block.hcat
 
 hcat-left : ∀ {m a b} (A : Matrix m a) (B : Matrix m b) i l → hcat A B i (l ↑ˡ b) ≈ A i l
-hcat-left {a = a} {b} A B i l rewrite splitAt-↑ˡ a l b = refl
+hcat-left A B i l = reflexive (Block.hcat-↑ˡ A B i l)
 
 hcat-right : ∀ {m a b} (A : Matrix m a) (B : Matrix m b) i l → hcat A B i (a ↑ʳ l) ≈ B i l
-hcat-right {a = a} {b} A B i l rewrite splitAt-↑ʳ a b l = refl
+hcat-right A B i l = reflexive (Block.hcat-↑ʳ A B i l)
 
 -- the first a and last b entries of a column of length a + b
 top : ∀ {a b} → Col (a ℕ.+ b) → Col a
@@ -36,18 +33,17 @@ bot {a} z l j = z (a ↑ʳ l) j
 
 -- the column [z₁ ; z₂]
 vcat : ∀ {a b} → Col a → Col b → Col (a ℕ.+ b)
-vcat {a} z₁ z₂ l j = [ (λ t → z₁ t j) , (λ t → z₂ t j) ]′ (splitAt a l)
+vcat = Block.vcat
 
 hcat-mul : ∀ {m a b} (A : Matrix m a) (B : Matrix m b) (z : Col (a ℕ.+ b)) i j →
   (hcat A B · z) i j ≈ (A · top z) i j + (B · bot z) i j
-hcat-mul {a = a} {b} A B z i j = trans (sum-split a b (λ l → hcat A B i l * z l j))
-  (+-cong (sum-cong-≋ {a} (λ l → *-cong (hcat-left A B i l) refl)) (sum-cong-≋ {b} (λ l → *-cong (hcat-right A B i l) refl)))
+hcat-mul {a = a} {b} = Block.hcat-· a b
 
 top-vcat : ∀ {a b} (z₁ : Col a) (z₂ : Col b) l j → top {a} {b} (vcat z₁ z₂) l j ≈ z₁ l j
-top-vcat {a} {b} z₁ z₂ l j rewrite splitAt-↑ˡ a l b = refl
+top-vcat z₁ z₂ l j = reflexive (Block.vcat-↑ˡ z₁ z₂ l j)
 
 bot-vcat : ∀ {a b} (z₁ : Col a) (z₂ : Col b) l j → bot {a} {b} (vcat z₁ z₂) l j ≈ z₂ l j
-bot-vcat {a} {b} z₁ z₂ l j rewrite splitAt-↑ʳ a b l = refl
+bot-vcat z₁ z₂ l j = reflexive (Block.vcat-↑ʳ z₁ z₂ l j)
 
 open import Matrix.QuotientRelation R using (Cong)
 
