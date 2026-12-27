@@ -14,8 +14,9 @@
 --     the only alternating multilinear function with value 1 at I.
 --   * `det-top`, `det-bottom`: the same for some of the rows only,
 --       det [ PB ; Y ] = det(P)·det [ B ; Y ],   det [ X ; QB ] = det(Q)·det [ X ; B ].
--- Multilinear functions are closed under pointwise ≈, scaling, finite sums and
--- fixing the last or first rows (`ml-…`); `D-multilinear` follows.
+-- Multilinear functions are an instance of `Shape.Separate`. They are closed under
+-- every linear functional (`ml-linear`), for instance multiples and finite sums,
+-- and under fixing the last or first rows; `D-multilinear` follows.
 -- Reference: S. Lang, Algebra, revised 3rd ed., Springer GTM 211, 2002,
 --   Chapter XIII, §4, Proposition 4.10 (uniqueness of alternating forms);
 --   Mathlib, Mathlib/LinearAlgebra/Determinant.lean,
@@ -29,64 +30,67 @@ open import Data.Nat.Base as ℕ using (ℕ; zero; suc)
 open import Data.Fin.Base as Fin using (Fin; _↑ˡ_; _↑ʳ_)
 open import Data.Vec.Base using (Vec; []; _∷_; _++_; map; lookup; tabulate; allFin)
 open import Data.Vec.Properties using (tabulate-allFin; tabulate-∘; lookup∘tabulate; lookup-map; lookup-++ˡ; lookup-++ʳ)
-open import Data.Product.Base using (_×_; _,_)
+open import Algebra.LinearFunctional semiring using (IsLinear; module IsLinear; combination; point; pull; compose; finite)
+open import Data.Bool.Base using (false; true; if_then_else_)
+open import Data.Product.Base using (_,_)
+open import Shape.Separate using (module Separate)
 open import Data.Unit.Polymorphic.Base using (⊤; tt)
 import Relation.Binary.PropositionalEquality as P
 open import Relation.Binary.Reasoning.Setoid setoid
-open import Algebra.Properties.CommutativeMonoid.Sum +-commutativeMonoid using (sum; sum-cong-≋; ∑-distrib-+; ∑-comm)
+open import Algebra.Properties.CommutativeMonoid.Sum +-commutativeMonoid using (sum; sum-cong-≋; ∑-comm)
 open import Algebra.Properties.Semiring.Sum semiring using (*-distribˡ-sum; *-distribʳ-sum)
 open import Algebra.Alternating R using (Alternating; alt-map; alt-prefix; alt-suffix)
 open import Matrix.Base semiring using (Matrix; I; _·_; delta-right)
 open import Matrix.BlockCat semiring using (vcat; fin-cases; vcat-↑ˡ; vcat-↑ʳ)
 open import Matrix.Determinant.Sign R using (ε; square-alternating)
 open import Matrix.Determinant.Base R
-open import Ring.IntegerSolver R using (solve; _:=_; _:*_)
+open import Ring.IntegerSolver R using (solve; _:=_; _:+_; _:*_)
 
 private
   variable k m : ℕ
 
-Multilinear : ∀ {d} → (Vec (Row k) d → Carrier) → Set (c Level.⊔ ℓ)
-Multilinear {d = zero} Φ = ⊤
-Multilinear {k = k} {d = suc d} Φ = (∀ r rs → Φ (r ∷ rs) ≈ sum (λ a → r a * Φ (I a ∷ rs))) × (∀ r → Multilinear (λ rs → Φ (r ∷ rs)))
+private
+  combine : (Fin k → Carrier) → Row k → Carrier
+  combine g r = sum (λ a → r a * g a)
+
+-- Multilinear Φ: Φ(r, rs) = Σ_a r(a)·Φ(e_a, rs), and Φ(r, ·) is multilinear.
+open module Rows {k} = Separate isEquivalence I (combine {k}) (λ e r → sum-cong-≋ {k} (λ a → *-congˡ (e a))) public
+  using () renaming (Separately to Multilinear; separate-cong to ml-cong; separate-prefix to ml-prefix; separate-suffix to ml-suffix)
 
 ------------------------------------------------------------------------
--- Closure
+-- Closure under linear functionals
 
-ml-cong : ∀ {d} {Φ Ψ : Vec (Row k) d → Carrier} → (∀ rs → Φ rs ≈ Ψ rs) → Multilinear Φ → Multilinear Ψ
-ml-cong {d = zero} e _ = tt
-ml-cong {k = k} {d = suc d} e (head , rest) =
-  (λ r rs → trans (sym (e _)) (trans (head r rs) (sum-cong-≋ {k} (λ a → *-congˡ (e _)))))
-  , λ r → ml-cong (λ rs → e (r ∷ rs)) (rest r)
+ml-linear : ∀ {d j p} {J : Set j} {P : J → Set p} {ω} → IsLinear P ω → {Φ : J → Vec (Row k) d → Carrier} →
+  (∀ i → Multilinear (Φ i)) → Multilinear (λ rs → ω (λ i → Φ i rs))
+ml-linear {ω = ω} l = Rows.separate-op ω (λ e → local l (λ i _ → e i)) (λ w r → combination l r (λ a i → w i a))
+  where open IsLinear
+
+private
+  multiple : ∀ x → IsLinear {I = ⊤ {Level.zero}} (λ _ → ⊤ {Level.zero}) (λ f → x * f tt)
+  multiple x = record
+    { local  = λ e → *-congˡ (e tt tt)
+    ; +-homo = λ f g → distribˡ x _ _
+    ; scale  = λ y f → solve 3 (λ x y z → x :* (y :* z) := y :* (x :* z)) refl x y (f tt) }
+
+  plus : IsLinear (λ _ → ⊤ {Level.zero}) (λ f → f false + f true)
+  plus = record
+    { local  = λ e → +-cong (e false tt) (e true tt)
+    ; +-homo = λ f g → solve 4 (λ a b c d → (a :+ b) :+ (c :+ d) := (a :+ c) :+ (b :+ d)) refl _ _ _ _
+    ; scale  = λ x f → sym (distribˡ x _ _) }
+
+  box-linear : ∀ d → IsLinear {I = Vec (Fin m) d} (λ _ → ⊤ {Level.zero}) box
+  box-linear zero = pull (λ i → i) _ (point [])
+  box-linear {m = m} (suc d) = pull (λ (a , σ) → a ∷ σ) _ (compose (finite m) (λ _ → box-linear d))
 
 ml-scale : ∀ {d} x {Φ : Vec (Row k) d → Carrier} → Multilinear Φ → Multilinear (λ rs → x * Φ rs)
-ml-scale {d = zero} x _ = tt
-ml-scale {k = k} {d = suc d} x (head , rest) =
-  (λ r rs → trans (*-congˡ (head r rs)) (trans (*-distribˡ-sum {k} x _)
-     (sum-cong-≋ {k} (λ a → solve 3 (λ x p q → x :* (p :* q) := p :* (x :* q)) refl x _ _))))
-  , λ r → ml-scale x (rest r)
-
-ml-zero : ∀ {d} → Multilinear {k = k} {d = d} (λ _ → 0#)
-ml-zero {d = zero} = tt
-ml-zero {k = k} {d = suc d} = (λ r rs → sym (trans (sum-cong-≋ {k} (λ a → zeroʳ (r a))) (zero-sum k))) , λ r → ml-zero
-  where
-  zero-sum : ∀ n → sum {n} (λ _ → 0#) ≈ 0#
-  zero-sum zero = refl
-  zero-sum (suc n) = trans (+-identityˡ _) (zero-sum n)
+ml-scale x ml = ml-linear (multiple x) (λ _ → ml)
 
 ml-+ : ∀ {d} {Φ Ψ : Vec (Row k) d → Carrier} → Multilinear Φ → Multilinear Ψ → Multilinear (λ rs → Φ rs + Ψ rs)
-ml-+ {d = zero} _ _ = tt
-ml-+ {k = k} {d = suc d} (hΦ , rΦ) (hΨ , rΨ) =
-  (λ r rs → trans (+-cong (hΦ r rs) (hΨ r rs)) (trans (sym (∑-distrib-+ {k} _ _)) (sum-cong-≋ {k} (λ a → sym (distribˡ (r a) _ _)))))
-  , λ r → ml-+ (rΦ r) (rΨ r)
-
-ml-sum : ∀ {d n} (Φ : Fin n → Vec (Row k) d → Carrier) → (∀ i → Multilinear (Φ i)) → Multilinear (λ rs → sum (λ i → Φ i rs))
-ml-sum {n = zero} Φ h = ml-zero
-ml-sum {n = suc n} Φ h = ml-+ (h Fin.zero) (ml-sum (λ i → Φ (Fin.suc i)) (λ i → h (Fin.suc i)))
+ml-+ {Φ = Φ} {Ψ} f g = ml-linear plus {Φ = λ b → if b then Ψ else Φ} (λ { false → f ; true → g })
 
 ml-box : ∀ {d e} (Φ : Vec (Fin m) e → Vec (Row k) d → Carrier) → (∀ S → Multilinear (Φ S)) →
   Multilinear (λ rs → box (λ S → Φ S rs))
-ml-box {e = zero} Φ h = h []
-ml-box {e = suc e} Φ h = ml-sum (λ a rs → box (λ S → Φ (a ∷ S) rs)) (λ a → ml-box (λ S → Φ (a ∷ S)) (λ S → h (a ∷ S)))
+ml-box {e = e} Φ h = ml-linear (box-linear e) h
 
 term-multilinear : ∀ {d} (τ : Vec (Fin k) d) → Multilinear (λ rs → term rs τ)
 term-multilinear [] = tt
@@ -96,29 +100,14 @@ term-multilinear {k = k} (b ∷ τ) =
   , λ r → ml-scale (r b) (term-multilinear τ)
 
 -- D is multilinear in its rows.
-D-multilinear : ∀ {d} → Multilinear {k = k} {d = d} D
+D-multilinear : ∀ {d} → Multilinear {k = k} {d} D
 D-multilinear {k = k} {d = d} = ml-box {m = k} (λ σ rs → ε σ * term rs σ) (λ σ → ml-scale (ε σ) (term-multilinear σ))
-
--- Fixing the last rows, or the first rows.
-ml-prefix : ∀ {d e} {Φ : Vec (Row k) (d ℕ.+ e) → Carrier} → Multilinear Φ → ∀ w → Multilinear {d = d} (λ v → Φ (v ++ w))
-ml-prefix {d = zero} _ w = tt
-ml-prefix {d = suc d} (head , rest) w = (λ r rs → head r (rs ++ w)) , λ r → ml-prefix {d = d} (rest r) w
-
-ml-suffix : ∀ {d e} {Φ : Vec (Row k) (d ℕ.+ e) → Carrier} → Multilinear Φ → (v : Vec (Row k) d) → Multilinear {d = e} (λ w → Φ (v ++ w))
-ml-suffix ml [] = ml
-ml-suffix (_ , rest) (r ∷ v) = ml-suffix (rest r) v
 
 ------------------------------------------------------------------------
 -- Values on products and on unit rows
 
 ml-respects : ∀ {d} {Φ : Vec (Row k) d → Carrier} → Multilinear Φ → ∀ u v → (∀ i l → lookup u i l ≈ lookup v i l) → Φ u ≈ Φ v
-ml-respects _ [] [] _ = refl
-ml-respects {k = k} {Φ = Φ} (head , rest) (r ∷ u) (s ∷ v) e = begin
-  Φ (r ∷ u)                       ≈⟨ ml-respects (rest r) u v (λ i → e (Fin.suc i)) ⟩
-  Φ (r ∷ v)                       ≈⟨ head r v ⟩
-  sum (λ a → r a * Φ (I a ∷ v))   ≈⟨ sum-cong-≋ {k} (λ a → *-congʳ (e Fin.zero a)) ⟩
-  sum (λ a → s a * Φ (I a ∷ v))   ≈⟨ head s v ⟨
-  Φ (s ∷ v)                       ∎
+ml-respects {k = k} ml u v e = Rows.separate-respects {_~_ = λ r s → ∀ l → r l ≈ s l} (λ g r~s → sum-cong-≋ {k} (λ a → *-congʳ (r~s a))) ml u v e
 
 -- Φ(AB) = Σ_τ term(A, τ)·Φ(B_τ), for A (d × k) and B (k × m).
 expansion-times : ∀ {d} {Φ : Vec (Row m) d → Carrier} → Multilinear Φ → ∀ rs (B : Fin k → Row m) →

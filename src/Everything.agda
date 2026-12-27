@@ -284,6 +284,7 @@ import Matrix.Determinant.Block
 import Matrix.Determinant.BlockTriangular
 import Matrix.Determinant.Hom
 import Matrix.Determinant.Multilinear
+import Matrix.UnitRows
 import Matrix.Determinant.Triangular
 import Matrix.Equivalence
 import Tensor.Amplification
