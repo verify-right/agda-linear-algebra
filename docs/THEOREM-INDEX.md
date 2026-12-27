@@ -44,6 +44,7 @@ Modules of `agda-linear-algebra` with the first line of each module header; the 
 | Fix(x ↦ x^q) on K equals the embedded base field F (root bound for X^q − X) | `LinearAlgebra.FrobeniusFixedField.fixed-preimage`, `fixed-equivalence` |
 | q = p^k, p·1 = 0 ⇒ x ↦ x^q is additive and multiplicative; Φ^d = id | `LinearAlgebra.FrobeniusAdditive.Φ-add`, `Φ-mul`, `Φᵈ` |
 | Trace polynomial Σ_{i<d} X^(q^i) has degree q^(d−1) | `LinearAlgebra.FrobeniusTrace.Tpoly-degree`, `eval-Tpoly` |
+| Euler criterion for |F| = 2E+1: x ≠ 0 ⇒ x^E = ±1; x is a nonzero square iff x^E = 1; x^E = 1 ⇒ x is a square | `LinearAlgebra.EulerCriterion.power-dichotomy`, `cover`, `square-iff-power-one`, `square-of-power-one`, `nonsquare-power` |
 | Tr : K → F is F-linear and surjective (no division by d) | `LinearAlgebra.TraceSurjective.tr-add`, `tr-scale`, `tr-surjective` |
 | Artin–Schreier / additive Hilbert 90: Tr(Φx − x) = 0; Tr y = 0 ⇒ Φx − x = y (explicit x); solution sets are F-cosets | `LinearAlgebra.ArtinSchreier.trace-difference`, `solve`, `Fibre` |
 | Coordinates: T·D = 0, im D = ker T, ker D = F·[1] | `LinearAlgebra.ArtinSchreierMatrix.trace-after-difference`, `image-exact`, `kernel-scalar` |
