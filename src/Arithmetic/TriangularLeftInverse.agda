@@ -18,7 +18,7 @@ open import Data.Nat.Base as ℕ using (ℕ; suc; s≤s; z<s)
 open import Data.Fin.Base using (Fin; zero; suc; _<_)
 open import Data.Nat.Base using (s<s)
 open import Relation.Binary.Reasoning.Setoid setoid
-open import Matrix.Base semiring using (Matrix; _≋_; _·_; I; sum; sum-cong-≋; ∑-comm; *-distribˡ-sum; *-distribʳ-sum; sum-zero; delta-left; delta-right)
+open import Matrix.Base semiring using (Matrix; _≋_; _·_; I; sum; sum-cong-≋; ·-assoc; *-distribˡ-sum; sum-zero; delta-left; delta-right)
 
 -- Zero below the diagonal, nonzero on it.
 record Triangular {n} (Δ : Matrix n n) : Set (c ⊔ ℓ) where
@@ -35,16 +35,7 @@ private
   -- Σ_m (Σ_p ρ p · L p m) · Δ m j = Σ_p ρ p · (L·Δ) p j.
   reassoc : ∀ {n} (ρ : Fin n → Carrier) (L Δ : Matrix n n) j →
             sum {n} (λ m → sum {n} (λ p → ρ p * L p m) * Δ m j) ≈ sum {n} (λ p → ρ p * (L · Δ) p j)
-  reassoc {n} ρ L Δ j = begin
-    sum {n} (λ m → sum {n} (λ p → ρ p * L p m) * Δ m j)
-      ≈⟨ sum-cong-≋ {n} (λ m → *-distribʳ-sum {n} (Δ m j) (λ p → ρ p * L p m)) ⟩
-    sum {n} (λ m → sum {n} (λ p → (ρ p * L p m) * Δ m j))
-      ≈⟨ ∑-comm {n} {n} (λ m p → (ρ p * L p m) * Δ m j) ⟩
-    sum {n} (λ p → sum {n} (λ m → (ρ p * L p m) * Δ m j))
-      ≈⟨ sum-cong-≋ {n} (λ p → sum-cong-≋ {n} (λ m → *-assoc (ρ p) (L p m) (Δ m j))) ⟩
-    sum {n} (λ p → sum {n} (λ m → ρ p * (L p m * Δ m j)))
-      ≈⟨ sum-cong-≋ {n} (λ p → sym (*-distribˡ-sum {n} (ρ p) (λ m → L p m * Δ m j))) ⟩
-    sum {n} (λ p → ρ p * (L · Δ) p j) ∎
+  reassoc {n} ρ L Δ j = ·-assoc {1} {n} {n} (λ _ → ρ) L Δ zero j
 
   zero-sum : ∀ {n} (f g : Fin n → Carrier) → (∀ m → g m ≈ 0#) → sum {n} (λ m → f m * g m) ≈ 0#
   zero-sum {n} f g z = trans (sum-cong-≋ {n} (λ m → trans (*-cong refl (z m)) (zeroʳ (f m)))) (sum-zero n)

@@ -87,10 +87,7 @@ module _ {m : ℕ} (J N M H K G Rm : Matrix m m) (δ : Fin m → ℕ) (T : ℕ)
     recover : ∀ (v : Fin (m ^ n) → Carrier) σ → v σ ≈ sum {m ^ n} (λ e → coeffs n v e * Nn e σ)
     recover v σ = trans (sym (delta-right σ v))
       (trans (sum-cong-≋ {m ^ n} (λ ρ → *-cong refl (sym (JNn ρ σ))))
-        (trans (sum-cong-≋ {m ^ n} (λ ρ → *-distribˡ-sum {m ^ n} (v ρ) (λ e → Jn ρ e * Nn e σ)))
-          (trans (∑-comm {m ^ n} {m ^ n} (λ ρ e → v ρ * (Jn ρ e * Nn e σ)))
-            (sum-cong-≋ {m ^ n} (λ e → trans (sum-cong-≋ {m ^ n} (λ ρ → sym (CommutativeRing.*-assoc R _ _ _)))
-              (sym (*-distribʳ-sum {m ^ n} (Nn e σ) (λ ρ → v ρ * Jn ρ e))))))))
+        (sym (·-assoc {1} {m ^ n} {m ^ n} (λ _ → v) Jn Nn Fin.zero σ)))
 
     Mn = power n M
     Hn = power n H

@@ -14,7 +14,7 @@ module LinearAlgebra.PowerFootprint {c ℓr} (R : CommutativeRing c ℓr) where
 
 open CommutativeRing R using (Carrier; _≈_; _*_; _+_; 0#; 1#; refl; sym; trans; semiring; commutativeSemiring; zeroʳ; zeroˡ; *-identityˡ; +-identityʳ)
   renaming (*-cong to *-cong; +-cong to +-cong′)
-open import Matrix.Base semiring using (Matrix; sum; sum-cong-≋; sum-zero; _·_; _≋_; I; _ᵀ; ∑-comm; delta-left; *-distribˡ-sum; *-distribʳ-sum; ≋-sym; ≋-trans; ·-cong)
+open import Matrix.Base semiring using (Matrix; sum; sum-cong-≋; sum-zero; _·_; _≋_; I; _ᵀ; ·-assoc; delta-left; ≋-sym; ≋-trans; ·-cong)
 open import Matrix.Kronecker commutativeSemiring using (power; power-mul; power-transpose; power-cong; _⊗_; ⊗-cong; identity)
 open import LinearAlgebra.LevelTriangular R using (Triangular; DiagonalInjective)
 open import LinearAlgebra.LevelTriangularPower R
@@ -34,10 +34,7 @@ mulVec {n} M v i = sum {n} (λ j → M i j * v j)
 
 -- A (B v) = (A·B) v.
 assoc-vec : ∀ {n} (A B : Matrix n n) (v : Fin n → Carrier) i → sum {n} (λ κ → A i κ * mulVec B v κ) ≈ mulVec (A · B) v i
-assoc-vec {n} A B v i = trans (sum-cong-≋ {n} (λ κ → *-distribˡ-sum {n} (A i κ) (λ j → B κ j * v j)))
-  (trans (∑-comm {n} {n} (λ κ j → A i κ * (B κ j * v j)))
-    (sum-cong-≋ {n} (λ j → trans (sum-cong-≋ {n} (λ κ → sym (CommutativeRing.*-assoc R _ _ _)))
-        (sym (*-distribʳ-sum {n} (v j) (λ κ → A i κ * B κ j))))))
+assoc-vec {n} A B v i = sym (·-assoc {k = n} {n} {1} A B (λ j _ → v j) i Fin.zero)
 
 sum-zeros : ∀ {n} (f : Fin n → Carrier) → (∀ q → f q ≈ 0#) → sum f ≈ 0#
 sum-zeros {n} f z = trans (sum-cong-≋ {n} z) (sum-zero n)

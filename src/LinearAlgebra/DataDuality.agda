@@ -52,10 +52,7 @@ module _ {q : ℕ} (D : Data q) where
     recover : ∀ (v : Fin q → Carrier) σ → v σ ≈ sum {q} (λ e → coeffs v e * N D e σ)
     recover v σ = trans (sym (delta-right σ v))
       (trans (sum-cong-≋ {q} (λ ρ → CommutativeRing.*-cong R refl (sym (JN D ρ σ))))
-        (trans (sum-cong-≋ {q} (λ ρ → *-distribˡ-sum {q} (v ρ) (λ e → J D ρ e * N D e σ)))
-          (trans (∑-comm {q} {q} (λ ρ e → v ρ * (J D ρ e * N D e σ)))
-            (sum-cong-≋ {q} (λ e → trans (sum-cong-≋ {q} (λ ρ → sym (*-assoc _ _ _)))
-              (sym (*-distribʳ-sum {q} (N D e σ) (λ ρ → v ρ * J D ρ e))))))))
+        (sym (·-assoc {1} {q} {q} (λ _ → v) (J D) (N D) Fin.zero σ)))
 
     t = mulVec (J D) u
     z = mulVec (M D) t
