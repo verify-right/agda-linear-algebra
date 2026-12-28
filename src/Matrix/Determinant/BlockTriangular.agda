@@ -111,3 +111,10 @@ det-ut {k} {n} P C S = begin
   back : vcat I0 lower ≋ (λ i j → ut I C I j i)
   back i j = trans (vcat-cong {B = lower} (hcat-cong {B = Z {k} {n}} I-swap (λ _ _ → refl)) (λ _ _ → refl) i j)
     (sym (reflexive (block-transpose I C Z I i j)))
+
+-- The block-lower-triangular case: det [P 0; C S] = det P · det S, by transposition.
+det-lt : ∀ {k n} (P : Matrix k k) (C : Matrix n k) (S : Matrix n n) →
+  det (vcat (hcat P (Z {k} {n})) (hcat C S)) ≈ det P * det S
+det-lt {k} {n} P C S = trans (sym (det-transpose (vcat (hcat P (Z {k} {n})) (hcat C S))))
+  (trans (det-cong (λ i j → reflexive (block-transpose P (Z {k} {n}) C S i j)))
+    (trans (det-ut (λ i j → P j i) (λ i j → C j i) (λ i j → S j i)) (*-cong (det-transpose P) (det-transpose S))))
