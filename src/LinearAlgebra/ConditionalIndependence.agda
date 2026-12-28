@@ -21,7 +21,7 @@ open import Relation.Binary.PropositionalEquality using (refl; sym; trans; cong;
 open import LinearAlgebra.Elimination isField _≟_ inverse using (Matrix; Row; dot; module Solve)
 open import LinearAlgebra.AffineSolve isField _≟_ inverse nontrivial using (Solution)
 open import LinearAlgebra.SolutionCount isField inverse nontrivial using (solution?; solution-count)
-open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stackM)
+open import Matrix.Concat using (vcat)
 open import LinearAlgebra.RankMono isField inverse nontrivial using (power-cancel)
 open import LinearAlgebra.ConditionalMutualInformation isField inverse nontrivial
   using (information; zero-information⇔rank-additive)
@@ -36,7 +36,7 @@ private
   pair {m} u v i = [ u , v ] (splitAt m i)
 
   stack-solution : ∀ {m p n} (M : Matrix m n) (N : Matrix p n) (s : Row m) (t : Row p) (x : Row n) →
-    Solution M s x → Solution N t x → Solution (stackM M N) (pair s t) x
+    Solution M s x → Solution N t x → Solution (vcat M N) (pair s t) x
   stack-solution {m} M N s t x u v i with splitAt m i
   ... | inj₁ j = u j
   ... | inj₂ j = v j
@@ -52,9 +52,9 @@ private
 
 module _ {a b c n} (A : Matrix a n) (B : Matrix b n) (C : Matrix c n) where
   private
-    AC = stackM A C
-    BC = stackM B C
-    ABC = stackM A BC
+    AC = vcat A C
+    BC = vcat B C
+    ABC = vcat A BC
 
     R = Solve.rank ABC + Solve.rank C
     S = Solve.rank AC + Solve.rank BC

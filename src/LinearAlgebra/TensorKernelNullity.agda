@@ -25,10 +25,10 @@ module LinearAlgebra.TensorKernelNullity {q : ℕ}
   (nontrivial : 𝟙 ≢ 𝟘) where
 
 open import Data.Nat.Base as ℕ using (zero; suc; _+_; _*_)
-open import Data.Fin.Base as Fin using (splitAt; _↑ˡ_; _↑ʳ_; combine; remQuot)
-open import Data.Fin.Properties using (_≟_; splitAt-↑ˡ; splitAt-↑ʳ)
-open import Data.Sum.Base using (_⊎_; inj₁; inj₂; [_,_])
-open import Data.Product.Base using (proj₁; proj₂)
+open import Data.Fin.Base as Fin using (combine; remQuot)
+open import Data.Fin.Properties using (_≟_)
+open import Data.Sum.Base using (_⊎_)
+open import Data.Product.Base using (_,_; proj₁; proj₂)
 open import Relation.Binary.PropositionalEquality using (refl; sym; trans; cong)
 open import Algebra.Bundles using (CommutativeRing)
 open import LinearAlgebra.Elimination isField _≟_ inverse using (Matrix; Field; dot; dot-cong; module Solve; Kernel)
@@ -38,45 +38,35 @@ open import LinearAlgebra.KernelBasis isField inverse nontrivial
   using (K; Coord; kernel-generators; coordinates-of-generators)
 open import LinearAlgebra.TensorKernel isField inverse nontrivial
 open import LinearAlgebra.KernelDimension isField inverse nontrivial using (kernel-nullity)
+open import Matrix.Concat using (vcat; vcat-elim)
+import LinearAlgebra.RankSubspace isField inverse nontrivial as RS
+open import Function.Bundles using (module Equivalence)
 open import LinearAlgebra.RankMono isField inverse nontrivial using (nullity-mono)
 open import Data.Nat.Properties using (≤-antisym)
 import Matrix.Kronecker (CommutativeRing.commutativeSemiring Field) as KR
 import Matrix.KroneckerVec (CommutativeRing.commutativeSemiring Field) as KV
 open CommutativeRing Field using (0#; 1#; zeroˡ; zeroʳ) renaming (_*_ to _⋆_)
 
--- Vertical concatenation.
-stack : ∀ {a b c} → Matrix a c → Matrix b c → Matrix (a + b) c
-stack {a} {b} U V i = [ U , V ] (splitAt a i)
-
 stack-zero : ∀ {a b c d} (U : Matrix a c) (V : Matrix b c) (E : Matrix c d) →
-  (∀ i k → (U ∙ E) i k ≡ 0#) → (∀ i k → (V ∙ E) i k ≡ 0#) → ∀ i k → (stack U V ∙ E) i k ≡ 0#
-stack-zero {a} U V E u v i k = go (splitAt a i)
-  where
-  go : ∀ s → dot ([ U , V ] s) (λ j → E j k) ≡ 0#
-  go (inj₁ j) = u j k
-  go (inj₂ j) = v j k
+  (∀ i k → (U ∙ E) i k ≡ 0#) → (∀ i k → (V ∙ E) i k ≡ 0#) → ∀ i k → (vcat U V ∙ E) i k ≡ 0#
+stack-zero U V E u v i k = vcat-elim (λ r → dot r (λ j → E j k) ≡ 0#) U V (λ j → u j k) (λ j → v j k) i
 
-stack-top : ∀ {a b c} (U : Matrix a c) (V : Matrix b c) x → Kernel (stack U V) x → Kernel U x
-stack-top {a} {b} U V x ker i =
-  trans (cong (λ s → dot ([ U , V ] s) x) (sym (splitAt-↑ˡ a i b))) (ker (i ↑ˡ b))
+-- The kernel of a vcat is the intersection of the kernels, as three maps.
+stack-top : ∀ {a b c} (U : Matrix a c) (V : Matrix b c) x → Kernel (vcat U V) x → Kernel U x
+stack-top U V x ker = proj₁ (Equivalence.to (RS.stack-kernel U V x) ker)
 
-stack-bottom : ∀ {a b c} (U : Matrix a c) (V : Matrix b c) x → Kernel (stack U V) x → Kernel V x
-stack-bottom {a} {b} U V x ker i =
-  trans (cong (λ s → dot ([ U , V ] s) x) (sym (splitAt-↑ʳ a b i))) (ker (a ↑ʳ i))
+stack-bottom : ∀ {a b c} (U : Matrix a c) (V : Matrix b c) x → Kernel (vcat U V) x → Kernel V x
+stack-bottom U V x ker = proj₂ (Equivalence.to (RS.stack-kernel U V x) ker)
 
-stack-kernel : ∀ {a b c} (U : Matrix a c) (V : Matrix b c) x → Kernel U x → Kernel V x → Kernel (stack U V) x
-stack-kernel {a} U V x ku kv i = go (splitAt a i)
-  where
-  go : ∀ s → dot ([ U , V ] s) x ≡ 0#
-  go (inj₁ j) = ku j
-  go (inj₂ j) = kv j
+stack-kernel : ∀ {a b c} (U : Matrix a c) (V : Matrix b c) x → Kernel U x → Kernel V x → Kernel (vcat U V) x
+stack-kernel U V x ku kv = Equivalence.from (RS.stack-kernel U V x) (ku , kv)
 
 -- The order of the blocks does not change the nullity.
 nullity-swap : ∀ {a b c} (U : Matrix a c) (V : Matrix b c) →
-  Solve.nullity (stack U V) ≡ Solve.nullity (stack V U)
+  Solve.nullity (vcat U V) ≡ Solve.nullity (vcat V U)
 nullity-swap U V = ≤-antisym
-  (nullity-mono (stack U V) (stack V U) (λ x k → stack-kernel V U x (stack-bottom U V x k) (stack-top U V x k)))
-  (nullity-mono (stack V U) (stack U V) (λ x k → stack-kernel U V x (stack-bottom V U x k) (stack-top V U x k)))
+  (nullity-mono (vcat U V) (vcat V U) (λ x k → stack-kernel V U x (stack-bottom U V x k) (stack-top U V x k)))
+  (nullity-mono (vcat V U) (vcat U V) (λ x k → stack-kernel U V x (stack-bottom V U x k) (stack-top V U x k)))
 
 ------------------------------------------------------------------------
 -- Kronecker facts
@@ -123,7 +113,7 @@ module _ {m n p q′} (A : Matrix m n) (B : Matrix p q′) where
 
   -- The stacked map C ↦ (A·C, C·B) on vectorized matrices.
   stacked : Matrix (p * m + q′ * n) (p * n)
-  stacked = stack H₁ H₂
+  stacked = vcat H₁ H₂
 
   private
     HE : ∀ i k → (stacked ∙ E) i k ≡ 0#

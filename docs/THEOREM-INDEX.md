@@ -202,7 +202,7 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Matrix.Krylov*`, `Alg
 | `LinearAlgebra.BasisCompletion` | Completing independent columns to a basis (atg_11_2 §2 E, first step). |
 | `LinearAlgebra.BivariantRank` | Finite-field counterparts of Li, Theorem 3.4 and Corollary 6.4. |
 | `LinearAlgebra.BivariantRankF2` |  |
-| `LinearAlgebra.BlockIdentity` | Block calculus for matrices indexed by Fin (a + b): column concatenation, the identity in blocks, and case analysis. |
+| `LinearAlgebra.BlockIdentity` | Block calculus for matrices indexed by Fin (a + b): products of `vcat` and `hcat`, the identity in blocks, and case analysis. |
 | `LinearAlgebra.CharacterIndependence` | Artin–Dedekind independence by interpolation on a finite family. |
 | `LinearAlgebra.ColumnReplace` | Replacing one column of the identity: an invertible matrix sending e_i to x. |
 | `LinearAlgebra.ConditionalAffine` | Uniform vectors conditioned on a linear system, seen through an affine map. |
@@ -466,6 +466,7 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Matrix.Krylov*`, `Alg
 | `Algebra.EuclideanUniformizer` | `irreducible-uniformizer`: every irreducible element of an effective Euclidean domain (no zero divisors, measure axioms) is a uniformizer; `prime-irreducible` derives primality from the Bézout certificate. Covers ℤ at any prime and F[X] at any irreducible polynomial. |
 | `Freyd.SplitExact` | `split`: a short exact sequence of Freyd presentations that is exact at B, has i monic and a section s (p∘s = id) has a retraction r with r∘i = id and i∘r ⊕ s∘p = id, so B ≅ A ⊕ C. Includes the additive structure (`_⊕_`, `neg`, bilinearity of `_∘_`) modulo relations. |
 | `Algebra.SubmoduleLength` | `stack-length-le`: the local length of a submodule N = ⟨rows of G⟩ of coker A is nonnegative: exponent sums of the quotient presentation [A ; G] are at most those of A. |
+| `Matrix.Concat` | Matrices one above the other (`vcat`) or side by side (`hcat`), over any set of entries: the blocks (`vcat-top`, `vcat-bottom`, `hcat-left`, `hcat-right`), case analysis on rows (`vcat-elim`) and the interchange law (`interchange`). Both are `Data.Vec.Functional._++_`. |
 | `Matrix.BlockCat` | Block matrices by concatenation (`vcat`, `hcat`) with the three product rules `vcat-·`, `·-hcat`, `hcat-vcat`. |
 | `Freyd.ExtGroup` | Ext¹(C, A) as Mat(rel C × gen A) modulo {ρC·U + V·ρA}: `~` is an equivalence (`~-refl`, `~-sym`, `~-trans`), compatible with the Baer sum (`⊞-~`), with inverses (`⊞-neg-~`). |
 | `Freyd.ExtObject` | The extension presentation `ext φ` of C by A (relations [[ρA,0],[φ,ρC]]) with maps `i`, `p`, `p∘i ≈ 0`, and for φ ≋ 0 a section `s` with `p∘s ≈ id`. |

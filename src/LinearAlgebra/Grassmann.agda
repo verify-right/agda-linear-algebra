@@ -28,7 +28,8 @@ open import LinearAlgebra.KernelBasis isField inverse nontrivial using (K; Coord
 open import LinearAlgebra.EncodeLinear isField _≟_ inverse using (dot-dot)
 open import LinearAlgebra.Factorization isField _≟_ inverse using (comb; row-factor; kernel-mono)
 open import LinearAlgebra.RankMono isField inverse nontrivial using (rank-factor)
-open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stackM; rank-equality⇔factors)
+open import LinearAlgebra.RankSubspace isField inverse nontrivial using (rank-equality⇔factors)
+open import Matrix.Concat using (vcat)
 open import LinearAlgebra.RankPreimage isField inverse nontrivial using (rel-kernel)
 open import Freyd.FieldKernel isField inverse nontrivial using (fieldWeakKernel)
 open import Freyd.RowIntersection Field using (module Pullback)
@@ -113,7 +114,7 @@ module _ {a b n} (A : Matrix a n) (B : Matrix b n) where
           (trans (+-comm (Solve.rank H) (Solve.nullity H))
             (cong (Solve.nullity H +_) (rank-transpose (A ∙ K B)))))))
 
-  grassmann : Solve.rank (stackM A B) + Solve.rank P.intersection ≡ Solve.rank A + Solve.rank B
+  grassmann : Solve.rank (vcat A B) + Solve.rank P.intersection ≡ Solve.rank A + Solve.rank B
   grassmann = trans (cong (_+ Solve.rank P.intersection) (rel-kernel A B))
     (trans (+-assoc (Solve.rank B) (Solve.rank (A ∙ K B)) (Solve.rank P.intersection))
       (trans (cong (Solve.rank B +_) (sym rank-A)) (+-comm (Solve.rank B) (Solve.rank A))))

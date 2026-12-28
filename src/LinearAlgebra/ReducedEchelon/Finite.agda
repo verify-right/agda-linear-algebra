@@ -15,7 +15,7 @@ open import Data.Nat.Base using (_≤_)
 open import Relation.Binary.PropositionalEquality using (sym; subst)
 open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
 open import LinearAlgebra.Elimination isField _≟_ inverse using (Matrix; module Solve)
-open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stackM)
+open import Matrix.Concat using (vcat)
 open import LinearAlgebra.Factorization isField _≟_ inverse using (Factors)
 open import LinearAlgebra.FrobeniusLeg isField inverse nontrivial using (stable⇔leg-zero)
 open import LinearAlgebra.ReducedEchelon isField nontrivial using (row)
@@ -52,7 +52,7 @@ module _ (σ : Fin q → Fin q) (σ0 : σ 𝟘 ≡ 𝟘) (σ1 : σ 𝟙 ≡ 𝟙
   private module T = Action σ σ0 σ1 add mul
 
   leg-fixed : (M : Matrix a n) →
-    (Solve.rank (stackM M (T.act M)) ≤ Solve.rank M) ⇔ T.Fixed M
+    (Solve.rank (vcat M (T.act M)) ≤ Solve.rank M) ⇔ T.Fixed M
   leg-fixed M = mk⇔
     (λ h → Equivalence.to (T.criterion M) (unpack (Equivalence.to leg h)))
     (λ h → Equivalence.from leg (pack (Equivalence.from (T.criterion M) h)))

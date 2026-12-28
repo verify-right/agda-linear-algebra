@@ -18,7 +18,8 @@ open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
 open import Relation.Binary.PropositionalEquality using (sym; trans; cong)
 open import LinearAlgebra.Elimination isField _≟_ inverse using (Matrix; Field; Kernel; module Solve)
 open import LinearAlgebra.Factorization isField _≟_ inverse using (Factors; factor; factor-kernel)
-open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stackM; stack-kernel; rank-equality⇔factors)
+open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stack-kernel; rank-equality⇔factors)
+open import Matrix.Concat using (vcat)
 open import LinearAlgebra.RankPreimage isField inverse nontrivial using (rel-kernel; rank-same-kernel)
 open import LinearAlgebra.ImageCount isField inverse nontrivial using (_∙_)
 open import LinearAlgebra.KernelBasis isField inverse nontrivial using (K)
@@ -37,9 +38,9 @@ private
 
 module _ {a b c n} (A : Matrix a n) (B : Matrix b n) (C : Matrix c n) where
   private
-    AC = stackM A C
-    BC = stackM B C
-    ABC = stackM A BC
+    AC = vcat A C
+    BC = vcat B C
+    ABC = vcat A BC
     module Meet = Pullback fieldWeakKernel AC BC
 
   conditionedIntersection = Meet.intersection
@@ -59,12 +60,12 @@ module _ {a b c n} (A : Matrix a n) (B : Matrix b n) (C : Matrix c n) where
     matches = λ i j → trans (proj₂ lift i j) (sym (proj₂ in-AC i j))
 
   private
-    stack-with-condition : rank (stackM conditionedIntersection C) ≡ rank conditionedIntersection
+    stack-with-condition : rank (vcat conditionedIntersection C) ≡ rank conditionedIntersection
     stack-with-condition =
       Equivalence.from (rank-equality⇔factors conditionedIntersection C) contains-condition
 
-    join-rank : rank (stackM AC BC) ≡ rank ABC
-    join-rank = rank-from-kernel (stackM AC BC) ABC λ x →
+    join-rank : rank (vcat AC BC) ≡ rank ABC
+    join-rank = rank-from-kernel (vcat AC BC) ABC λ x →
       mk⇔ (λ k → let pair = Equivalence.to (stack-kernel AC BC x) k
                   in Equivalence.from (stack-kernel A BC x)
                     (proj₁ (Equivalence.to (stack-kernel A C x) (proj₁ pair)) , proj₂ pair))
@@ -87,7 +88,7 @@ module _ {a b c n} (A : Matrix a n) (B : Matrix b n) (C : Matrix c n) where
     where
     to : information ≡ zero → Factors conditionedIntersection C
     to e = Equivalence.to (rank-equality⇔factors C conditionedIntersection)
-      (trans (rank-from-kernel (stackM C conditionedIntersection) (stackM conditionedIntersection C)
+      (trans (rank-from-kernel (vcat C conditionedIntersection) (vcat conditionedIntersection C)
         (λ x → mk⇔ (λ k → let p = Equivalence.to (stack-kernel C conditionedIntersection x) k
                           in Equivalence.from (stack-kernel conditionedIntersection C x) (proj₂ p , proj₁ p))
                     (λ k → let p = Equivalence.to (stack-kernel conditionedIntersection C x) k

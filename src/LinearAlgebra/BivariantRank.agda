@@ -27,7 +27,8 @@ open import LinearAlgebra.ImageCount isField inverse nontrivial using (_∙_; mo
 open import LinearAlgebra.TensorKernel isField inverse nontrivial
   using (∙-assoc; ∙-congˡ; ∙-congʳ; zero-right)
 open import LinearAlgebra.KernelBasis isField inverse nontrivial using (K; Coord; kernel-generators; generators-span)
-open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stackM; stack-kernel)
+open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stack-kernel)
+open import Matrix.Concat using (vcat)
 open import LinearAlgebra.RankPreimage isField inverse nontrivial using (rel-kernel; rank-cong; rank-same-kernel)
 open import LinearAlgebra.RankMono isField inverse nontrivial using (rank-product)
 open import LinearAlgebra.RankTranspose isField inverse nontrivial using (dot-sym)
@@ -45,13 +46,13 @@ relativeRank : ∀ {g p n} → Matrix g n → Matrix p n → ℕ
 relativeRank G P = Solve.rank (G ∙ K P)
 
 rank-equation : ∀ {g p n} (G : Matrix g n) (P : Matrix p n) →
-  Solve.rank (stackM G P) ≡ Solve.rank P + relativeRank G P
+  Solve.rank (vcat G P) ≡ Solve.rank P + relativeRank G P
 rank-equation = rel-kernel
 
 generator-invariance : ∀ {g h p n} (G : Matrix g n) (H : Matrix h n) (P : Matrix p n) →
   Factors G H → Factors H G → relativeRank G P ≡ relativeRank H P
 generator-invariance G H P gh hg = +-cancelˡ-≡ (Solve.rank P) _ _
-  (trans (sym (rel-kernel G P)) (trans (rank-same-kernel (stackM G P) (stackM H P)
+  (trans (sym (rel-kernel G P)) (trans (rank-same-kernel (vcat G P) (vcat H P)
     (λ x k → let v = Equivalence.to (stack-kernel G P x) k
              in Equivalence.from (stack-kernel H P x) (factor-kernel G H hg x (proj₁ v) , proj₂ v))
     (λ x k → let v = Equivalence.to (stack-kernel H P x) k
@@ -60,28 +61,28 @@ generator-invariance G H P gh hg = +-cancelˡ-≡ (Solve.rank P) _ _
 
 -- Add G to P, then H to the enlarged relation space.
 quotient-chain : ∀ {g h p n} (G : Matrix g n) (H : Matrix h n) (P : Matrix p n) →
-  relativeRank (stackM H G) P ≡ relativeRank G P + relativeRank H (stackM G P)
+  relativeRank (vcat H G) P ≡ relativeRank G P + relativeRank H (vcat G P)
 quotient-chain G H P = +-cancelˡ-≡ (Solve.rank P) _ _
-  (trans (sym (rel-kernel (stackM H G) P))
+  (trans (sym (rel-kernel (vcat H G) P))
     (trans reassociate
-      (trans (rel-kernel H (stackM G P))
-        (trans (cong (_+ relativeRank H (stackM G P)) (rel-kernel G P))
-          (+-assoc (Solve.rank P) (relativeRank G P) (relativeRank H (stackM G P)))))))
+      (trans (rel-kernel H (vcat G P))
+        (trans (cong (_+ relativeRank H (vcat G P)) (rel-kernel G P))
+          (+-assoc (Solve.rank P) (relativeRank G P) (relativeRank H (vcat G P)))))))
   where
-  reassociate : Solve.rank (stackM (stackM H G) P) ≡ Solve.rank (stackM H (stackM G P))
+  reassociate : Solve.rank (vcat (vcat H G) P) ≡ Solve.rank (vcat H (vcat G P))
   reassociate = rank-same-kernel _ _ to from
     where
-    to : ∀ x → Kernel (stackM (stackM H G) P) x → Kernel (stackM H (stackM G P)) x
+    to : ∀ x → Kernel (vcat (vcat H G) P) x → Kernel (vcat H (vcat G P)) x
     to x k =
-      let hg , kp = Equivalence.to (stack-kernel (stackM H G) P x) k
+      let hg , kp = Equivalence.to (stack-kernel (vcat H G) P x) k
           kh , kg = Equivalence.to (stack-kernel H G x) hg
-      in Equivalence.from (stack-kernel H (stackM G P) x)
+      in Equivalence.from (stack-kernel H (vcat G P) x)
         (kh , Equivalence.from (stack-kernel G P x) (kg , kp))
-    from : ∀ x → Kernel (stackM H (stackM G P)) x → Kernel (stackM (stackM H G) P) x
+    from : ∀ x → Kernel (vcat H (vcat G P)) x → Kernel (vcat (vcat H G) P) x
     from x k =
-      let kh , gp = Equivalence.to (stack-kernel H (stackM G P) x) k
+      let kh , gp = Equivalence.to (stack-kernel H (vcat G P) x) k
           kg , kp = Equivalence.to (stack-kernel G P x) gp
-      in Equivalence.from (stack-kernel (stackM H G) P x)
+      in Equivalence.from (stack-kernel (vcat H G) P x)
         (Equivalence.from (stack-kernel H G x) (kh , kg) , kp)
 
 mapRank : ∀ {X Y} → Map X Y → ℕ
@@ -149,7 +150,7 @@ relation-invariance : ∀ {g p s n} (G : Matrix g n) (P : Matrix p n) (Q : Matri
   relativeRank G P ≡ relativeRank G Q
 relation-invariance G P Q in-Q in-P = +-cancelˡ-≡ (Solve.rank P) _ _
   (trans (sym (rel-kernel G P))
-    (trans (rank-same-kernel (stackM G P) (stackM G Q)
+    (trans (rank-same-kernel (vcat G P) (vcat G Q)
       (λ x k → let v = Equivalence.to (stack-kernel G P x) k
                in Equivalence.from (stack-kernel G Q x) (proj₁ v , in-Q x (proj₂ v)))
       (λ x k → let v = Equivalence.to (stack-kernel G Q x) k
@@ -175,40 +176,40 @@ module _ {X Y Z : Obj} (f : Map X Y) (g : Map Y Z) where
     P = ρ Z
     S = ρ (coker (g ∘ f))
 
-    first : Factors (stackM G H) G
-    first = factor G (stackM G H) λ x k →
+    first : Factors (vcat G H) G
+    first = factor G (vcat G H) λ x k →
       Equivalence.from (stack-kernel G H x)
         (k , factor-kernel G H (datum f , λ _ _ → refl) x k)
 
-    second : Factors G (stackM G H)
-    second = factor (stackM G H) G λ x k → proj₁ (Equivalence.to (stack-kernel G H x) k)
+    second : Factors G (vcat G H)
+    second = factor (vcat G H) G λ x k → proj₁ (Equivalence.to (stack-kernel G H x) k)
 
-    row-eq : ∀ i j → S i j ≡ stackM P H i j
+    row-eq : ∀ i j → S i j ≡ vcat P H i j
     row-eq i j with splitAt (Obj.rel Z) i
     ... | inj₁ _ = refl
     ... | inj₂ _ = refl
 
-    to-sum : ∀ x → Kernel S x → Kernel (stackM H P) x
+    to-sum : ∀ x → Kernel S x → Kernel (vcat H P) x
     to-sum x k =
       let v = Equivalence.to (stack-kernel P H x) (λ i → trans (sym (dot-row x i)) (k i))
       in Equivalence.from (stack-kernel H P x) (proj₂ v , proj₁ v)
       where
-      dot-row : ∀ x i → dot (S i) x ≡ dot (stackM P H i) x
-      dot-row x i = trans (dot-sym (S i) x) (trans (dot-cong x (row-eq i)) (dot-sym x (stackM P H i)))
+      dot-row : ∀ x i → dot (S i) x ≡ dot (vcat P H i) x
+      dot-row x i = trans (dot-sym (S i) x) (trans (dot-cong x (row-eq i)) (dot-sym x (vcat P H i)))
 
-    from-sum : ∀ x → Kernel (stackM H P) x → Kernel S x
+    from-sum : ∀ x → Kernel (vcat H P) x → Kernel S x
     from-sum x k i = trans (dot-sym (S i) x)
-      (trans (dot-cong x (row-eq i)) (trans (dot-sym x (stackM P H i)) (p i)))
+      (trans (dot-cong x (row-eq i)) (trans (dot-sym x (vcat P H i)) (p i)))
       where
       v = Equivalence.to (stack-kernel H P x) k
       p = Equivalence.from (stack-kernel P H x) (proj₂ v , proj₁ v)
 
-    induced-rank : mapRank induced ≡ relativeRank G (stackM H P)
+    induced-rank : mapRank induced ≡ relativeRank G (vcat H P)
     induced-rank = trans
       (rank-cong {X = datum induced ∙ K S} {Y = G ∙ K S}
         (∙-congˡ (K S) (·-identityʳ G)))
-      (relation-invariance G S (stackM H P) to-sum from-sum)
+      (relation-invariance G S (vcat H P) to-sum from-sum)
 
   composition-rank : mapRank g ≡ mapRank (g ∘ f) + mapRank induced
-  composition-rank = trans (sym (generator-invariance (stackM G H) G P first second))
+  composition-rank = trans (sym (generator-invariance (vcat G H) G P first second))
     (trans (quotient-chain H G P) (cong (mapRank (g ∘ f) +_) (sym induced-rank)))

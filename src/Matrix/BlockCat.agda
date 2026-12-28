@@ -11,6 +11,7 @@ open import Algebra.Bundles using (Semiring)
 module Matrix.BlockCat {c ℓ} (R : Semiring c ℓ) where
 
 open Semiring R using (Carrier; _≈_; _+_; _*_; 0#; refl; sym; trans; +-cong; +-identityʳ; zeroˡ)
+open import Matrix.Concat public using (vcat; hcat)
 open import Matrix.Base R using (Matrix; sum; sum-cong-≋; sum-zero; _·_; _≋_)
 open import Algebra.FinSumBlocks (Semiring.+-monoid R) using () renaming (sum-+ to sum-split)
 open import Freyd.Presentation R using (_⊞_)
@@ -18,18 +19,12 @@ open import Fin.Elimination using (+-elim)
 open import Data.Nat.Base as ℕ using (ℕ)
 open import Data.Fin.Base using (Fin; _↑ˡ_; _↑ʳ_; splitAt)
 import Data.Fin.Properties as FP
-open import Data.Sum.Base using (inj₁; inj₂; [_,_])
+open import Data.Sum.Base using (inj₁; inj₂)
 import Relation.Binary.PropositionalEquality as P
 
 -- Case analysis on an index of Fin (p + q).
 fin-cases : ∀ {a} p q (P′ : Fin (p ℕ.+ q) → Set a) → (∀ m → P′ (m ↑ˡ q)) → (∀ m → P′ (p ↑ʳ m)) → ∀ l → P′ l
 fin-cases p q = +-elim p
-
-vcat : ∀ {p q n} → Matrix p n → Matrix q n → Matrix (p ℕ.+ q) n
-vcat {p} A B i j = [ (λ k → A k j) , (λ k → B k j) ] (splitAt p i)
-
-hcat : ∀ {m p q} → Matrix m p → Matrix m q → Matrix m (p ℕ.+ q)
-hcat {p = p} A B i l = [ (λ k → A i k) , (λ k → B i k) ] (splitAt p l)
 
 vcat-↑ˡ : ∀ {p q n} (A : Matrix p n) (B : Matrix q n) i j → vcat A B (i ↑ˡ q) j P.≡ A i j
 vcat-↑ˡ {p} {q} A B i j rewrite FP.splitAt-↑ˡ p i q = P.refl

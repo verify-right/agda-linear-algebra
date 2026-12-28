@@ -26,7 +26,8 @@ open import LinearAlgebra.Factorization isField _≟_ inverse using
   (Factors; factor; factor-kernel; comb; InRowSpan; row-factor; kernel-mono; Determines; factors⇒determines; determines⇒kernel)
 open import LinearAlgebra.RankTranspose isField inverse nontrivial using (_ᵀ; dot-sym)
 open import LinearAlgebra.KernelBasis isField inverse nontrivial using (K; Coord; kernel-generators; generators-span)
-open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stackM; stack-kernel)
+open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stack-kernel)
+open import Matrix.Concat using (vcat)
 open import LinearAlgebra.ConditionalMutualInformation isField inverse nontrivial
   using (information; conditionedIntersection; zero-information⇔contained)
 open import LinearAlgebra.EncodeLinear isField _≟_ inverse using (dot-dot)
@@ -64,15 +65,15 @@ private
           (dot-sym (K M j) (λ i → dot (Coord M i) x))) r k)
 
   stack-observes : ∀ {m p n} (M : Matrix m n) (N : Matrix p n) (x y : Row n) →
-    M observes x ≈ y → N observes x ≈ y → stackM M N observes x ≈ y
+    M observes x ≈ y → N observes x ≈ y → vcat M N observes x ≈ y
   stack-observes {m} M N x y mx nx i with splitAt m i
   ... | inj₁ j = mx j
   ... | inj₂ j = nx j
 
 module _ {a b c n} (A : Matrix a n) (B : Matrix b n) (C : Matrix c n) where
   private
-    AC = stackM A C
-    BC = stackM B C
+    AC = vcat A C
+    BC = vcat B C
     U = K AC ᵀ
     V = K BC ᵀ
     module Meet = Pullback fieldWeakKernel AC BC
@@ -88,7 +89,7 @@ module _ {a b c n} (A : Matrix a n) (B : Matrix b n) (C : Matrix c n) where
       ∃ λ u → ∃ λ v → Kernel AC u × (Kernel BC v × (∀ i → d i ≡ u i + v i))
     kernel-sum contained d kd = u , v , ku , kv , splits
       where
-      annihilates : ∀ r → Kernel (stackM U V) r → dot d r ≡ 0#
+      annihilates : ∀ r → Kernel (vcat U V) r → dot d r ≡ 0#
       annihilates r k = trans (dot-cong d (proj₂ span-I))
         (trans (dot-sym d (comb coef I))
           (trans (sym (dot-dot coef I d)) (dot-zeros coef _ (factor-kernel C I contained d kd))))
@@ -102,7 +103,7 @@ module _ {a b c n} (A : Matrix a n) (B : Matrix b n) (C : Matrix c n) where
         span-I : InRowSpan I r
         span-I = coef , λ i → trans (proj₂ left i) (sym (proj₂ meet Fin.zero i))
 
-      coeff = proj₁ (row-factor (stackM U V) d annihilates)
+      coeff = proj₁ (row-factor (vcat U V) d annihilates)
       lu = Solve.nullity AC
       lv = Solve.nullity BC
       left-coeff : Row lu
@@ -118,7 +119,7 @@ module _ {a b c n} (A : Matrix a n) (B : Matrix b n) (C : Matrix c n) where
       kv i = trans (dot-dot (BC i) (K BC) right-coeff)
         (trans (dot-sym _ right-coeff) (dot-zeros right-coeff _ (kernel-generators BC i)))
       splits : ∀ i → d i ≡ u i + v i
-      splits j = trans (proj₂ (row-factor (stackM U V) d annihilates) j)
+      splits j = trans (proj₂ (row-factor (vcat U V) d annihilates) j)
         (trans (sum-split lu lv _)
           (cong₂ _+_
             (trans (sum-cong-≋ {lu} (λ i → cong (left-coeff i *_) (left-entry i j)))
@@ -126,9 +127,9 @@ module _ {a b c n} (A : Matrix a n) (B : Matrix b n) (C : Matrix c n) where
             (trans (sum-cong-≋ {lv} (λ i → cong (right-coeff i *_) (right-entry i j)))
               (dot-sym right-coeff (K BC j)))))
         where
-        left-entry : ∀ i j → stackM U V (i ↑ˡ lv) j ≡ U i j
+        left-entry : ∀ i j → vcat U V (i ↑ˡ lv) j ≡ U i j
         left-entry i j rewrite splitAt-↑ˡ lu i lv = refl
-        right-entry : ∀ i j → stackM U V (lu ↑ʳ i) j ≡ V i j
+        right-entry : ∀ i j → vcat U V (lu ↑ʳ i) j ≡ V i j
         right-entry i j rewrite splitAt-↑ʳ lu lv i = refl
 
   glue : information A B C ≡ zero → Gluing

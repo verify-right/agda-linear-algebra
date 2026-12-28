@@ -30,7 +30,7 @@ open import Relation.Nullary using (yes; no)
 open import LinearAlgebra.RankTranspose isField inverse nontrivial using (Id; dot-row)
 open import LinearAlgebra.Elimination isField _≟_ inverse using (Matrix; module Solve)
 open import LinearAlgebra.Factorization isField _≟_ inverse using (Factors; comb)
-open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stackM)
+open import Matrix.Concat using (vcat)
 open import LinearAlgebra.RankRelative isField inverse nontrivial using (rel-zero)
 open import LinearAlgebra.RankSum isField inverse nontrivial using (rank-stack)
 
@@ -38,10 +38,10 @@ module _ (σ : Fin q → Fin q) where
   conj : ∀ {a n} → Matrix a n → Matrix a n
   conj S i j = σ (S i j)
 
-  stable⇔leg-zero : ∀ {a n} (S : Matrix a n) → (Solve.rank (stackM S (conj S)) ≤ Solve.rank S) ⇔ Factors (conj S) S
+  stable⇔leg-zero : ∀ {a n} (S : Matrix a n) → (Solve.rank (vcat S (conj S)) ≤ Solve.rank S) ⇔ Factors (conj S) S
   stable⇔leg-zero S = rel-zero (conj S) S
 
-  leg-bound : ∀ {a n} (S : Matrix a n) → Solve.rank (stackM S (conj S)) ≤ Solve.rank S + Solve.rank (conj S)
+  leg-bound : ∀ {a n} (S : Matrix a n) → Solve.rank (vcat S (conj S)) ≤ Solve.rank S + Solve.rank (conj S)
   leg-bound S = rank-stack S (conj S)
 
   pow : ℕ → Fin q → Fin q

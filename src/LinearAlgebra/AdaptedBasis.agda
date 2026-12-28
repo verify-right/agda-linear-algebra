@@ -67,8 +67,9 @@ module _ {n} (δ : Matrix n n) (dd : ∀ i j → (δ ∙ δ) i j ≡ 0#) where
   RF0 i j = trans (m1 i j) (trans (m2 i j) (trans (m3 i j) (zG i j)))
 
   open import LinearAlgebra.DotAlgebra isField inverse nontrivial using (dot-sub′; dot-congˡ)
-  open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stackM)
-  open import LinearAlgebra.BlockIdentity isField inverse nontrivial using (catC; stack-cat-Id)
+  open import Matrix.Concat using (vcat)
+  open import LinearAlgebra.BlockIdentity isField inverse nontrivial using (stack-cat-Id)
+  open import Matrix.Concat using (hcat)
   open import Algebra.Properties.Ring (CommutativeRing.ring Field) using (-0#≈0#)
   open CommutativeRing Field using (_+_; -_; -‿inverseʳ; +-identityʳ)
 
@@ -93,9 +94,9 @@ module _ {n} (δ : Matrix n n) (dd : ∀ i j → (δ ∙ δ) i j ≡ 0#) where
 
   -- [Lf1 ; R] is a left inverse of [F | S].
   F′ : Matrix n (r ℕ.+ r)
-  F′ = catC F S
+  F′ = hcat F S
   Lf′ : Matrix (r ℕ.+ r) n
-  Lf′ = stackM Lf1 R
+  Lf′ = vcat Lf1 R
 
   Lf′F′ : Lf′ ∙ F′ ≈ Id (r ℕ.+ r)
   Lf′F′ = stack-cat-Id Lf1 R F S Lf1F Lf1S RF0 right-inverse
@@ -106,7 +107,8 @@ module _ {n} (δ : Matrix n n) (dd : ∀ i j → (δ ∙ δ) i j ≡ 0#) where
     ν = Solve.nullity Lf′
     N = (r ℕ.+ r) ℕ.+ ν
 
-  open import LinearAlgebra.BlockIdentity isField inverse nontrivial using (cat-L; cat-R; stack-R; Id-LL; Id-RR; Id-LR; Id-RL; block-cases)
+  open import LinearAlgebra.BlockIdentity isField inverse nontrivial using (Id-LL; Id-RR; Id-LR; Id-RL; block-cases)
+  open import Matrix.Concat using (hcat-left; hcat-right; vcat-bottom)
   open import LinearAlgebra.DotAlgebra isField inverse nontrivial using (dot-zeroʳ)
   import LinearAlgebra.KernelBasis isField inverse nontrivial as KB
   open import LinearAlgebra.RankTranspose isField inverse nontrivial using (dot-col)
@@ -124,13 +126,13 @@ module _ {n} (δ : Matrix n n) (dd : ∀ i j → (δ ∙ δ) i j ≡ 0#) where
 
   private
     Gg-ι : ∀ i a → Gg i (ι a) ≡ F i a
-    Gg-ι i a = trans (cat-L F′ (KB.K Lf′) i (a ↑ˡ r)) (cat-L F S i a)
+    Gg-ι i a = trans (hcat-left F′ (KB.K Lf′) i (a ↑ˡ r)) (hcat-left F S i a)
 
     Gg-κ : ∀ i b → Gg i (κ b) ≡ S i b
-    Gg-κ i b = trans (cat-L F′ (KB.K Lf′) i (r ↑ʳ b)) (cat-R F S i b)
+    Gg-κ i b = trans (hcat-left F′ (KB.K Lf′) i (r ↑ʳ b)) (hcat-right F S i b)
 
     Gg-K : ∀ i t → Gg i ((r ℕ.+ r) ↑ʳ t) ≡ KB.K Lf′ i t
-    Gg-K i t = cat-R F′ (KB.K Lf′) i t
+    Gg-K i t = hcat-right F′ (KB.K Lf′) i t
 
     δF : ∀ i a → (δ ∙ F) i a ≡ 0#
     δF i a = trans (∙-congˡ F factor i a) (trans (∙-assoc F R F i a) (zero-right F {B = R ∙ F} RF0 i a))
@@ -139,7 +141,7 @@ module _ {n} (δ : Matrix n n) (dd : ∀ i j → (δ ∙ δ) i j ≡ 0#) where
     RK b t = trans (sym (dot-cong-row b t)) (KB.kernel-generators Lf′ (r ↑ʳ b) t)
       where
       dot-cong-row : ∀ b t → (Lf′ ∙ KB.K Lf′) (r ↑ʳ b) t ≡ (R ∙ KB.K Lf′) b t
-      dot-cong-row b t = cong (λ row → dot row (λ i → KB.K Lf′ i t)) (stack-R Lf1 R b)
+      dot-cong-row b t = cong (λ row → dot row (λ i → KB.K Lf′ i t)) (vcat-bottom Lf1 R b)
 
     δK : ∀ i t → (δ ∙ KB.K Lf′) i t ≡ 0#
     δK i t = trans (∙-congˡ (KB.K Lf′) factor i t) (trans (∙-assoc F R (KB.K Lf′) i t) (zero-right F {B = R ∙ KB.K Lf′} RK i t))

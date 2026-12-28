@@ -26,7 +26,7 @@ open import Relation.Binary.PropositionalEquality using (refl; sym; trans; cong;
 import Relation.Binary.PropositionalEquality as P
 open import Data.Empty using (⊥-elim)
 open import LinearAlgebra.Elimination isField _≟_ inverse using (Matrix; module Solve)
-open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stackM)
+open import Matrix.Concat using (vcat)
 open import LinearAlgebra.ImageCount isField inverse nontrivial using (V; space; Σ[_])
 open import LinearAlgebra.RankStep isField inverse nontrivial using (row; inner-same; inner-up; inner-zero)
 open import Counting.Finite using (indicator)
@@ -41,7 +41,7 @@ len (suc m) = len m + 1
 
 toM : ∀ {m n} → Vec (V n) m → Matrix (len m) n
 toM [] = λ ()
-toM (x ∷ M) = stackM (toM M) (row (lookup x))
+toM (x ∷ M) = vcat (toM M) (row (lookup x))
 
 rank : ∀ {m n} → Vec (V n) m → ℕ
 rank M = Solve.rank (toM M)
@@ -56,14 +56,14 @@ private
 
   -- The inner count as a combination of indicators of the old rank.
   inner : ∀ {m n} (M : Vec (V n) m) R′ →
-    Σ[ n ] (λ b → ind (Solve.rank (stackM (toM M) (row (lookup b)))) (suc R′))
+    Σ[ n ] (λ b → ind (Solve.rank (vcat (toM M) (row (lookup b)))) (suc R′))
       ≡ q ^ suc R′ * ind (rank M) (suc R′) + (q ^ n ∸ q ^ R′) * ind (rank M) R′
   inner {n = n} M R′ = go (rank M NP.≟ suc R′) (rank M NP.≟ R′)
     where
     A = toM M
-    cnt = Σ[ n ] (λ b → ind (Solve.rank (stackM A (row (lookup b)))) (suc R′))
+    cnt = Σ[ n ] (λ b → ind (Solve.rank (vcat A (row (lookup b)))) (suc R′))
     go : (d₁ : Dec (rank M ≡ suc R′)) (d₂ : Dec (rank M ≡ R′)) →
-      Σ[ n ] (λ b → ind (Solve.rank (stackM A (row (lookup b)))) (suc R′))
+      Σ[ n ] (λ b → ind (Solve.rank (vcat A (row (lookup b)))) (suc R′))
         ≡ q ^ suc R′ * indicator (does d₁) + (q ^ n ∸ q ^ R′) * indicator (does d₂)
     go (yes e₁) (yes e₂) = ⊥-elim (NP.1+n≢n (trans (sym e₁) e₂))
     go (yes e₁) (no _) = trans (inner-same A (suc R′) e₁) (sym (trans (cong (_+ ((q ^ n ∸ q ^ R′) * 0)) (NP.*-identityʳ (q ^ suc R′)))
@@ -77,7 +77,7 @@ private
 recursion : ∀ m n R′ → N (suc m) n (suc R′) ≡ q ^ suc R′ * N m n (suc R′) + (q ^ n ∸ q ^ R′) * N m n R′
 recursion m n R′ =
   trans (PF.sum-cons (space n) m (λ M → indicator (does (rank M NP.≟ suc R′))))
-  (trans (Probability.Finite.total-swap (λ b M → ind (Solve.rank (stackM (toM M) (row (lookup b)))) (suc R′))
+  (trans (Probability.Finite.total-swap (λ b M → ind (Solve.rank (vcat (toM M) (row (lookup b)))) (suc R′))
             (PF.Finite.elements (space n)) (PF.Finite.elements (PF.vectors (space n) m)))
   (trans (PF.Finite.sum-cong (PF.vectors (space n) m) (λ M → inner M R′))
   (trans (total-+ (λ M → q ^ suc R′ * ind (rank M) (suc R′)) (λ M → (q ^ n ∸ q ^ R′) * ind (rank M) R′) (PF.Finite.elements (PF.vectors (space n) m)))
@@ -119,14 +119,14 @@ N-big m n R lt = trans (PF.Finite.sum-cong (PF.vectors (space n) m) zero-at) (to
 N-zero : ∀ m n → N (suc m) n 0 ≡ N m n 0
 N-zero m n =
   trans (PF.sum-cons (space n) m (λ M → indicator (does (rank M NP.≟ 0))))
-  (trans (Probability.Finite.total-swap (λ b M → ind (Solve.rank (stackM (toM M) (row (lookup b)))) 0)
+  (trans (Probability.Finite.total-swap (λ b M → ind (Solve.rank (vcat (toM M) (row (lookup b)))) 0)
             (PF.Finite.elements (space n)) (PF.Finite.elements (PF.vectors (space n) m)))
   (PF.Finite.sum-cong (PF.vectors (space n) m) inner0))
   where
   import Probability.Finite
-  inner0 : ∀ M → Σ[ n ] (λ b → ind (Solve.rank (stackM (toM M) (row (lookup b)))) 0) ≡ ind (rank M) 0
+  inner0 : ∀ M → Σ[ n ] (λ b → ind (Solve.rank (vcat (toM M) (row (lookup b)))) 0) ≡ ind (rank M) 0
   inner0 M = go (rank M NP.≟ 0)
     where
-    go : (d : Dec (rank M ≡ 0)) → Σ[ n ] (λ b → ind (Solve.rank (stackM (toM M) (row (lookup b)))) 0) ≡ indicator (does d)
+    go : (d : Dec (rank M ≡ 0)) → Σ[ n ] (λ b → ind (Solve.rank (vcat (toM M) (row (lookup b)))) 0) ≡ indicator (does d)
     go (yes e) = inner-same (toM M) 0 e
     go (no ne) = inner-zero (toM M) 0 ne (λ ())

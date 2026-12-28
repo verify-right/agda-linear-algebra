@@ -25,10 +25,11 @@ open import Relation.Binary.PropositionalEquality using (refl; sym; trans; cong;
 open import LinearAlgebra.Elimination isField _≟_ inverse using (Matrix; Kernel; module Solve)
 open import LinearAlgebra.Factorization isField _≟_ inverse using (Factors)
 open import LinearAlgebra.RankMono isField inverse nontrivial using (nullity-mono)
-open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stackM; stack-kernel; factors⇒rank; rank⇒factors)
+open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stack-kernel; factors⇒rank; rank⇒factors)
+open import Matrix.Concat using (vcat)
 open import LinearAlgebra.RankSubmodular isField inverse nontrivial using (submodular)
 
-rel-zero : ∀ {a b n} (A : Matrix a n) (B : Matrix b n) → (Solve.rank (stackM B A) ≤ Solve.rank B) ⇔ Factors A B
+rel-zero : ∀ {a b n} (A : Matrix a n) (B : Matrix b n) → (Solve.rank (vcat B A) ≤ Solve.rank B) ⇔ Factors A B
 rel-zero A B = mk⇔ (rank⇒factors B A) (factors⇒rank B A)
 
 private
@@ -53,30 +54,30 @@ private
 
 -- Triangle inequality: rel(A,C) ≤ rel(A,B) + rel(B,C).
 rel-triangle : ∀ {a b c n} (A : Matrix a n) (B : Matrix b n) (C : Matrix c n) →
-  Solve.rank (stackM C A) + Solve.rank B ≤ Solve.rank (stackM B A) + Solve.rank (stackM C B)
+  Solve.rank (vcat C A) + Solve.rank B ≤ Solve.rank (vcat B A) + Solve.rank (vcat C B)
 rel-triangle A B C = ≤-trans (+-monoˡ-≤ (Solve.rank B) mono) sub
   where
-  big = stackM (stackM A C) B
+  big = vcat (vcat A C) B
   -- rank [C;A] ≤ rank [[A;C];B]: ker [[A;C];B] ⊆ ker [C;A].
-  mono : Solve.rank (stackM C A) ≤ Solve.rank big
-  mono = +-cancelʳ-≤ (Solve.nullity (stackM C A)) _ _
-    (≤-trans (≤-reflexive (trans (Solve.rank-nullity (stackM C A)) (sym (Solve.rank-nullity big))))
-      (Data.Nat.Properties.+-monoʳ-≤ (Solve.rank big) (nullity-mono big (stackM C A) inc)))
+  mono : Solve.rank (vcat C A) ≤ Solve.rank big
+  mono = +-cancelʳ-≤ (Solve.nullity (vcat C A)) _ _
+    (≤-trans (≤-reflexive (trans (Solve.rank-nullity (vcat C A)) (sym (Solve.rank-nullity big))))
+      (Data.Nat.Properties.+-monoʳ-≤ (Solve.rank big) (nullity-mono big (vcat C A) inc)))
     where
     import Data.Nat.Properties
-    inc : ∀ v → Kernel big v → Kernel (stackM C A) v
-    inc v k = let (kac , _) = Equivalence.to (stack-kernel (stackM A C) B v) k
+    inc : ∀ v → Kernel big v → Kernel (vcat C A) v
+    inc v k = let (kac , _) = Equivalence.to (stack-kernel (vcat A C) B v) k
                   (ka , kc) = Equivalence.to (stack-kernel A C v) kac
               in Equivalence.from (stack-kernel C A v) (kc , ka)
   -- Submodularity in rank form: rank [[A;C];B] + rank B ≤ rank [A;B] + rank [C;B]; and rank [A;B] = rank [B;A].
-  sub : Solve.rank big + Solve.rank B ≤ Solve.rank (stackM B A) + Solve.rank (stackM C B)
-  sub = flip (Solve.rank (stackM B A)) (Solve.rank (stackM C B)) (Solve.rank big) (Solve.rank B)
-             (Solve.nullity (stackM B A)) (Solve.nullity (stackM C B)) (Solve.nullity big) (Solve.nullity B)
-             (Solve.rank-nullity (stackM B A)) (Solve.rank-nullity (stackM C B)) (Solve.rank-nullity big) (Solve.rank-nullity B)
-             (≤-trans (≤-reflexive (cong (_+ Solve.nullity (stackM C B)) (swap B A))) (submodular A C B))
+  sub : Solve.rank big + Solve.rank B ≤ Solve.rank (vcat B A) + Solve.rank (vcat C B)
+  sub = flip (Solve.rank (vcat B A)) (Solve.rank (vcat C B)) (Solve.rank big) (Solve.rank B)
+             (Solve.nullity (vcat B A)) (Solve.nullity (vcat C B)) (Solve.nullity big) (Solve.nullity B)
+             (Solve.rank-nullity (vcat B A)) (Solve.rank-nullity (vcat C B)) (Solve.rank-nullity big) (Solve.rank-nullity B)
+             (≤-trans (≤-reflexive (cong (_+ Solve.nullity (vcat C B)) (swap B A))) (submodular A C B))
     where
-    swap : ∀ {x y n} (X : Matrix x n) (Y : Matrix y n) → Solve.nullity (stackM X Y) ≡ Solve.nullity (stackM Y X)
-    swap X Y = same-kernel (stackM X Y) (stackM Y X)
+    swap : ∀ {x y n} (X : Matrix x n) (Y : Matrix y n) → Solve.nullity (vcat X Y) ≡ Solve.nullity (vcat Y X)
+    swap X Y = same-kernel (vcat X Y) (vcat Y X)
       (λ v k → let (kx , ky) = Equivalence.to (stack-kernel X Y v) k in Equivalence.from (stack-kernel Y X v) (ky , kx))
       (λ v k → let (ky , kx) = Equivalence.to (stack-kernel Y X v) k in Equivalence.from (stack-kernel X Y v) (kx , ky))
       where open import LinearAlgebra.RankSubmodular isField inverse nontrivial using (same-kernel)

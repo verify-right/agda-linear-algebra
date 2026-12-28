@@ -1,7 +1,7 @@
 {-# OPTIONS --safe --without-K #-}
 -- Appending one row changes rank by zero or one.
 --
--- Over a finite field, for A : m × n and a row r, write [A; r] for A with r appended (`RankSubspace.stackM`).
+-- Over a finite field, for A : m × n and a row r, write [A; r] for A with r appended (`Matrix.Concat.vcat`).
 --   `step-same`: if r is a combination of the rows of A, rank [A; r] = rank A;
 --   `step-up`: otherwise rank [A; r] = rank A + 1.
 -- With `ImageCount.image-count` (the row space of A has q^rank A elements) this gives the recursion for the number
@@ -28,7 +28,8 @@ open import Relation.Binary.PropositionalEquality using (refl; sym; trans; cong)
 open import Function.Bundles using (module Equivalence)
 open import LinearAlgebra.Elimination isField _≟_ inverse using (Matrix; Row; module Solve)
 open import LinearAlgebra.Factorization isField _≟_ inverse using (Factors)
-open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stackM; rank-equality⇔factors; stack-kernel)
+open import LinearAlgebra.RankSubspace isField inverse nontrivial using (rank-equality⇔factors; stack-kernel)
+open import Matrix.Concat using (vcat)
 open import LinearAlgebra.RankSum isField inverse nontrivial using (rank-stack)
 open import LinearAlgebra.RankTranspose isField inverse nontrivial using (rank≤columns; rank-transpose; _ᵀ)
 
@@ -40,21 +41,21 @@ private
   rank-row : ∀ {n} (r : Row n) → Solve.rank (row r) ≤ 1
   rank-row r = ≤-trans (≤-reflexive (sym (rank-transpose (row r)))) (rank≤columns (row r ᵀ))
 
-  inclusion : ∀ {m n} (A : Matrix m n) (r : Row n) → Solve.rank A ≤ Solve.rank (stackM A (row r))
-  inclusion A r = +-cancelʳ-≤ (Solve.nullity (stackM A (row r))) (Solve.rank A) (Solve.rank (stackM A (row r)))
+  inclusion : ∀ {m n} (A : Matrix m n) (r : Row n) → Solve.rank A ≤ Solve.rank (vcat A (row r))
+  inclusion A r = +-cancelʳ-≤ (Solve.nullity (vcat A (row r))) (Solve.rank A) (Solve.rank (vcat A (row r)))
     (≤-trans (+-monoʳ-≤ (Solve.rank A)
-      (nullity-mono (stackM A (row r)) A (λ v k → proj₁ (Equivalence.to (stack-kernel A (row r) v) k))))
-      (≤-reflexive (trans (Solve.rank-nullity A) (sym (Solve.rank-nullity (stackM A (row r)))))))
+      (nullity-mono (vcat A (row r)) A (λ v k → proj₁ (Equivalence.to (stack-kernel A (row r) v) k))))
+      (≤-reflexive (trans (Solve.rank-nullity A) (sym (Solve.rank-nullity (vcat A (row r)))))))
 
-step-same : ∀ {m n} (A : Matrix m n) (r : Row n) → Factors (row r) A → Solve.rank (stackM A (row r)) ≡ Solve.rank A
+step-same : ∀ {m n} (A : Matrix m n) (r : Row n) → Factors (row r) A → Solve.rank (vcat A (row r)) ≡ Solve.rank A
 step-same A r f = Equivalence.from (rank-equality⇔factors A (row r)) f
 
-step-up : ∀ {m n} (A : Matrix m n) (r : Row n) → ¬ Factors (row r) A → Solve.rank (stackM A (row r)) ≡ suc (Solve.rank A)
+step-up : ∀ {m n} (A : Matrix m n) (r : Row n) → ¬ Factors (row r) A → Solve.rank (vcat A (row r)) ≡ suc (Solve.rank A)
 step-up A r nf = ≤-antisym upper lower
   where
-  upper : Solve.rank (stackM A (row r)) ≤ suc (Solve.rank A)
+  upper : Solve.rank (vcat A (row r)) ≤ suc (Solve.rank A)
   upper = ≤-trans (rank-stack A (row r)) (≤-trans (Data.Nat.Properties.+-monoʳ-≤ (Solve.rank A) (rank-row r)) (≤-reflexive (+-comm (Solve.rank A) 1)))
-  lower : suc (Solve.rank A) ≤ Solve.rank (stackM A (row r))
+  lower : suc (Solve.rank A) ≤ Solve.rank (vcat A (row r))
   lower = ≤∧≢⇒< (inclusion A r) (λ e → nf (Equivalence.to (rank-equality⇔factors A (row r)) (sym e)))
 
 ------------------------------------------------------------------------
@@ -92,7 +93,7 @@ open import Probability.FixedWeight using (total; total-+)
 
 private
   stacked-rank : ∀ {m n} → Matrix m n → V n → ℕ
-  stacked-rank A b = Solve.rank (stackM A (row (lookup b)))
+  stacked-rank A b = Solve.rank (vcat A (row (lookup b)))
 
 
 open import Data.Product.Base using (_×_; proj₂)

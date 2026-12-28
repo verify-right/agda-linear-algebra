@@ -23,11 +23,11 @@ open import Data.Fin.Properties using (_≟_)
 open import Relation.Binary.PropositionalEquality using (sym; trans; cong)
 open import LinearAlgebra.Elimination isField _≟_ inverse using (Matrix; module Solve)
 open import LinearAlgebra.ImageCount isField inverse nontrivial using (_∙_; module Fibres)
-open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stackM)
+open import Matrix.Concat using (vcat)
 open import LinearAlgebra.KernelBasis isField inverse nontrivial using (K)
 open import LinearAlgebra.RankPreimage isField inverse nontrivial using (rel-kernel)
 
 observation-count : ∀ {a b n} (A : Matrix a n) (B : Matrix b n) →
-  q ^ Solve.rank B * Fibres.image (A ∙ K B) ≡ q ^ Solve.rank (stackM A B)
+  q ^ Solve.rank B * Fibres.image (A ∙ K B) ≡ q ^ Solve.rank (vcat A B)
 observation-count A B = trans (cong (q ^ Solve.rank B *_) (Fibres.image-count (A ∙ K B)))
   (trans (sym (^-distribˡ-+-* q (Solve.rank B) (Solve.rank (A ∙ K B)))) (cong (q ^_) (sym (rel-kernel A B))))

@@ -18,9 +18,8 @@ module LinearAlgebra.IntersectionRank {q : ℕ}
 
 open import Data.Nat.Base using (_+_; _∸_; suc; _≤_; _<_)
 import Data.Nat.Properties as ℕP
-open import Data.Fin.Base using (splitAt)
 open import Data.Fin.Properties using (_≟_)
-open import Data.Sum.Base using ([_,_]′)
+open import Matrix.Concat using (hcat)
 open import Data.Product.Base using (Σ; _,_; proj₁; proj₂)
 open import Relation.Nullary using (¬_)
 open import Function.Bundles using (_⇔_; mk⇔; module Equivalence)
@@ -29,10 +28,6 @@ open import LinearAlgebra.Elimination isField _≟_ inverse using (Matrix; Field
 open import LinearAlgebra.MinorRank isField inverse nontrivial using (rank≥⇒minor; minor⇒rank≥)
 open import Matrix.Determinant Field using (det)
 open CommutativeRing Field using (0#)
-
--- Column concatenation [A | B].
-cat : ∀ {n p r} → Matrix n p → Matrix n r → Matrix n (p + r)
-cat A B i k = [ A i , B i ]′ (splitAt _ k)
 
 -- Some s × s minor is nonzero.
 Rk : ∀ {m n} → ℕ → Matrix m n → Set
@@ -43,9 +38,9 @@ Rk⇔rank s M = mk⇔ (λ { (i , j , nz) → minor⇒rank≥ s M i j nz }) (rank
 
 -- dim(col A ∩ col B) ≥ k as the absence of a nonzero minor of size p + q − k + 1.
 IntDim : ∀ {n p r} → ℕ → Matrix n p → Matrix n r → Set
-IntDim {p = p} {r} k A B = ¬ Rk (suc (p + r ∸ k)) (cat A B)
+IntDim {p = p} {r} k A B = ¬ Rk (suc (p + r ∸ k)) (hcat A B)
 
-intdim⇔rank : ∀ {n p r} k (A : Matrix n p) (B : Matrix n r) → IntDim k A B ⇔ Solve.rank (cat A B) ≤ p + r ∸ k
+intdim⇔rank : ∀ {n p r} k (A : Matrix n p) (B : Matrix n r) → IntDim k A B ⇔ Solve.rank (hcat A B) ≤ p + r ∸ k
 intdim⇔rank {p = p} {r} k A B = mk⇔
-  (λ h → ℕP.≮⇒≥ (λ lt → h (Equivalence.from (Rk⇔rank _ (cat A B)) lt)))
-  (λ le rk → ℕP.≤⇒≯ le (Equivalence.to (Rk⇔rank _ (cat A B)) rk))
+  (λ h → ℕP.≮⇒≥ (λ lt → h (Equivalence.from (Rk⇔rank _ (hcat A B)) lt)))
+  (λ le rk → ℕP.≤⇒≯ le (Equivalence.to (Rk⇔rank _ (hcat A B)) rk))

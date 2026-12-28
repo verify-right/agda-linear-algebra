@@ -30,7 +30,8 @@ open import Relation.Binary.PropositionalEquality using (refl; sym; trans; cong;
 open import Data.Empty using (⊥-elim)
 open import LinearAlgebra.Elimination isField _≟_ inverse using (Matrix; Kernel; module Solve)
 open import LinearAlgebra.Factorization isField _≟_ inverse using (Factors; factor; factor-kernel)
-open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stackM; rank-equality⇔factors)
+open import LinearAlgebra.RankSubspace isField inverse nontrivial using (rank-equality⇔factors)
+open import Matrix.Concat using (vcat)
 open import LinearAlgebra.ReducedEchelon isField nontrivial using (RREF; row; unique)
 import Probability.Finite as PF
 open import LinearAlgebra.ReducedEchelon.Enumeration (Fin q) (PF.fin q) using (all; _≟R_; once-all)
@@ -47,7 +48,7 @@ Same X E = Factors X (row E) × Factors (row E) X
 
 factors? : ∀ {a b n} (G : Matrix a n) (S : Matrix b n) → Dec (Factors G S)
 factors? G S = map′ (Equivalence.to (rank-equality⇔factors S G)) (Equivalence.from (rank-equality⇔factors S G))
-  (Solve.rank (stackM S G) NP.≟ Solve.rank S)
+  (Solve.rank (vcat S G) NP.≟ Solve.rank S)
 
 same? : ∀ {a n k} (X : Matrix a n) (E : RREF n k) → Dec (Same X E)
 same? X E with factors? X (row E) | factors? (row E) X

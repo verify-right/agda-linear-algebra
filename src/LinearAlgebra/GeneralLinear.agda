@@ -22,13 +22,13 @@ import Data.Nat.Properties as NP
 open import Data.Fin.Base as Fin using (Fin; _↑ˡ_; _↑ʳ_; splitAt)
 import Data.Fin.Properties as FP
 open import Data.Fin.Properties using (_≟_)
-open import Data.Sum.Base using (_⊎_; inj₁; inj₂; [_,_])
+open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
 open import Data.Product.Base using (_,_; Σ; ∃; _×_; proj₁; proj₂)
 open import Data.Vec.Base using (Vec; []; _∷_; lookup)
 open import Relation.Binary.PropositionalEquality using (refl; sym; trans; cong)
 open import LinearAlgebra.Elimination isField _≟_ inverse using (Matrix; Row; Kernel; dot; dot-cong; module Solve)
 open import LinearAlgebra.ImageCount isField inverse nontrivial using (V)
-open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stackM)
+open import Matrix.Concat using (vcat-top; vcat-bottom)
 open import LinearAlgebra.RankStep isField inverse nontrivial using (row)
 open import LinearAlgebra.RankPreimage isField inverse nontrivial using (rank-same-kernel)
 open import LinearAlgebra.RankCount isField inverse nontrivial using (len; toM)
@@ -48,17 +48,11 @@ private
   ...   | j , h = Fin.suc j , h
   rows→ {suc m} (x ∷ X) i | inj₂ k = Fin.zero , λ c → refl
 
-  stack-L : ∀ {a b n} (U : Matrix a n) (W : Matrix b n) (x : Fin a) → stackM U W (x ↑ˡ b) ≡ U x
-  stack-L {a} {b} U W x = cong [ U , W ] (FP.splitAt-↑ˡ a x b)
-
-  stack-R : ∀ {a b n} (U : Matrix a n) (W : Matrix b n) (y : Fin b) → stackM U W (a ↑ʳ y) ≡ W y
-  stack-R {a} {b} U W y = cong [ U , W ] (FP.splitAt-↑ʳ a b y)
-
   -- Every row of X is a row of toM X.
   rows← : ∀ {m n} (X : Vec (V n) m) (j : Fin m) → ∃ λ (i : Fin (len m)) → ∀ c → lookup (lookup X j) c ≡ toM X i c
-  rows← {suc m} (x ∷ X) Fin.zero = (len m ↑ʳ Fin.zero) , λ c → sym (cong (λ r → r c) (stack-R (toM X) (row (lookup x)) Fin.zero))
+  rows← {suc m} (x ∷ X) Fin.zero = (len m ↑ʳ Fin.zero) , λ c → sym (cong (λ r → r c) (vcat-bottom (toM X) (row (lookup x)) Fin.zero))
   rows← {suc m} (x ∷ X) (Fin.suc j) with rows← X j
-  ... | i , h = (i ↑ˡ 1) , λ c → trans (h c) (sym (cong (λ r → r c) (stack-L (toM X) (row (lookup x)) i)))
+  ... | i , h = (i ↑ˡ 1) , λ c → trans (h c) (sym (cong (λ r → r c) (vcat-top (toM X) (row (lookup x)) i)))
 
 -- The matrix whose i-th row is the i-th entry of X.
 matR : ∀ {m n} → Vec (V n) m → Matrix m n

@@ -20,17 +20,16 @@ import Data.Nat.Base as ℕ
 open import Data.Fin.Base as Fin using (Fin; _↑ˡ_; _↑ʳ_; splitAt)
 import Data.Fin.Properties as FP
 open import Data.Fin.Properties using (_≟_)
-open import Data.Sum.Base using ([_,_])
 open import Relation.Binary.PropositionalEquality using (refl; sym; trans; cong; cong₂)
 open import Algebra.Bundles using (CommutativeRing)
 open import LinearAlgebra.Elimination isField _≟_ inverse using (Matrix; Row; Field; Kernel; dot; dot-cong; dot-add; module Solve)
 open import LinearAlgebra.ImageCount isField inverse nontrivial using (_∙_)
-open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stackM)
+open import Matrix.Concat using (vcat; hcat; vcat-top; vcat-bottom; hcat-left; hcat-right)
 open import LinearAlgebra.RankTranspose isField inverse nontrivial using (Id; dot-col; dot-row; dot-sym)
 open import LinearAlgebra.TensorKernel isField inverse nontrivial using (_≈_; ∙-assoc; ∙-congˡ; ∙-congʳ; Id-left; Id-right; zero-right)
 import LinearAlgebra.KernelBasis isField inverse nontrivial as KB
 open import LinearAlgebra.DotAlgebra isField inverse nontrivial using (dot-congˡ; dot-+ʳ; dot-zeroʳ; dot-neg; dot-sub; dot-sub′)
-open import LinearAlgebra.BlockIdentity isField inverse nontrivial using (catC; Id-LL; Id-RR; Id-LR; Id-RL; block-cases)
+open import LinearAlgebra.BlockIdentity isField inverse nontrivial using (Id-LL; Id-RR; Id-LR; Id-RL; block-cases)
 open CommutativeRing Field using (_+_; _*_; -_; 0#; 1#; +-identityʳ; +-identityˡ; -‿inverseʳ; zeroʳ)
 open import Ring.IntegerSolver Field using (solve; _:=_; _:+_; _:*_; :-_)
 open import Algebra.Properties.CommutativeMonoid.Sum (CommutativeRing.+-commutativeMonoid Field)
@@ -51,10 +50,10 @@ module _ {n L} (F : Matrix n L) (Lf : Matrix L n) (LF : Lf ∙ F ≈ Id L) where
   P = Co ∙ Proj
 
   g : Matrix n (L ℕ.+ ν)
-  g = catC F K
+  g = hcat F K
 
   ginv : Matrix (L ℕ.+ ν) n
-  ginv = stackM Lf P
+  ginv = vcat Lf P
 
   -- Lf·Proj = 0.
   Lf-Proj : ∀ a j → (Lf ∙ Proj) a j ≡ 0#
@@ -67,16 +66,16 @@ module _ {n L} (F : Matrix n L) (Lf : Matrix L n) (LF : Lf ∙ F ≈ Id L) where
   KP i j = KB.generators-span Lf (λ k → Proj k j) (λ a → Lf-Proj a j) i
 
   g-L : ∀ i a → g i (a ↑ˡ ν) ≡ F i a
-  g-L i a = cong [ F i , K i ] (FP.splitAt-↑ˡ L a ν)
+  g-L i a = hcat-left F K i a
 
   g-R : ∀ i b → g i (L ↑ʳ b) ≡ K i b
-  g-R i b = cong [ F i , K i ] (FP.splitAt-↑ʳ L ν b)
+  g-R i b = hcat-right F K i b
 
   ginv-L : ∀ a → ginv (a ↑ˡ ν) ≡ Lf a
-  ginv-L a = cong [ Lf , P ] (FP.splitAt-↑ˡ L a ν)
+  ginv-L a = vcat-top Lf P a
 
   ginv-R : ∀ b → ginv (L ↑ʳ b) ≡ P b
-  ginv-R b = cong [ Lf , P ] (FP.splitAt-↑ʳ L ν b)
+  ginv-R b = vcat-bottom Lf P b
 
   -- g·g⁻¹ = F·Lf + K·P.
   g-ginv-entry : ∀ i j → (g ∙ ginv) i j ≡ (F ∙ Lf) i j + (K ∙ P) i j

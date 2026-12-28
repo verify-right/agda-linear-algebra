@@ -27,7 +27,7 @@ open import Algebra.Properties.CommutativeMonoid.Sum (CommutativeRing.+-commutat
 open import LinearAlgebra.ImageCount isField inverse nontrivial using (_∙_)
 open import LinearAlgebra.TensorKernel isField inverse nontrivial using (_≈_; ∙-assoc)
 open import LinearAlgebra.KernelBasis isField inverse nontrivial using (K)
-open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stackM)
+open import Matrix.Concat using (vcat)
 open import LinearAlgebra.RankSubmodular isField inverse nontrivial using (same-kernel; restrict)
 
 rank-same-kernel : ∀ {p q n} (P : Matrix p n) (Q : Matrix q n) →
@@ -46,14 +46,14 @@ rank-cong {X = X} {Y} e = rank-same-kernel X Y
   row {A} {B} e x i = sum-cong-≋ (λ j → cong (λ a → CommutativeRing._*_ Field a (x j)) (e i j))
 
 rel-kernel : ∀ {p b n} (X : Matrix p n) (B : Matrix b n) →
-  Solve.rank (stackM X B) ≡ Solve.rank B + Solve.rank (X ∙ K B)
+  Solve.rank (vcat X B) ≡ Solve.rank B + Solve.rank (X ∙ K B)
 rel-kernel X B = +-cancelʳ-≡ (Solve.nullity (X ∙ K B)) _ _
-  (trans (cong (Solve.rank (stackM X B) +_) (sym (restrict X B)))
-  (trans (Solve.rank-nullity (stackM X B))
+  (trans (cong (Solve.rank (vcat X B) +_) (sym (restrict X B)))
+  (trans (Solve.rank-nullity (vcat X B))
   (trans (sym (Solve.rank-nullity B))
   (trans (cong (Solve.rank B +_) (sym (Solve.rank-nullity (X ∙ K B))))
   (sym (+-assoc (Solve.rank B) _ _))))))
 
 rel-image : ∀ {a b n p} (A : Matrix a n) (M : Matrix n p) (B : Matrix b p) →
-  Solve.rank (stackM (A ∙ M) B) ≡ Solve.rank B + Solve.rank (A ∙ (M ∙ K B))
+  Solve.rank (vcat (A ∙ M) B) ≡ Solve.rank B + Solve.rank (A ∙ (M ∙ K B))
 rel-image A M B = trans (rel-kernel (A ∙ M) B) (cong (Solve.rank B +_) (rank-cong (∙-assoc A M (K B))))

@@ -18,7 +18,8 @@ open import Function.Bundles using (module Equivalence)
 open import Relation.Binary.PropositionalEquality using (refl; sym; trans; cong)
 open import LinearAlgebra.Elimination isField _≟_ inverse using (Matrix; Field; module Solve)
 open import LinearAlgebra.Factorization isField _≟_ inverse using (Factors; factor; factor-kernel)
-open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stackM; stack-kernel; rank-equality⇔factors)
+open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stack-kernel; rank-equality⇔factors)
+open import Matrix.Concat using (vcat)
 open import LinearAlgebra.Grassmann isField inverse nontrivial using (grassmann; preimage-quotient-dimension)
 open import LinearAlgebra.BivariantRank isField inverse nontrivial using (relativeRank; rank-equation)
 open import Algebra.Bundles using (CommutativeRing)
@@ -44,8 +45,8 @@ private
 
 module _ {a b c n} (A : Matrix a n) (B : Matrix b n) (C : Matrix c n) where
   private
-    BC-sum = stackM B C
-    total = stackM A BC-sum
+    BC-sum = vcat B C
+    total = vcat A BC-sum
     module AB = Pullback fieldWeakKernel A B
     module AC = Pullback fieldWeakKernel A C
     module BC = Pullback fieldWeakKernel B C
@@ -53,7 +54,7 @@ module _ {a b c n} (A : Matrix a n) (B : Matrix b n) (C : Matrix c n) where
     module Triple = Pullback fieldWeakKernel AB.intersection AC.intersection
 
   numerator = Top.intersection
-  denominator = stackM AB.intersection AC.intersection
+  denominator = vcat AB.intersection AC.intersection
   tripleIntersection = Triple.intersection
 
   private

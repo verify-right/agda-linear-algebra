@@ -28,6 +28,7 @@ open import Relation.Binary.PropositionalEquality using (refl; sym; trans; cong�
 open import Algebra.Bundles using (CommutativeRing)
 open import LinearAlgebra.Elimination isField _≟_ inverse using (Matrix; Field; module Solve)
 open import LinearAlgebra.RankTranspose isField inverse nontrivial using (_ᵀ; rank-transpose)
+open import Matrix.Concat using (vcat)
 open import LinearAlgebra.TensorKernelNullity isField inverse nontrivial
 import Matrix.Kronecker (CommutativeRing.commutativeSemiring Field) as KR
 
@@ -42,7 +43,7 @@ module _ {m n p q′} (A : Matrix m n) (B : Matrix p q′) where
   ∂₂ = stacked A B
 
   ∂₁ᵀ : Matrix (p * m + q′ * n) (q′ * m)
-  ∂₁ᵀ = stack ((B ᵀ ᵀ) KR.⊗ KR.I {m}) (KR.I {q′} KR.⊗ (A ᵀ))
+  ∂₁ᵀ = vcat ((B ᵀ ᵀ) KR.⊗ KR.I {m}) (KR.I {q′} KR.⊗ (A ᵀ))
 
   ∂₁ : Matrix (q′ * m) (p * m + q′ * n)
   ∂₁ = ∂₁ᵀ ᵀ

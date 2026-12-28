@@ -24,8 +24,8 @@ open import Algebra.Bundles using (CommutativeRing)
 open CommutativeRing Field using (semiring; 0#; +-cong; +-identityˡ)
 open import LinearAlgebra.RankTranspose isField inverse nontrivial using (_ᵀ; dot-sym; rank-transpose)
 open import LinearAlgebra.RankMono isField inverse nontrivial using (rank-factor)
-open import LinearAlgebra.RankSubspace isField inverse nontrivial
-  using (stackM; stack-kernel; rank-equality⇔factors)
+open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stack-kernel; rank-equality⇔factors)
+open import Matrix.Concat using (vcat)
 open import LinearAlgebra.Factorization isField _≟_ inverse
   using (Factors; factor?; Separates; comb)
 open import LinearAlgebra.KernelBasis isField inverse nontrivial using (K; generator-rank; kernel-generators; Coord; generators-span)
@@ -222,7 +222,7 @@ module Certificate {e o m b : ℕ} (d : Matrix (e + o) m) (B : Matrix b (e + o))
       (trans (swap-natural (rank W) (rank outside-B) (rank E))
         (trans (cong (rank W +_)
           (trans (cong (rank E +_) (sym outside-rank)) (sym (rel-kernel B E))))
-          (trans (+-comm (rank W) (rank (stackM B E))) (grassmann B E))))
+          (trans (+-comm (rank W) (rank (vcat B E))) (grassmann B E))))
       where
       swap-natural : ∀ a b c → (a + b) + c ≡ a + (c + b)
       swap-natural a b c = trans (+-assoc a b c) (cong (a +_) (+-comm b c))
@@ -274,8 +274,8 @@ module Certificate {e o m b : ℕ} (d : Matrix (e + o) m) (B : Matrix b (e + o))
         (trans swap-rank (trans (Equivalence.from (rank-equality⇔factors W V) in-W)
           (sym (+-identityʳ (rank W))))))
       where
-      swap-rank : rank (stackM V W) ≡ rank (stackM W V)
-      swap-rank = rank-same-kernel (stackM V W) (stackM W V)
+      swap-rank : rank (vcat V W) ≡ rank (vcat W V)
+      swap-rank = rank-same-kernel (vcat V W) (vcat W V)
         (λ x k → let v , w = Equivalence.to (stack-kernel V W x) k
                  in Equivalence.from (stack-kernel W V x) (w , v))
         (λ x k → let w , v = Equivalence.to (stack-kernel W V x) k

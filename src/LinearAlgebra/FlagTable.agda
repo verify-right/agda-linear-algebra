@@ -24,39 +24,40 @@ open import Data.Product.Base using (_,_; proj₁; proj₂)
 open import Function.Bundles using (module Equivalence)
 open import Relation.Binary.PropositionalEquality using (refl; sym; trans; cong₂; subst₂)
 open import LinearAlgebra.Elimination isField _≟_ inverse using (Matrix; Kernel; module Solve)
-open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stackM; stack-kernel)
+open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stack-kernel)
+open import Matrix.Concat using (vcat)
 open import LinearAlgebra.RankSubmodular isField inverse nontrivial using (same-kernel; submodular)
 
 private
   module E {a b n} (U : Matrix a n) (V : Matrix b n) (v : _) = Equivalence (stack-kernel U V v)
-  split : ∀ {a b n} (U : Matrix a n) (V : Matrix b n) v → Kernel (stackM U V) v → _
+  split : ∀ {a b n} (U : Matrix a n) (V : Matrix b n) v → Kernel (vcat U V) v → _
   split U V v = E.to U V v
-  join : ∀ {a b n} (U : Matrix a n) (V : Matrix b n) v → _ → Kernel (stackM U V) v
+  join : ∀ {a b n} (U : Matrix a n) (V : Matrix b n) v → _ → Kernel (vcat U V) v
   join U V v = E.from U V v
 
 two-flag : ∀ {p p′ s s′ n} (P : Matrix p n) (P′ : Matrix p′ n) (Q : Matrix s n) (Q′ : Matrix s′ n) →
-  Solve.nullity (stackM (stackM P P′) Q) + Solve.nullity (stackM P (stackM Q Q′))
-    ≤ Solve.nullity (stackM P Q) + Solve.nullity (stackM (stackM P P′) (stackM Q Q′))
-two-flag P P′ Q Q′ = subst₂ _≤_ (cong₂ _+_ e₁ e₂) (trans (+-comm (Solve.nullity (stackM (stackM P′ Q′) (stackM P Q))) (Solve.nullity (stackM P Q))) (cong₂ _+_ refl e₃)) (submodular P′ Q′ (stackM P Q))
+  Solve.nullity (vcat (vcat P P′) Q) + Solve.nullity (vcat P (vcat Q Q′))
+    ≤ Solve.nullity (vcat P Q) + Solve.nullity (vcat (vcat P P′) (vcat Q Q′))
+two-flag P P′ Q Q′ = subst₂ _≤_ (cong₂ _+_ e₁ e₂) (trans (+-comm (Solve.nullity (vcat (vcat P′ Q′) (vcat P Q))) (Solve.nullity (vcat P Q))) (cong₂ _+_ refl e₃)) (submodular P′ Q′ (vcat P Q))
   where
-  B = stackM P Q
+  B = vcat P Q
   -- ν[P′;[P;Q]] = ν[[P;P′];Q]
-  e₁ : Solve.nullity (stackM P′ B) ≡ Solve.nullity (stackM (stackM P P′) Q)
+  e₁ : Solve.nullity (vcat P′ B) ≡ Solve.nullity (vcat (vcat P P′) Q)
   e₁ = same-kernel _ _
-    (λ v k → let (k′ , kb) = split P′ B v k ; (kp , kq) = split P Q v kb in join (stackM P P′) Q v (join P P′ v (kp , k′) , kq))
-    (λ v k → let (kpp , kq) = split (stackM P P′) Q v k ; (kp , k′) = split P P′ v kpp in join P′ B v (k′ , join P Q v (kp , kq)))
+    (λ v k → let (k′ , kb) = split P′ B v k ; (kp , kq) = split P Q v kb in join (vcat P P′) Q v (join P P′ v (kp , k′) , kq))
+    (λ v k → let (kpp , kq) = split (vcat P P′) Q v k ; (kp , k′) = split P P′ v kpp in join P′ B v (k′ , join P Q v (kp , kq)))
   -- ν[Q′;[P;Q]] = ν[P;[Q;Q′]]
-  e₂ : Solve.nullity (stackM Q′ B) ≡ Solve.nullity (stackM P (stackM Q Q′))
+  e₂ : Solve.nullity (vcat Q′ B) ≡ Solve.nullity (vcat P (vcat Q Q′))
   e₂ = same-kernel _ _
-    (λ v k → let (k′ , kb) = split Q′ B v k ; (kp , kq) = split P Q v kb in join P (stackM Q Q′) v (kp , join Q Q′ v (kq , k′)))
-    (λ v k → let (kp , kqq) = split P (stackM Q Q′) v k ; (kq , k′) = split Q Q′ v kqq in join Q′ B v (k′ , join P Q v (kp , kq)))
+    (λ v k → let (k′ , kb) = split Q′ B v k ; (kp , kq) = split P Q v kb in join P (vcat Q Q′) v (kp , join Q Q′ v (kq , k′)))
+    (λ v k → let (kp , kqq) = split P (vcat Q Q′) v k ; (kq , k′) = split Q Q′ v kqq in join Q′ B v (k′ , join P Q v (kp , kq)))
   -- ν[[P′;Q′];[P;Q]] = ν[[P;P′];[Q;Q′]]
-  e₃ : Solve.nullity (stackM (stackM P′ Q′) B) ≡ Solve.nullity (stackM (stackM P P′) (stackM Q Q′))
+  e₃ : Solve.nullity (vcat (vcat P′ Q′) B) ≡ Solve.nullity (vcat (vcat P P′) (vcat Q Q′))
   e₃ = same-kernel _ _
-    (λ v k → let (k₁ , kb) = split (stackM P′ Q′) B v k ; (k′ , kq′) = split P′ Q′ v k₁ ; (kp , kq) = split P Q v kb in
-       join (stackM P P′) (stackM Q Q′) v (join P P′ v (kp , k′) , join Q Q′ v (kq , kq′)))
-    (λ v k → let (kpp , kqq) = split (stackM P P′) (stackM Q Q′) v k ; (kp , k′) = split P P′ v kpp ; (kq , kq′) = split Q Q′ v kqq in
-       join (stackM P′ Q′) B v (join P′ Q′ v (k′ , kq′) , join P Q v (kp , kq)))
+    (λ v k → let (k₁ , kb) = split (vcat P′ Q′) B v k ; (k′ , kq′) = split P′ Q′ v k₁ ; (kp , kq) = split P Q v kb in
+       join (vcat P P′) (vcat Q Q′) v (join P P′ v (kp , k′) , join Q Q′ v (kq , kq′)))
+    (λ v k → let (kpp , kqq) = split (vcat P P′) (vcat Q Q′) v k ; (kp , k′) = split P P′ v kpp ; (kq , kq′) = split Q Q′ v kqq in
+       join (vcat P′ Q′) B v (join P′ Q′ v (k′ , kq′) , join P Q v (kp , kq)))
 
 -- Marginals by telescoping, for any table R : ℕ → ℕ → ℕ (subtraction-free):
 --   ∑_{j<J} (R(i,j) + R(i+1,j+1)) + R(i+1,0) + R(i,J) = ∑_{j<J} (R(i+1,j) + R(i,j+1)) + R(i,0) + R(i+1,J),

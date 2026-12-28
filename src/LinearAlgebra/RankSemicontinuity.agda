@@ -30,12 +30,13 @@ open import LinearAlgebra.MinorRank isField inverse nontrivial using (rank≥⇒
 open import LinearAlgebra.IntersectionRank isField inverse nontrivial using (Rk; Rk⇔rank)
 import Data.Nat.Properties as ℕP
 open import Matrix.MinorLifting R (record { isCommutativeRing = isField }) f hom using (has-minor-lifts)
-open import Matrix.IntersectionSemicontinuity R (record { isCommutativeRing = isField }) f hom using (cat; RkR; IntDimR; intersection-usc)
+open import Matrix.IntersectionSemicontinuity R (record { isCommutativeRing = isField }) f hom using (RkR; IntDimR; intersection-usc)
+open import Matrix.Concat using (hcat)
 
 rank-lift : ∀ {m n} s (M : Fin m → Fin n → CommutativeRing.Carrier R) →
   s ≤ Solve.rank (λ i j → f (M i j)) → RkR s M
 rank-lift s M le = has-minor-lifts s M (rank≥⇒minor s (λ i j → f (M i j)) le)
 
 intersection-rank-usc : ∀ {n p r} k (A : Fin n → Fin p → CommutativeRing.Carrier R) (B : Fin n → Fin r → CommutativeRing.Carrier R) →
-  IntDimR k A B → Solve.rank (λ i j → f (cat A B i j)) ≤ p + r ∸ k
-intersection-rank-usc {p = p} {r} k A B h = ℕP.≮⇒≥ (λ lt → h (rank-lift _ (cat A B) lt))
+  IntDimR k A B → Solve.rank (λ i j → f (hcat A B i j)) ≤ p + r ∸ k
+intersection-rank-usc {p = p} {r} k A B h = ℕP.≮⇒≥ (λ lt → h (rank-lift _ (hcat A B) lt))

@@ -132,9 +132,8 @@ module _ (U : Uniformizer) where
     minor-divides = scaled-minor-divides k (vcat G (diag d)) C ([ (λ _ → 1#) , d ] ∘ splitAt k) entry e mono row-pow
       where
       C : Matrix (k +ℕ n) n
-      C r v = [ (λ b → G b v) , (λ a → I a v) ] (splitAt k r)
-      go : ∀ w v → [ (λ b → G b v) , (λ a → diag d a v) ] w ≈ [ (λ _ → 1#) , d ] w * [ (λ b → G b v) , (λ a → I a v) ] w
-      go (inj₁ b) v = sym (*-identityˡ _)
-      go (inj₂ a) v = *-comm _ _
+      C = vcat G I
       entry : ∀ r v → vcat G (diag d) r v ≈ ([ (λ _ → 1#) , d ] ∘ splitAt k) r * C r v
-      entry r v = go (splitAt k r) v
+      entry r v with splitAt k r
+      ... | inj₁ b = sym (*-identityˡ _)
+      ... | inj₂ a = *-comm _ _

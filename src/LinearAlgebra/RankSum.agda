@@ -31,7 +31,8 @@ open import LinearAlgebra.Factorization isField _≟_ inverse using (factor)
 open import LinearAlgebra.RankMono isField inverse nontrivial using (rank-factor)
 open import LinearAlgebra.ImageCount isField inverse nontrivial using (_∙_; module Product)
 open import LinearAlgebra.RankTranspose isField inverse nontrivial using (_ᵀ; rank≤columns; rank-transpose)
-open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stackM; stack-kernel)
+open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stack-kernel)
+open import Matrix.Concat using (vcat)
 open import LinearAlgebra.RankSubmodular isField inverse nontrivial using (same-kernel; submodular)
 
 -- Entrywise sum of matrices.
@@ -55,8 +56,8 @@ private
   empty ()
 
   -- Stacking the empty matrix leaves the kernel unchanged.
-  ν-empty : ∀ {a n} (X : Matrix a n) → Solve.nullity (stackM X empty) ≡ Solve.nullity X
-  ν-empty X = same-kernel (stackM X empty) X
+  ν-empty : ∀ {a n} (X : Matrix a n) → Solve.nullity (vcat X empty) ≡ Solve.nullity X
+  ν-empty X = same-kernel (vcat X empty) X
     (λ v k → proj₁ (Equivalence.to (stack-kernel X empty v) k))
     (λ v k → Equivalence.from (stack-kernel X empty v) (k , λ ()))
 
@@ -65,32 +66,32 @@ private
     (Solve.rank-nullity (empty {n}))
 
 rank-stack : ∀ {a c n} (A : Matrix a n) (C : Matrix c n) →
-  Solve.rank (stackM A C) ≤ Solve.rank A + Solve.rank C
+  Solve.rank (vcat A C) ≤ Solve.rank A + Solve.rank C
 rank-stack {n = n} A C = +-cancelˡ-≤ (νA + νC) _ _ (subst₂′ left right
     (+-mono-≤ (≤-reflexive (refl {x = rAC})) sub))
   where
   rA = Solve.rank A
   rC = Solve.rank C
-  rAC = Solve.rank (stackM A C)
+  rAC = Solve.rank (vcat A C)
   νA = Solve.nullity A
   νC = Solve.nullity C
-  νAC = Solve.nullity (stackM A C)
+  νAC = Solve.nullity (vcat A C)
   -- νA + νC ≤ νAC + n.
   sub : νA + νC ≤ νAC + n
-  sub = subst₂′ (cong₂ _+_ (ν-empty A) (ν-empty C)) (cong₂ _+_ (ν-empty (stackM A C)) ν-of-empty)
+  sub = subst₂′ (cong₂ _+_ (ν-empty A) (ν-empty C)) (cong₂ _+_ (ν-empty (vcat A C)) ν-of-empty)
     (submodular A C empty)
   left : rAC + (νA + νC) ≡ (νA + νC) + rAC
   left = +-comm rAC _
   -- rAC + (νAC + n) = n + n = (rA + νA) + (rC + νC) = (νA + νC) + (rA + rC).
   right : rAC + (νAC + n) ≡ (νA + νC) + (rA + rC)
-  right = trans (sym (+-assoc rAC νAC n)) (trans (cong (_+ n) (Solve.rank-nullity (stackM A C)))
+  right = trans (sym (+-assoc rAC νAC n)) (trans (cong (_+ n) (Solve.rank-nullity (vcat A C)))
     (trans (cong₂ _+_ (sym (Solve.rank-nullity A)) (sym (Solve.rank-nullity C)))
     (trans (shuffle rA νA rC νC) (+-comm (rA + rC) (νA + νC)))))
 
 rank-add : ∀ {m n} (A B : Matrix m n) → Solve.rank (A +M B) ≤ Solve.rank A + Solve.rank B
-rank-add A B = ≤-trans (rank-factor (stackM A B) (A +M B) (factor (stackM A B) (A +M B) inc)) (rank-stack A B)
+rank-add A B = ≤-trans (rank-factor (vcat A B) (A +M B) (factor (vcat A B) (A +M B) inc)) (rank-stack A B)
   where
-  inc : ∀ v → Kernel (stackM A B) v → Kernel (A +M B) v
+  inc : ∀ v → Kernel (vcat A B) v → Kernel (A +M B) v
   inc v k i = let (ka , kb) = Equivalence.to (stack-kernel A B v) k in
     trans (dot-add (A i) (B i) v) (trans (cong₂ _⊞_ (ka i) (kb i)) (⊞-identityʳ 0#))
 

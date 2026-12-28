@@ -153,7 +153,7 @@ module _ (U : Uniformizer) where
         (trans (reflexive (P.cong (λ x → factor s x * (if does (x NP.≟ toℕ v) then 1# else 0#)) (FP.toℕ-inject≤ a nm)))
           (trans (*-congˡ (unit-entry a v)) (*-comm _ _)))
 
-      lift-row : ∀ x v → vcat Gw D (lift⊎ x) v ≈ [ (λ b → Gw b v) , (λ a → diag d a v) ] x
+      lift-row : ∀ x v → vcat Gw D (lift⊎ x) v ≈ [_,_] {C = λ _ → Fin n → Carrier} Gw (diag d) x v
       lift-row (inj₁ b) v = reflexive (vcat-↑ˡ Gw D b v)
       lift-row (inj₂ a) v = trans (reflexive (vcat-↑ʳ Gw D (inject≤ a nm) v)) (diagonal-row a v)
 

@@ -35,7 +35,8 @@ open import LinearAlgebra.TensorKernel isField inverse nontrivial using (_≈_; 
 open import LinearAlgebra.KernelBasis isField inverse nontrivial
   using (K; Coord; kernel-generators; coordinates-of-generators; generators-span)
 open import LinearAlgebra.KernelDimension isField inverse nontrivial using (kernel-nullity)
-open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stackM; stack-kernel)
+open import LinearAlgebra.RankSubspace isField inverse nontrivial using (stack-kernel)
+open import Matrix.Concat using (vcat)
 
 private
   -- A vector as a one-column matrix: dot (A i) x = (A ∙ col x) i 0 definitionally.
@@ -57,15 +58,15 @@ same-kernel H₁ H₂ to from = kernel-nullity H₁ (K H₂) (Coord H₂)
   (λ x k₁ → generators-span H₂ x (to x k₁))
 
 -- nullity [X;B] = nullity (X · F) for F the kernel generators of B.
-restrict : ∀ {p b n} (X : Matrix p n) (B : Matrix b n) → Solve.nullity (stackM X B) ≡ Solve.nullity (X ∙ K B)
-restrict X B = kernel-nullity (stackM X B) (F ∙ E′) (D′ ∙ C) HE DE span
+restrict : ∀ {p b n} (X : Matrix p n) (B : Matrix b n) → Solve.nullity (vcat X B) ≡ Solve.nullity (X ∙ K B)
+restrict X B = kernel-nullity (vcat X B) (F ∙ E′) (D′ ∙ C) HE DE span
   where
   F = K B
   C = Coord B
   E′ = K (X ∙ F)
   D′ = Coord (X ∙ F)
 
-  HE : ∀ i k → (stackM X B ∙ (F ∙ E′)) i k ≡ 0#
+  HE : ∀ i k → (vcat X B ∙ (F ∙ E′)) i k ≡ 0#
   HE i k = Equivalence.from (stack-kernel X B (λ j → (F ∙ E′) j k))
     ( (λ x → trans (sym (∙-assoc X F E′ x k)) (kernel-generators (X ∙ F) x k))
     , (λ y → trans (sym (∙-assoc B F E′ y k)) (zero-left E′ (kernel-generators B) y k)) ) i
@@ -74,7 +75,7 @@ restrict X B = kernel-nullity (stackM X B) (F ∙ E′) (D′ ∙ C) HE DE span
   DE = ≈-trans (∙-assoc D′ C (F ∙ E′)) (≈-trans (∙-congʳ D′ (≈-sym (∙-assoc C F E′)))
          (≈-trans (∙-congʳ D′ (∙-congˡ E′ (coordinates-of-generators B))) (≈-trans (∙-congʳ D′ (Id-left E′)) (coordinates-of-generators (X ∙ F)))))
 
-  span : ∀ x → Kernel (stackM X B) x → ∀ j → dot ((F ∙ E′) j) (λ i → dot ((D′ ∙ C) i) x) ≡ x j
+  span : ∀ x → Kernel (vcat X B) x → ∀ j → dot ((F ∙ E′) j) (λ i → dot ((D′ ∙ C) i) x) ≡ x j
   span x kx j = trans (dot-cong ((F ∙ E′) j) (λ i → dot-assoc D′ C x i))
     (trans (dot-assoc F E′ (λ i → dot (D′ i) y) j)
       (trans (dot-cong (F j) (λ c → generators-span (X ∙ F) y ky c)) (generators-span B x kB j)))
@@ -98,23 +99,23 @@ stacked-bound {m = m} A′ C′ H out inn =
   νA = Solve.nullity A′
   P = A′ ∙ K C′
   νH≡νP : Solve.nullity H ≡ Solve.nullity P
-  νH≡νP = trans (same-kernel H (stackM A′ C′)
+  νH≡νP = trans (same-kernel H (vcat A′ C′)
                   (λ x kh → Equivalence.from (stack-kernel A′ C′ x) (out x kh))
                   (λ x ks → let (ka , kc) = Equivalence.to (stack-kernel A′ C′ x) ks in inn x ka kc))
                 (restrict A′ C′)
 
 -- Submodularity: nullity [A;B] + nullity [C;B] ≤ nullity [[A;C];B] + nullity B.
 submodular : ∀ {a c b n} (A : Matrix a n) (C : Matrix c n) (B : Matrix b n) →
-  Solve.nullity (stackM A B) + Solve.nullity (stackM C B) ≤ Solve.nullity (stackM (stackM A C) B) + Solve.nullity B
+  Solve.nullity (vcat A B) + Solve.nullity (vcat C B) ≤ Solve.nullity (vcat (vcat A C) B) + Solve.nullity B
 submodular A C B = ≤-trans (≤-reflexive (cong₂ _+_ (restrict A B) (restrict C B)))
-  (≤-trans (stacked-bound (A ∙ F) (C ∙ F) (stackM A C ∙ F) out inn)
-    (≤-reflexive (cong (_+ Solve.nullity B) (sym (restrict (stackM A C) B)))))
+  (≤-trans (stacked-bound (A ∙ F) (C ∙ F) (vcat A C ∙ F) out inn)
+    (≤-reflexive (cong (_+ Solve.nullity B) (sym (restrict (vcat A C) B)))))
   where
   F = K B
-  out : ∀ y → Kernel (stackM A C ∙ F) y → Kernel (A ∙ F) y × Kernel (C ∙ F) y
-  out y k = let (ka , kc) = Equivalence.to (stack-kernel A C (λ j → dot (F j) y)) (λ i → trans (sym (dot-assoc (stackM A C) F y i)) (k i))
+  out : ∀ y → Kernel (vcat A C ∙ F) y → Kernel (A ∙ F) y × Kernel (C ∙ F) y
+  out y k = let (ka , kc) = Equivalence.to (stack-kernel A C (λ j → dot (F j) y)) (λ i → trans (sym (dot-assoc (vcat A C) F y i)) (k i))
             in (λ i → trans (dot-assoc A F y i) (ka i)) , (λ i → trans (dot-assoc C F y i) (kc i))
-  inn : ∀ y → Kernel (A ∙ F) y → Kernel (C ∙ F) y → Kernel (stackM A C ∙ F) y
-  inn y ka kc i = trans (dot-assoc (stackM A C) F y i)
+  inn : ∀ y → Kernel (A ∙ F) y → Kernel (C ∙ F) y → Kernel (vcat A C ∙ F) y
+  inn y ka kc i = trans (dot-assoc (vcat A C) F y i)
     (Equivalence.from (stack-kernel A C (λ j → dot (F j) y))
       ((λ i′ → trans (sym (dot-assoc A F y i′)) (ka i′)) , (λ i′ → trans (sym (dot-assoc C F y i′)) (kc i′))) i)

@@ -76,6 +76,7 @@ import Algebra.SmithExponentSequence
 import Algebra.SubmoduleLengthAttained
 import Algebra.SubmoduleLengthAttainedExample
 import Matrix.BlockCat
+import Matrix.Concat
 import Matrix.Resize
 import Matrix.BlockSum
 import Matrix.Distributive

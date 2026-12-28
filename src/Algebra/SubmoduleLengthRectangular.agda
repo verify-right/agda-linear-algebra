@@ -47,14 +47,12 @@ module _ (U : Uniformizer) {k m n : ℕ} {Dm : Matrix m n} (sm : Smith Dm) (G : 
     sc : Fin (k +ℕ m) → Carrier
     sc = [ (λ _ → 1#) , (λ a → factor sm (toℕ a)) ] ∘ splitAt k
     C : Matrix (k +ℕ m) n
-    C r v = [ (λ b → G b v) , (λ a → δ a v) ] (splitAt k r)
+    C = vcat G δ
 
     entry : ∀ r v → vcat G Dm r v ≈ sc r * C r v
-    entry r v = go (splitAt k r)
-      where
-      go : ∀ w → [ (λ b → G b v) , (λ a → Dm a v) ] w ≈ [ (λ _ → 1#) , (λ a → factor sm (toℕ a)) ] w * [ (λ b → G b v) , (λ a → δ a v) ] w
-      go (inj₁ b) = sym (*-identityˡ _)
-      go (inj₂ a) = smith-entry sm a v
+    entry r v with splitAt k r
+    ... | inj₁ b = sym (*-identityˡ _)
+    ... | inj₂ a = smith-entry sm a v
 
     hs : ∀ x → Dvd (pw (shift e k (toℕ x))) (sc x)
     hs = fin-cases k m _ left right
