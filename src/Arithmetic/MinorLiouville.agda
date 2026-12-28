@@ -72,9 +72,11 @@ module _ {m n} (A B : Matrix m n) (q : ℤ) {r} (rk : Rank (λ i j → ι (A i j
 
   -- Every such minor of A + q·B is divisible by q^j.
   minor-divisible : pow q j ∥ det minor
-  minor-divisible with factor A rk
-  ... | J , F , e = minor-divisible-ring q r j (λ a l → J (i a) l) (λ l b → F l (c b)) (λ a b → B (i a) (c b)) minor
-    (λ a b → P.cong (_+ q * B (i a) (c b)) (P.sym (e (i a) (c b))))
+  minor-divisible = use (factor A rk)
+    where
+    use : (s : Σ (Matrix m r) λ J → Σ (Matrix r n) λ F → J · F ≋ A) → pow q j ∥ det minor
+    use (J , F , e) = minor-divisible-ring q r j (λ a l → J (i a) l) (λ l b → F l (c b)) (λ a b → B (i a) (c b)) minor
+      (λ a b → P.cong (_+ q * B (i a) (c b)) (P.sym (e (i a) (c b))))
 
   -- If it is nonzero, (q^j)² ≤ det² ≤ the product of the squared row norms.
   liouville : det minor ≢ + 0 → pow q j * pow q j ≤ᶻ HZ.norms (tabulate minor)
