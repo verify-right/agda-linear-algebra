@@ -39,15 +39,9 @@ See `docs/THEOREM-INDEX.md` for every module.
 
 `Everything.agda` imports all modules.
 
-## Provenance
+## Origins
 
-The modules were copied unchanged from the `minor-inverse` branch of
-agda-math (commit `17319ac`); module names and statements are preserved.
-Source citations are in each module header (OpenAI math `2c4c41b`,
-Mathlib, textbooks).
-
-The integer-matrix, Smith-form and presentation modules (242) were copied unchanged from
-agda-tensor-geometry (commit `14c08ba`).
+Lean code, papers and textbooks behind each module are in the Origin column of the [theorem index](docs/THEOREM-INDEX.md).
 
 ## Checking
 
