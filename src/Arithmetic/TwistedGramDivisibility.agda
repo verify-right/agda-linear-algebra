@@ -40,6 +40,7 @@ open import Matrix.Base (CommutativeRing.semiring Z.+-*-commutativeRing) using (
 open import Matrix.Determinant Z.+-*-commutativeRing using (det; det-mul)
 open import Matrix.Determinant.Transpose Z.+-*-commutativeRing using (det-transpose)
 import Matrix.Hadamard Z.+-*-commutativeRing ordered square-nonneg as HZ
+open import Arithmetic.PrimePowerDivisibility using (coprime-*; coprime-^)
 open import Arithmetic.PrimeBudget using (base; Primes; budget; combine-listed)
 open import Arithmetic.RankLiouville using (norms-rows)
 open import Matrix.IntegerHadamard using (hadamard-ℤ)
@@ -51,15 +52,6 @@ gram-det : ∀ {d} (X : Matrix d d) → det (Gram X) ≡ det X *ᶻ det X
 gram-det X = P.trans refl (P.trans (det-mul X (λ i j → X j i)) (P.cong (det X *ᶻ_) (det-transpose X)))
 
 private
-  coprime-* : ∀ {a b n} → Coprime a n → Coprime b n → Coprime (a * b) n
-  coprime-* {a} {b} {n} ca cb (da , dn) = cb (coprime-divisor cd da , dn)
-    where cd : Coprime _ a
-          cd (g∣d , g∣a) = ca (g∣a , ∣-trans g∣d dn)
-
-  coprime-^ : ∀ {q n} e → Coprime q n → Coprime (q ^ e) n
-  coprime-^ ℕ.zero c = 1-coprimeTo _
-  coprime-^ (ℕ.suc e) c = coprime-* c (coprime-^ e c)
-
   coprime-square : ∀ {m n} → Coprime m n → Coprime m (n * n)
   coprime-square c = C.sym (coprime-* (C.sym c) (C.sym c))
 
