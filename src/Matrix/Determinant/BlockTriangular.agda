@@ -27,6 +27,7 @@ open import Relation.Binary.Reasoning.Setoid setoid
 open import Matrix.Base semiring using (Matrix; _·_; _≋_; I; ·-identityʳ; sum-cong-≋; sum-zero)
 open import Matrix.Identity semiring using (I-sym)
 open import Matrix.BlockCat semiring using (vcat; hcat; fin-cases; vcat-↑ˡ; vcat-↑ʳ; hcat-↑ˡ; hcat-↑ʳ; ·-hcat; vcat-cong; hcat-cong)
+open import Matrix.Concat using (interchange; vcat-transpose)
 open import Matrix.IdentityBlocks semiring using (I-off; I-same)
 open import Matrix.Determinant R using (det; det-cong)
 open import Matrix.Determinant.Multilinear R using (det-top; det-bottom)
@@ -51,11 +52,13 @@ private
   -- [A B; C D]ᵀ = [Aᵀ Cᵀ; Bᵀ Dᵀ]
   block-transpose : ∀ {k n} (A : Matrix k k) (B : Matrix k n) (C : Matrix n k) (D : Matrix n n) i j →
     vcat (hcat A B) (hcat C D) j i P.≡ vcat (hcat (λ i j → A j i) (λ i j → C j i)) (hcat (λ i j → B j i) (λ i j → D j i)) i j
-  block-transpose {k} A B C D i j with splitAt k i | splitAt k j
-  ... | inj₁ _ | inj₁ _ = P.refl
-  ... | inj₁ _ | inj₂ _ = P.refl
-  ... | inj₂ _ | inj₁ _ = P.refl
-  ... | inj₂ _ | inj₂ _ = P.refl
+  block-transpose {k} A B C D i j = P.trans columns (interchange (λ i j → A j i) (λ i j → B j i) (λ i j → C j i) (λ i j → D j i) i j)
+    where
+    columns : vcat (hcat A B) (hcat C D) j i P.≡
+              hcat (vcat (λ i j → A j i) (λ i j → B j i)) (vcat (λ i j → C j i) (λ i j → D j i)) i j
+    columns with splitAt k j
+    ... | inj₁ a = P.sym (vcat-transpose (λ i j → A j i) (λ i j → B j i) i a)
+    ... | inj₂ b = P.sym (vcat-transpose (λ i j → C j i) (λ i j → D j i) i b)
 
   -- det [I C; 0 I] = 1.
   det-unit : ∀ {k n} (C : Matrix k n) → det (ut (I {k}) C (I {n})) ≈ 1#
