@@ -40,24 +40,7 @@ open import Data.Product.Base using (Σ; _,_; _×_)
 open import Relation.Binary.PropositionalEquality as P using (_≡_; _≢_; refl)
 open import Arithmetic.PrimeBudget using (base; budget; combine-listed)
 open +-*-Solver
-
-------------------------------------------------------------------------
--- Budgets
-
-budget-+ : ∀ e f xs → budget (λ q → e q + f q) xs ≡ budget e xs * budget f xs
-budget-+ e f [] = refl
-budget-+ e f (q ∷ xs) = P.trans (P.cong₂ _*_ (NP.^-distribˡ-+-* (base q) (e q) (f q)) (budget-+ e f xs))
-  (solve 4 (λ a b c d → (a :* b) :* (c :* d) := (a :* c) :* (b :* d)) refl (base q ^ e q) (base q ^ f q) (budget e xs) (budget f xs))
-
-budget-zero : ∀ xs → budget (λ _ → 0) xs ≡ 1
-budget-zero [] = refl
-budget-zero (q ∷ xs) = P.trans (NP.*-identityˡ _) (budget-zero xs)
-
-budget-pos : ∀ e xs → 1 ≤ budget e xs
-budget-pos e [] = NP.≤-refl
-budget-pos e (q ∷ xs) = NP.*-mono-≤ (NP.m^n>0 (base q) (e q)) (budget-pos e xs)
-  where instance _ : NonZero (base q)
-                 _ = _
+open import Arithmetic.BudgetLaws using (budget-+; budget-zero; budget-pos)
 
 ------------------------------------------------------------------------
 -- Fractions with denominators supported on S, and their local bounds
