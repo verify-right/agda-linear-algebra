@@ -109,25 +109,16 @@ import Matrix.Base (CommutativeRing.semiring K) as KB
 import Matrix.ExactBound K zero? inv nz1 as EB
 open import Algebra.TruncatedSeriesLength K zero? inv n using (length; to-index; coord; coord-+; coord-⇒)
 open import Algebra.TruncatedSeriesMap K zero? inv n using
-  (coordF; coordF-⇒; coordF-⇐; coordF-onto; sumᴷ; sumᴷ-cong; map-expand′; Fmat)
-open CommutativeRing K using () renaming (Carrier to Scalar; _≈_ to _≈ᴷ_; _+_ to _+ᴷ_; 0# to 0ᴷ; refl to reflᴷ; trans to transᴷ; sym to symᴷ; +-cong to +ᴷ-cong)
-open import Ring.IntegerSolver K using () renaming (solve to solveᴷ; _:=_ to _:=ᴷ_; _:+_ to _:+ᴷ_; :-_ to :-ᴷ_)
-
--- the recursion `sumᴷ` agrees with the library sum over Fin
-sumᴷ≈sum : ∀ s (f : Fin s → Scalar) → sumᴷ s f ≈ᴷ KB.sum {s} f
-sumᴷ≈sum ℕ.zero f = reflᴷ
-sumᴷ≈sum (ℕ.suc s) f = +ᴷ-cong reflᴷ (sumᴷ≈sum s (λ i → f (Fin.suc i)))
+  (coordF; coordF-⇒; coordF-⇐; coordF-onto; sumᴷ-cong; map-expand′; Fmat)
+open CommutativeRing K using () renaming (Carrier to Scalar; _≈_ to _≈ᴷ_; 0# to 0ᴷ; refl to reflᴷ; trans to transᴷ; sym to symᴷ)
+open import Algebra.Properties.Group (CommutativeRing.+-group K) using (identityˡ-unique)
 
 -- the zero column has zero coordinates: c + c = c forces c = 0
 coordF-O : ∀ {m l} (M : Matrix m l) t → coordF M O t ≈ᴷ 0ᴷ
-coordF-O M t = transᴷ (solveᴷ 1 (λ x → x :=ᴷ (x :+ᴷ x) :+ᴷ (:-ᴷ x)) reflᴷ c₀)
-  (transᴷ (+ᴷ-cong cc reflᴷ) (CommutativeRing.-‿inverseʳ K c₀))
+coordF-O M t = identityˡ-unique (coord M O j) (coord M O j)
+  (transᴷ (symᴷ (coord-+ M O O j)) (coord-⇒ M {O ⊞ O} {O} (cong-≋ M {v = O ⊞ O} {w = O} (λ i l → +-identityˡ _)) j))
   where
   j = to-index M t
-  c₀ : Scalar
-  c₀ = coord M O j
-  cc : (c₀ +ᴷ c₀) ≈ᴷ c₀
-  cc = transᴷ (symᴷ (coord-+ M O O j)) (coord-⇒ M {O ⊞ O} {O} (cong-≋ M {v = O ⊞ O} {w = O} (λ i l → +-identityˡ _)) j)
 
 -- A short exact sequence of presented modules Q(MA) →Φ Q(MB) →Θ Q(MC): Φ and Θ are induced by matrices
 -- (Φ·MA = MB·Ψ₁, Θ·MB = MC·Ψ₂), Θ is onto, and ker Θ ⊆ im Φ. Then the K-dimensions of the quotients mod Xᵏ satisfy
@@ -155,8 +146,7 @@ module _ {mA lA mB lB mC lC} (MA : Matrix mA lA) (MB : Matrix mB lB) (MC : Matri
       toC : ∀ t → coordF (aug k MC) (Θ · v) t ≈ᴷ coordF (aug k MC) O t
       toC t = transᴷ (map-expand′ (aug k MB) (aug k MC) Θ (pres-aug k MB MC Θ Ψ₂ e₂) v t)
         (transᴷ (sumᴷ-cong _ (λ s → CommutativeRing.*-cong K (hv s) reflᴷ))
-          (transᴷ (sumᴷ≈sum _ (λ s → CommutativeRing._*_ K (x s) (G s t)))
-            (transᴷ (ann t) (symᴷ (coordF-O (aug k MC) t)))))
+          (transᴷ (ann t) (symᴷ (coordF-O (aug k MC) t))))
       cv : Cong (aug k MC) (Θ · v) O
       cv = coordF-⇐ (aug k MC) toC
       lifted = lift-exact k MB MC Φ Θ surj exact v (aug-⇒ k cv)
@@ -167,8 +157,7 @@ module _ {mA lA mB lB mC lC} (MA : Matrix mA lA) (MB : Matrix mB lB) (MC : Matri
       w = coordF (aug k MA) a
       eq : ∀ i → x i ≈ᴷ KB.sum {length (aug k MA)} (λ s → CommutativeRing._*_ K (w s) (F s i))
       eq i = transᴷ (symᴷ (hv i)) (transᴷ (coordF-⇒ (aug k MB) cb i)
-        (transᴷ (map-expand′ (aug k MA) (aug k MB) Φ (pres-aug k MA MB Φ Ψ₁ e₁) a i)
-          (sumᴷ≈sum _ (λ s → CommutativeRing._*_ K (w s) (F s i)))))
+        (map-expand′ (aug k MA) (aug k MB) Φ (pres-aug k MA MB Φ Ψ₁ e₁) a i))
 
   layer : length (aug k MB) ℕ.≤ length (aug k MA) ℕ.+ length (aug k MC)
   layer = EB.exact-bound F G exactFG

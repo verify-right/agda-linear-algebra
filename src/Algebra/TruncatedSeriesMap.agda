@@ -22,6 +22,7 @@ open import Polynomial.ListTruncated K using (_≈[_]_; low; agree)
 open import Algebra.TruncatedSeriesSmith K zero? inv n using (R)
 open import Matrix.Base (CommutativeRing.semiring R)
 import Matrix.Base (CommutativeRing.semiring K) as KB
+open import Algebra.FinSumSupport (CommutativeRing.+-monoid K) using (sum-zeros)
 import Data.Nat.Properties as NP
 open import Data.Fin.Properties using (toℕ<n)
 open import Data.Product.Base using (_,_)
@@ -85,13 +86,10 @@ coordF-Σ M f t = coord-Σ M f (to-index M t)
 δ = KB.I
 
 sumᴷ-cong : ∀ s {f g : Fin s → Scalar} → (∀ i → f i ≈ᴷ g i) → sumᴷ s f ≈ᴷ sumᴷ s g
-sumᴷ-cong ℕ.zero e = reflᴷ
-sumᴷ-cong (ℕ.suc s) e = CommutativeRing.+-cong K (e Fin.zero) (sumᴷ-cong s (λ i → e (Fin.suc i)))
+sumᴷ-cong s = KB.sum-cong-≋ {s}
 
 sumᴷ-zero : ∀ s (f : Fin s → Scalar) → (∀ i → f i ≈ᴷ 0ᴷ) → sumᴷ s f ≈ᴷ 0ᴷ
-sumᴷ-zero ℕ.zero f z = reflᴷ
-sumᴷ-zero (ℕ.suc s) f z = transᴷ (CommutativeRing.+-cong K (z Fin.zero) (sumᴷ-zero s (λ i → f (Fin.suc i)) (λ i → z (Fin.suc i))))
-  (CommutativeRing.+-identityˡ K 0ᴷ)
+sumᴷ-zero s = sum-zeros {s}
 
 -- Σₛ cₛ·δₛₜ = cₜ
 sumᴷ-δ : ∀ {n} (c : Fin n → Scalar) (t : Fin n) → sumᴷ n (λ s → CommutativeRing._*_ K (c s) (δ s t)) ≈ᴷ c t

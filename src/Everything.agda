@@ -51,6 +51,7 @@ import Matrix.ExactBound
 import Algebra.TruncatedSeriesLength
 import Algebra.TruncatedSeriesMap
 import Algebra.TruncatedSeriesLayer
+import Algebra.CoordinateSystem
 import Algebra.CoordinateDimension
 import Algebra.DiagonalSys
 import Algebra.TruncatedSeriesLayerLength
