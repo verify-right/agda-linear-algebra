@@ -341,6 +341,7 @@ import Matrix.UltrametricBound
 import Matrix.UltrametricBoundExample
 import Algebra.RangeSum
 import Algebra.RationalOrder
+import Rational.IntegerEmbedding
 import Matrix.GramDeterminant
 import Matrix.GramDeterminantExample
 import Matrix.Hadamard

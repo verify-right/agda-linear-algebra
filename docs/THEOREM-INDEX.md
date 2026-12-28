@@ -81,6 +81,7 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Matrix.Krylov*`, `Alg
 | `Algebra.RangeSum` | Sums and products over ranges of naturals, Σ_{j<n} f j and ∏_{j<n} f j, |
 | `Algebra.AbelSummation` | Abel summation with tail sums. |
 | `Algebra.RationalOrder` | The rationals as an ordered ring for `Algebra.OrderedSums` and |
+| `Rational.IntegerEmbedding` | ℤ → ℚ, z ↦ z/1, is an injective ring homomorphism that preserves and reflects the order |
 | `Algebra.SaturatedQuadratic` | Jensen's inequality for the saturated quadratic, via affine minorants. |
 | `Algebra.LagrangeIdentity` | Lagrange's identity and the weighted variance identity. |
 | `Algebra.OrderedSums` | Finite inequalities in ordered commutative rings. |
