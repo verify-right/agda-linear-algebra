@@ -7,11 +7,9 @@
 -- Proof: T = [J | B]·[F ; q·I], an n × (r+n) matrix times an (r+n) × n matrix. By Cauchy–Binet
 -- (`rows`, below) it is enough to show q^j ∣ det of the n rows of [F ; q·I] selected by an increasing word s.
 -- Those rows are the rows of [F ; I] scaled by c(s) = 1 on the first r indices and q on the others, so the minor
--- is det(diag c(s_a)) · det([F ; I]_s) (`det-det`). An increasing word has s_a ≥ a, so c(s_a) = q for the j indices a ≥ r.
--- Reference: the integer case is the divisibility step of Liouville's inequality for matrices; it is used, for example,
---   in the proof of Theorem 1 of T. Eto, "Reading OpenAI's proof of the extended Riemann hypothesis" (head of
---   `New/Model/Geodesic/Main.lean` in the formalization it discusses). Cauchy–Binet: F. R. Gantmacher, The Theory of
---   Matrices, Vol. 1, Ch. I, §2.
+-- is det(diag c(s_a)) · det([F ; I]_s) (`selected-minor`). An increasing word has s_a ≥ a, so c(s_a) = q for the j indices a ≥ r.
+-- Source: Liouville's inequality step in `New/Model/Geodesic/Main.lean` (see `Arithmetic.MinorLiouville`); the proof here
+--   is new to this library. Cauchy–Binet: F. R. Gantmacher, The Theory of Matrices, Vol. 1, Ch. I, §2.
 open import Algebra.Bundles using (CommutativeRing)
 module Algebra.MinorDivisibility {c ℓ} (R : CommutativeRing c ℓ) where
 
