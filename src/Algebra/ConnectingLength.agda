@@ -67,15 +67,15 @@ private
   opposite : {X Y : Matrix m n} → X ⊞ Y ≋ O → X ≋ negM Y
   opposite e i j = RP.+-inverseˡ-unique _ _ (e i j)
 
-  vcat-O : {A : Matrix m n} {B : Matrix p n} → A ≋ O → B ≋ O → vcat A B ≋ O
-  vcat-O {m} e f i j with splitAt m i
-  ... | inj₁ x = e x j
-  ... | inj₂ y = f y j
+vcat-O : {A : Matrix m n} {B : Matrix p n} → A ≋ O → B ≋ O → vcat A B ≋ O
+vcat-O {m} e f i j with splitAt m i
+... | inj₁ x = e x j
+... | inj₂ y = f y j
 
-  hcat-O : hcat (O {m} {p}) (O {m} {q}) ≋ O
-  hcat-O {p = p} i j with splitAt p j
-  ... | inj₁ _ = refl
-  ... | inj₂ _ = refl
+hcat-O : hcat (O {m} {p}) (O {m} {q}) ≋ O
+hcat-O {p = p} i j with splitAt p j
+... | inj₁ _ = refl
+... | inj₂ _ = refl
 
 module Rows {a₊ a c₊ c} (α : Matrix a₊ a) (φ : Matrix c₊ a) (γ : Matrix c₊ c) where
 
@@ -112,6 +112,14 @@ module Rows {a₊ a c₊ c} (α : Matrix a₊ a) (φ : Matrix c₊ a) (γ : Matr
     both : hcat ((colL V · α) ⊞ (colR {p = a₊} V · φ)) (colR {p = a₊} V · γ) ≋ hcat (O {_} {a}) (O {_} {c})
     both = ≋-trans (≋-sym (row (colL V) (colR {p = a₊} V)))
       (≋-trans (·-cong {B = lower α φ γ} (≋-sym (hcat-eta a₊ c₊ V)) ≋-refl) (≋-trans e (≋-sym (hcat-O {p = a} {c}))))
+
+-- [α₊ 0 ; φ₊ γ₊]·[α 0 ; φ γ] = 0, from its three blocks.
+lower-square : ∀ {a₊ a a₋ c₊ c c₋} (α₊ : Matrix a₊ a) (φ₊ : Matrix c₊ a) (γ₊ : Matrix c₊ c)
+  (α : Matrix a a₋) (φ : Matrix c a₋) (γ : Matrix c c₋) →
+  α₊ · α ≋ O → γ₊ · γ ≋ O → (φ₊ · α) ⊞ (γ₊ · φ) ≋ O → lower α₊ φ₊ γ₊ · lower α φ γ ≋ O
+lower-square α₊ φ₊ γ₊ α φ γ αα γγ mixed = ≋-trans (vcat-· (hcat α₊ O) (hcat φ₊ γ₊) (lower α φ γ)) (vcat-O
+  (β.row-zero α₊ O (≋-trans (⊞-cong αα (zero-· φ)) (⊞-O O)) (zero-· γ)) (β.row-zero φ₊ γ₊ mixed γγ))
+  where module β = Rows α φ γ
 
 -- The relations and the length of the image of ker γ → coker α.
 image : ∀ {a₊ a c₊ c} (α : Matrix a₊ a) (φ : Matrix c₊ a) (γ : Matrix c₊ c) → Matrix _ _
@@ -304,8 +312,7 @@ module _ {a₊ a a₋ c₊ c c₋ : ℕ}
         (neg-⊞ (N · φ))) N-γ))
       where
       β₊β : β₊ · β ≋ O
-      β₊β = ≋-trans (vcat-· (hcat α₊ O) (hcat φ₊ γ₊) β) (vcat-O
-        (β.row-zero α₊ O (≋-trans (⊞-cong αα (zero-· φ)) (⊞-O O)) (zero-· γ)) (β.row-zero φ₊ γ₊ mixed γγ))
+      β₊β = lower-square α₊ φ₊ γ₊ α φ γ αα γγ mixed
 
     ñ-spans : Through (vcat B₁ ñ) (kernel β)
     ñ-spans = through-cong {A = vcat B₁ ñ} {(V · ñ) ⊞ hcat X′ O} {kernel β} joined

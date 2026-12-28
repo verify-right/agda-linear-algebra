@@ -6,7 +6,8 @@
 -- over the fraction field: the square matrix Δᵢ = [Sᵢ₊₁·d (i+1) ; Sᵢ] has det Δᵢ ≠ 0 (`TorsionBasis`). The torsion of X
 -- is τ = ∏ det Δᵢ^(±1), with alternating signs. `determinants` proves
 --   χ X N = v(det Δ₀) − v(det Δ₁) + … ± v(det Δ_{N−1}) = v(τ).
--- The left side does not depend on S, so neither does v(τ). The existence of S is not proved here.
+-- The left side does not depend on S, so neither does v(τ). `Algebra.TorsionBasisExistence`
+-- constructs S for a bounded complex whose homology has finite length.
 --
 -- Proof. Let eᵢ be the length of row (d i)/row (Sᵢ·d i). In each degree v(det Δᵢ) = ℓ(Hᵢ) + (eᵢ₊₁ + eᵢ), because
 --   ℓ(Δᵢ) = ℓ(ker d i/row (Sᵢ₊₁·d (i+1))) + eᵢ   and   ℓ(ker d i/row (Sᵢ₊₁·d (i+1))) = ℓ(Hᵢ) + eᵢ₊₁.
@@ -80,6 +81,20 @@ private
 index : ∀ {k a a₋} (S : Matrix k a) (d : Matrix a a₋) → ℕ
 index S d = length (relations (S · d) d)
 
+-- V·[S₊·d₊ ; S]·d = V₂·S·d, where V = [V₁ V₂].
+boundary : ∀ {k₊ k a₊ a a₋} (S₊ : Matrix k₊ a₊) (S : Matrix k a) (d₊ : Matrix a₊ a) (d : Matrix a a₋) → d₊ · d ≋ O →
+  ∀ {q} (V : Matrix q (k₊ ℕ.+ k)) → (V · vcat (S₊ · d₊) S) · d ≋ colR {p = k₊} {k} V · (S · d)
+boundary {k₊} {k} S₊ S d₊ d dd V = ≋-trans (·-cong {B = d} (split-product V B S) ≋-refl)
+  (≋-trans (·-distribʳ-⊞ (V₁ · B) (V₂ · S) d) (≋-trans (⊞-cong
+    (≋-trans (·-assoc V₁ B d) (≋-trans (·-cong {A = V₁} ≋-refl B-d) (·-zeroʳ V₁)))
+    (·-assoc V₂ S d)) (λ i j → CommutativeRing.+-identityˡ R _)))
+  where
+  B = S₊ · d₊
+  V₁ = colL {p = k₊} {k} V
+  V₂ = colR {p = k₊} {k} V
+  B-d : B · d ≋ O
+  B-d = ≋-trans (·-assoc S₊ d₊ d) (≋-trans (·-cong {A = S₊} ≋-refl dd) (·-zeroʳ S₊))
+
 module _ {k₊ k a₊ a a₋ : ℕ} (S₊ : Matrix k₊ a₊) (S : Matrix k a) (d₊ : Matrix a₊ a) (d : Matrix a a₋)
   (dd : d₊ · d ≋ O) (size : k₊ ℕ.+ k P.≡ a) (nz : ¬ (det-of size (vcat (S₊ · d₊) S) ≈ 0#)) where
 
@@ -97,12 +112,8 @@ module _ {k₊ k a₊ a a₋ : ℕ} (S₊ : Matrix k₊ a₊) (S : Matrix k a) (
     B-in : Through K B
     B-in = ker-fact d B B-d
 
-    -- V·Δ·d = V₂·S·d.
     Δ-d : ∀ {q} (V : Matrix q (k₊ ℕ.+ k)) → (V · Δ) · d ≋ colR {p = k₊} {k} V · (S · d)
-    Δ-d V = ≋-trans (·-cong {B = d} (split-product V B S) ≋-refl)
-      (≋-trans (·-distribʳ-⊞ (colL {p = k₊} {k} V · B) (colR {p = k₊} {k} V · S) d) (≋-trans (⊞-cong
-        (≋-trans (·-assoc (colL {p = k₊} {k} V) B d) (≋-trans (·-cong {A = colL {p = k₊} {k} V} ≋-refl B-d) (·-zeroʳ (colL {p = k₊} {k} V))))
-        (·-assoc (colR {p = k₊} {k} V) S d)) (λ i j → CommutativeRing.+-identityˡ R _)))
+    Δ-d = boundary S₊ S d₊ d dd
 
   -- det Δ carries row d into row (S·d).
   index-torsion : Torsion (S · d) d

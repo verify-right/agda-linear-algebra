@@ -110,6 +110,22 @@ private
 χ-differentials X N fin = alternating-cong N
   (λ i lt → homology-length (d X (suc i)) (d X i) (d² X i) (torsion X i (fin i lt)))
 
+-- If Xᵢ₊₁ = 0, then Hᵢ(X) = 0.
+module _ (X : Complex) (i : ℕ) (zero-dim : dim X (suc i) P.≡ 0) where
+  private
+    through-zero : ∀ {a k n} → n P.≡ 0 → (A : Matrix a n) (B : Matrix k n) → Through A B
+    through-zero P.refl A B = O , λ _ ()
+
+    zero-torsion : Torsion (d X (suc i)) (kernel (d X i))
+    zero-torsion = 1# , 1≉0 U , through-zero zero-dim (d X (suc i)) (scalar 1# · kernel (d X i))
+
+  zero-finite : FiniteLength X i
+  zero-finite = torsion-rank {A = d X (suc i)} {kernel (d X i)} zero-torsion
+
+  zero-length : length (homology X i) P.≡ 0
+  zero-length = P.trans (homology-length (d X (suc i)) (d X i) (d² X i) zero-torsion)
+    (trivial-length (d X (suc i)) (through-zero zero-dim (d X (suc i)) I))
+
 ------------------------------------------------------------------------
 -- Short exact sequences
 
@@ -124,11 +140,10 @@ record ShortExact (A B C : Complex) : Set (c ⊔ ℓ) where
     exact : ∀ i {q} (V : Matrix q (dim B i)) → V · pro i ≋ O → Through (inc i) V
     surjective : ∀ i → Through (pro i) I
 
-private
-  -- X − Y = 0 gives X = Y, for matrices.
-  difference : ∀ {m n} {X Y : Matrix m n} → X ⊞ negM Y ≋ O → X ≋ Y
-  difference e i j = RP.x∙y⁻¹≈ε⇒x≈y _ _ (e i j)
-    where import Algebra.Properties.Ring (CommutativeRing.ring R) as RP
+-- X − Y = 0 gives X = Y, for matrices.
+difference : ∀ {m n} {X Y : Matrix m n} → X ⊞ negM Y ≋ O → X ≋ Y
+difference e i j = RP.x∙y⁻¹≈ε⇒x≈y _ _ (e i j)
+  where import Algebra.Properties.Ring (CommutativeRing.ring R) as RP
 
 module Splitting {A B C : Complex} (Σ : ShortExact A B C) where
   open ShortExact Σ
