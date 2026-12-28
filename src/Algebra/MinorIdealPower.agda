@@ -38,6 +38,7 @@ open import Matrix.Determinant.Triangular R using (prod; prod-cong; upper)
 open import Matrix.CauchyBinet R using (cauchy-binet; restrict; increasing-weight; I-diag; I-off)
 open import Ring.IntegerSolver R using (solve; _:=_; _:+_; _:*_)
 open import Algebra.MinorDivisibility R using (increasing-ge)
+open import Algebra.Properties.Semiring.Sum semiring using (*-distribˡ-sum)
 
 ------------------------------------------------------------------------
 -- Ideals and their powers
@@ -92,3 +93,125 @@ module _ {κ} {P : Carrier → Set κ} (ideal : IsIdeal P) where
     ... | yes inc = resp (sym (*-identityˡ _)) (mul-ideal _
           (resp (reflexive (P.cong D (P.trans (tabulate-∘ B (lookup v)) (P.cong (map B) (tabulate∘lookup v)))))
             (hh v inc)))
+
+------------------------------------------------------------------------
+-- A product with r unconstrained factors and j factors in Ix lies in Ix^j
+
+module _ {ι} (Ix : Carrier → Set ι) where
+
+  prod-pow : ∀ r j (g : Fin (r + j) → Carrier) → (∀ a → r ≤ toℕ a → Ix (g a)) → Pow Ix j (prod g)
+  prod-pow zero zero g h = unit
+  prod-pow zero (suc j) g h = prod₁ (h Fin.zero z≤n) (prod-pow zero j (g ∘ Fin.suc) (λ a _ → h (Fin.suc a) z≤n))
+  prod-pow (suc r) j g h = scale′ (g Fin.zero) (prod-pow r j (g ∘ Fin.suc) (λ a le → h (Fin.suc a) (s≤s le)))
+
+------------------------------------------------------------------------
+-- The rows [F ; diag(c)·N] selected by an increasing word
+
+module _ {m r n : ℕ} (c : Fin m → Carrier) (N : Matrix m n) (F : Matrix r n) where
+
+  -- The scalar 1 on the first r indices and c x on index r + x.
+  scale : Fin (r + m) → Carrier
+  scale s = [ (λ _ → 1#) , c ]′ (splitAt r s)
+
+  scale-low : ∀ i → scale (i ↑ˡ m) P.≡ 1#
+  scale-low i = P.cong [ (λ _ → 1#) , c ]′ (FP.splitAt-↑ˡ r i m)
+
+  scale-top : ∀ x → scale (r ↑ʳ x) P.≡ c x
+  scale-top x = P.cong [ (λ _ → 1#) , c ]′ (FP.splitAt-↑ʳ r m x)
+
+  -- A scale factor past the first r indices is some c x.
+  scale-high : ∀ {ι} (Ix : Carrier → Set ι) → (∀ x → Ix (c x)) → ∀ s → r ≤ toℕ s → Ix (scale s)
+  scale-high Ix h s le = P.subst Ix (P.sym (P.cong [ (λ _ → 1#) , c ]′ (FP.splitAt-≥ r s le))) (h _)
+
+  -- [F ; diag(c)·N] and [F ; N].
+  Q Q′ : Matrix (r + m) n
+  Q = vcat F (λ x b → c x * N x b)
+  Q′ = vcat F N
+
+  Q-scale : ∀ s b → Q s b ≈ scale s * Q′ s b
+  Q-scale = fin-cases r m (λ s → ∀ b → Q s b ≈ scale s * Q′ s b)
+    (λ i b → trans (reflexive (vcat-↑ˡ F (λ x b → c x * N x b) i b))
+      (trans (sym (*-identityˡ _)) (trans (*-congʳ (sym (reflexive (scale-low i)))) (*-congˡ (reflexive (P.sym (vcat-↑ˡ F N i b)))))))
+    (λ x b → trans (reflexive (vcat-↑ʳ F (λ x b → c x * N x b) x b))
+      (trans (*-congʳ (reflexive (P.sym (scale-top x)))) (*-congˡ (reflexive (P.sym (vcat-↑ʳ F N x b))))))
+
+-- The minor of [F ; diag(c)·N] on an increasing selection of rows lies in Ix^j.
+selected-minor : ∀ {ι} (Ix : Carrier → Set ι) {m} r j (c : Fin m → Carrier) (N : Matrix m (r + j)) (F : Matrix r (r + j)) →
+  (∀ x → Ix (c x)) → (v : Vec (Fin (r + m)) (r + j)) → Increasing 0 v →
+  Pow Ix j (det (λ a b → Q c N F (lookup v a) b))
+selected-minor Ix {m} r j c N F hc v inc =
+  resp′ (sym (trans (det-cong factor) (det-mul Δ Qv))) (mul-ideal (Pow-ideal Ix j) (det Qv) div)
+  where
+  n = r + j
+  sc : Fin n → Carrier
+  sc a = scale c N F (lookup v a)
+  Δ Qv : Matrix n n
+  Δ a l = I a l * sc l
+  Qv a b = Q′ c N F (lookup v a) b
+
+  factor : (λ a b → Q c N F (lookup v a) b) ≋ (Δ · Qv)
+  factor a b = begin
+    Q c N F (lookup v a) b                         ≈⟨ Q-scale c N F (lookup v a) b ⟩
+    sc a * Qv a b                                  ≈⟨ sym (delta-left a (λ l → sc l * Qv l b)) ⟩
+    sum (λ l → I a l * (sc l * Qv l b))            ≈⟨ sum-cong-≋ (λ l → sym (*-assoc (I a l) (sc l) (Qv l b))) ⟩
+    sum (λ l → (I a l * sc l) * Qv l b)            ∎
+
+  below : ∀ i l → Fin._<_ l i → Δ i l ≈ 0#
+  below i l l<i = trans (*-congʳ (I-off (λ eq → FP.<⇒≢ l<i (P.sym eq)))) (zeroˡ _)
+
+  diagonal : det Δ ≈ prod sc
+  diagonal = trans (upper Δ below) (prod-cong {f = λ i → Δ i i} {g = sc} (λ i → trans (*-congʳ (I-diag i)) (*-identityˡ (sc i))))
+
+  scaled : ∀ a → r ≤ toℕ a → Ix (sc a)
+  scaled a le = scale-high c N F Ix hc (lookup v a) (NP.≤-trans le (increasing-ge 0 v inc a))
+
+  div : Pow Ix j (det Δ)
+  div = resp′ (sym diagonal) (prod-pow Ix r j sc scaled)
+
+
+------------------------------------------------------------------------
+-- Main result
+
+-- If T = J·F + G with J : n × r, F : r × n, n = r + j and every entry of G in Ix, then det T ∈ Ix^j.
+minor-in-power : ∀ {ι} (Ix : Carrier → Set ι) r j (J : Matrix (r + j) r) (F : Matrix r (r + j)) (G T : Matrix (r + j) (r + j)) →
+  (∀ a b → Ix (G a b)) → (∀ a b → T a b ≈ (J · F) a b ⊕ G a b) → Pow Ix j (det T)
+minor-in-power Ix r j J F G T hG eq =
+  resp′ (sym (det-cong T≋)) (rows (Pow-ideal Ix j) (hcat J Bm) (Q gx N F) (selected-minor Ix r j gx N F (λ x → hG _ _)))
+  where
+  n = r + j
+  row col : Fin (n ℕ.* n) → Fin n
+  row x = proj₁ (remQuot {n} n x)
+  col x = proj₂ (remQuot {n} n x)
+  gx : Fin (n ℕ.* n) → Carrier
+  gx x = G (row x) (col x)
+  N : Matrix (n ℕ.* n) n
+  N x b = I (col x) b
+  Bm : Matrix n (n ℕ.* n)
+  Bm a x = I a (row x)
+
+  row-combine : ∀ i k → row (combine i k) P.≡ i
+  row-combine i k = P.cong proj₁ (FP.remQuot-combine i k)
+  col-combine : ∀ i k → col (combine i k) P.≡ k
+  col-combine i k = P.cong proj₂ (FP.remQuot-combine i k)
+
+  C : Matrix (n ℕ.* n) n
+  C x b = gx x * N x b
+
+  inner : ∀ a b i → sum (λ k → I a i * (G i k * I k b)) ≈ I a i * G i b
+  inner a b i = trans (sym (*-distribˡ-sum (I a i) (λ k → G i k * I k b))) (*-congˡ (delta-right b (λ k → G i k)))
+
+  BC : ∀ a b → (Bm · C) a b ≈ G a b
+  BC a b = begin
+    sum {n ℕ.* n} (λ x → I a (row x) * (gx x * N x b))
+      ≈⟨ sum-combine n {n} (λ x → I a (row x) * (gx x * N x b)) ⟩
+    sum {n} (λ i → sum {n} (λ k → I a (row (combine i k)) * (gx (combine i k) * N (combine i k) b)))
+      ≈⟨ sum-cong-≋ {n} (λ i → sum-cong-≋ {n} (λ k → *-cong (reflexive (P.cong (I a) (row-combine i k)))
+           (*-cong (reflexive (P.cong₂ G (row-combine i k) (col-combine i k))) (reflexive (P.cong (λ k′ → I k′ b) (col-combine i k)))))) ⟩
+    sum {n} (λ i → sum {n} (λ k → I a i * (G i k * I k b)))
+      ≈⟨ sum-cong-≋ {n} (inner a b) ⟩
+    sum {n} (λ i → I a i * G i b)
+      ≈⟨ delta-left a (λ i → G i b) ⟩
+    G a b ∎
+
+  T≋ : T ≋ (hcat J Bm · Q gx N F)
+  T≋ a b = trans (eq a b) (sym (trans (hcat-vcat J Bm F C a b) (+-cong refl (BC a b))))
