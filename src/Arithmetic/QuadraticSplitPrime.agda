@@ -187,3 +187,38 @@ module Valuation {d : ℤ} {q : ℕ} (pp : Prime (base q)) (R : Root d q) where
     split-product : v⁺ ℕ.+ v⁻ ≡ m
     split-product = P.trans (P.sym (V.valuation-mul q pp ∣ lin R K a ∣ᶻ ∣ lin (conj R) K a ∣ᶻ {{nz-of u-ne}} {{nz-of u′-ne}}))
       (P.trans (val-cong {{_}} {{nzuu}} (P.sym (ZP.∣i*j∣≡∣i∣*∣j∣ (lin R K a) (lin (conj R) K a)))) val-uu)
+
+  module _ (a : Z[√ d ]) (r : Regular a) where
+
+    private
+      lin-diff : ∀ k n → lin R n a - lin R k a ≡ im a * (ρ R n - ρ R k)
+      lin-diff k n = go (re a) (im a) (ρ R n) (ρ R k)
+        where go : ∀ x y s t → (x + y * s) - (x + y * t) ≡ y * (s - t)
+              go = solve-∀
+
+      lin-sum : ∀ k n → lin R k a + (lin R n a - lin R k a) ≡ lin R n a
+      lin-sum k n = go (lin R k a) (lin R n a)
+        where go : ∀ (x y : ℤ) → x + (y - x) ≡ y
+              go = solve-∀
+
+      lin-sub : ∀ k n → lin R n a - (lin R n a - lin R k a) ≡ lin R k a
+      lin-sub k n = go (lin R k a) (lin R n a)
+        where go : ∀ (x y : ℤ) → y - (y - x) ≡ x
+              go = solve-∀
+
+      diff-div : ∀ {k n} → k ≤ n → pw q k ∣ lin R n a - lin R k a
+      diff-div {k} {n} k≤n = P.subst (pw q k ∣_) (P.sym (lin-diff k n)) (∣n⇒∣m*n (im a) (shift k≤n))
+
+    -- a ∈ 𝔭ᵏ  ⟺  k ≤ v_𝔭(a).
+    v-char⇒ : ∀ k → pw q k ∣ lin R k a → k ≤ v⁺ a r
+    v-char⇒ k h = dvd≤ (lin R (K a r) a) {{nz-of (u-ne a r)}} k
+      (P.subst (pw q k ∣_) (lin-sum k (K a r))
+        (∣m∣n⇒∣m+n h (diff-div (NP.≤-trans (norm-bound a r k (lin⇒norm k a h)) (NP.n≤1+n _)))))
+
+    v-char⇐ : ∀ k → k ≤ v⁺ a r → pw q k ∣ lin R k a
+    v-char⇐ k k≤v = P.subst (pw q k ∣_) (lin-sub k (K a r))
+      (∣m∣n⇒∣m-n (≤dvd (lin R (K a r) a) {{nz-of (u-ne a r)}} k k≤v) (diff-div k≤K))
+      where k≤m : k ≤ m a r
+            k≤m = NP.≤-trans k≤v (P.subst (v⁺ a r ≤_) (split-product a r) (NP.m≤m+n (v⁺ a r) (v⁻ a r)))
+            k≤K : k ≤ K a r
+            k≤K = NP.≤-trans k≤m (NP.n≤1+n _)
