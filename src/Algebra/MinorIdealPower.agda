@@ -37,7 +37,6 @@ open import Matrix.Determinant.Sign R using (Increasing; increasing?)
 open import Matrix.Determinant.Triangular R using (prod; prod-cong; upper)
 open import Matrix.CauchyBinet R using (cauchy-binet; restrict; increasing-weight; I-diag; I-off)
 open import Ring.IntegerSolver R using (solve; _:=_; _:+_; _:*_)
-open import Algebra.MinorDivisibility R using (increasing-ge)
 open import Algebra.Properties.Semiring.Sum semiring using (*-distribˡ-sum)
 
 ------------------------------------------------------------------------
@@ -93,6 +92,14 @@ module _ {κ} {P : Carrier → Set κ} (ideal : IsIdeal P) where
     ... | yes inc = resp (sym (*-identityˡ _)) (mul-ideal _
           (resp (reflexive (P.cong D (P.trans (tabulate-∘ B (lookup v)) (P.cong (map B) (tabulate∘lookup v)))))
             (hh v inc)))
+
+------------------------------------------------------------------------
+-- Entries of an increasing word: ℓ + i ≤ vᵢ.
+increasing-ge : ∀ {m d} ℓ (v : Vec (Fin m) d) → Increasing ℓ v → ∀ i → ℓ + toℕ i ≤ toℕ (lookup v i)
+increasing-ge ℓ (a ∷ v) (ℓ≤a , inc) Fin.zero = P.subst (_≤ toℕ a) (P.sym (NP.+-identityʳ ℓ)) ℓ≤a
+increasing-ge ℓ (a ∷ v) (ℓ≤a , inc) (Fin.suc i) = NP.≤-trans
+  (NP.≤-reflexive (NP.+-suc ℓ (toℕ i)))
+  (NP.≤-trans (s≤s (NP.+-monoˡ-≤ (toℕ i) ℓ≤a)) (increasing-ge (ℕ.suc (toℕ a)) v inc i))
 
 ------------------------------------------------------------------------
 -- A product with r unconstrained factors and j factors in Ix lies in Ix^j
