@@ -5,10 +5,11 @@ Constructive linear algebra over finite fields in Agda, checked with
 `Fin q` with decidable inverses (`isField`, `inverse`, `nontrivial`).
 Depends on the Agda standard library,
 [agda-number-theory](https://github.com/verify-right/agda-number-theory)
-(valuations) and
+(valuations),
 [agda-probability](https://github.com/verify-right/agda-probability)
 (`Matrix.Base`, `Probability.*` supply matrices over semirings and finite
-counting).
+counting) and
+[agda-polynomial-algebra](https://github.com/verify-right/agda-polynomial-algebra).
 
 ## Main results
 
@@ -32,6 +33,9 @@ See `docs/THEOREM-INDEX.md` for every module.
 | `LinearAlgebra.KernelDimension` | nullity from a two-sided parametrization, without counting |
 | `LinearAlgebra.TensorKernelNullity` | nullity of `C ↦ (A C, C B)` is `ν(Bᵀ) ν(A)` |
 | `LinearAlgebra.HypergraphDimension` | ranks of the hypergraph-product boundary maps over any finite field and the dimension formula |
+| `Matrix.MaximalMinor`, `Matrix.MinorInterpolation` | maximal minors and interpolation from them |
+| `Integer.Hermite`, `Arithmetic.SmithProduct`, `Arithmetic.SmithPAdic` | Hermite normal form; Smith determinants of products divide; invariant factors prime by prime |
+| `Presentation.*` | finite presentations of modules by matrices: composition, parallel sums, duality |
 
 `Everything.agda` imports all modules.
 
@@ -41,6 +45,9 @@ The modules were copied unchanged from the `minor-inverse` branch of
 agda-math (commit `17319ac`); module names and statements are preserved.
 Source citations are in each module header (OpenAI math `2c4c41b`,
 Mathlib, textbooks).
+
+The integer-matrix, Smith-form and presentation modules (242) were copied unchanged from
+agda-tensor-geometry (commit `14c08ba`).
 
 ## Checking
 
