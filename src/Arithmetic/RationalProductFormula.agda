@@ -27,7 +27,7 @@ open import Data.List.Membership.Propositional using (_∈_)
 open import Data.List.Relation.Unary.Any using (here; there)
 open import Data.List.Relation.Unary.All using (All; []; _∷_)
 open import Data.List.Relation.Unary.Unique.Propositional using (Unique)
-open import Data.Product.Base using (Σ; _,_)
+open import Data.Product.Base using (Σ; _,_; _×_)
 open import Data.Empty using (⊥-elim)
 open import Function.Bundles using (module Equivalence)
 open import Relation.Binary.PropositionalEquality as P using (_≡_; refl)
@@ -88,3 +88,35 @@ product-formula : ∀ (a : ℤ) d qs → .{{_ : NonZero ∣ a ∣}} .{{_ : NonZe
 product-formula a d qs ps us ca cd =
   P.trans (P.cong (∣ a ∣ *_) (budget-valuation d qs ps us cd))
     (P.trans (NP.*-comm ∣ a ∣ d) (P.cong (d *_) (P.sym (budget-valuation ∣ a ∣ qs ps us ca))))
+
+------------------------------------------------------------------------
+-- A covering list exists
+
+open import Data.List.Base using (map; deduplicate)
+open import Data.List.Relation.Unary.All using (tabulate)
+open import Data.List.Relation.Unary.All as All using ()
+open import Data.List.Membership.Propositional.Properties using (∈-map⁺; ∈-map⁻; ∈-deduplicate⁺; ∈-deduplicate⁻)
+open import Data.List.Relation.Unary.Unique.DecPropositional.Properties NP._≟_ using (deduplicate-!)
+open import Data.Nat.Primality using (Prime)
+open import Data.Nat.Primality.Factorisation using (factorise; factorisationHasAllPrimeFactors; PrimeFactorisation)
+open PrimeFactorisation
+open import Data.Nat.ListAction using (product)
+open import Relation.Binary.PropositionalEquality using (sym)
+
+-- Every n ≠ 0 has a list of distinct primes (as indices q) that covers it.
+covering-list : ∀ n → .{{_ : NonZero n}} → Σ (List ℕ) λ T → Primes T × Unique T × Covers T n
+covering-list n = T , prime-T , deduplicate-! is , cover
+  where
+  F = factorise n
+  is = map (λ p → p ∸ 2) (factors F)
+  T = deduplicate NP._≟_ is
+  base-∸ : ∀ p → Prime p → base (p ∸ 2) ≡ p
+  base-∸ p pp with prime-base p pp
+  ... | q , refl = refl
+  prime-T : Primes T
+  prime-T = tabulate (λ {x} x∈T → from-map (∈-map⁻ (λ p → p ∸ 2) (∈-deduplicate⁻ NP._≟_ is x∈T)))
+    where
+    from-map : ∀ {x} → Σ ℕ (λ p → p ∈ factors F × x ≡ p ∸ 2) → Prime (base x)
+    from-map {x} (p , p∈ , refl) = P.subst Prime (sym (base-∸ p (All.lookup (factorsPrime F) p∈))) (All.lookup (factorsPrime F) p∈)
+  cover : Covers T n
+  cover q pq dv = ∈-deduplicate⁺ NP._≟_ (∈-map⁺ (λ p → p ∸ 2) (factorisationHasAllPrimeFactors pq (P.subst (base q ∣_) (isFactorisation F) dv) (factorsPrime F)))
