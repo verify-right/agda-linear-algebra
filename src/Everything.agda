@@ -84,6 +84,7 @@ import Algebra.LengthSnakeGeneral
 import Algebra.HomologyLength
 import Algebra.ConnectingLength
 import Algebra.EulerLength
+import Algebra.ConeEulerLength
 import Algebra.EulerLengthExample
 import Algebra.TorsionDeterminantLength
 import Matrix.BlockCat
