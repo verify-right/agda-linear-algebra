@@ -3,7 +3,9 @@
 Constructive linear algebra over finite fields in Agda, checked with
 `--safe --without-K`. Fields are given as a commutative ring structure on
 `Fin q` with decidable inverses (`isField`, `inverse`, `nontrivial`).
-Depends on the Agda standard library and
+Depends on the Agda standard library,
+[agda-number-theory](https://github.com/verify-right/agda-number-theory)
+(valuations) and
 [agda-probability](https://github.com/verify-right/agda-probability)
 (`Matrix.Base`, `Probability.*` supply matrices over semirings and finite
 counting).

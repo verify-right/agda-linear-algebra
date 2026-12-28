@@ -27,6 +27,7 @@ jobs:
             printf '\n%s\n' "$RUNNER_TEMP/$1/$1.agda-lib" >> "$AGDA_DIR/libraries"
           }
           register agda-refactor-shapes 7e88c8c0eb0106b99ebb998554ab7ec3ef845e0d
+          register agda-number-theory e7e1efdf87ff0b307d9547ddf4c8005d31d1b4e1
           register agda-probability 5237f5f00374029e21eca026b1ebb675f80e8fc2
           register agda-polynomial-algebra 21265a4925117944664300bbea533d6e4b2750a0
 

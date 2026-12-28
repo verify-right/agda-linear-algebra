@@ -55,9 +55,6 @@ import Algebra.CoordinateSystem
 import Algebra.CoordinateDimension
 import Algebra.DiagonalSys
 import Algebra.TruncatedSeriesLayerLength
-import Algebra.UniformizerValuation
-import Algebra.UniformizerValuationInteger
-import Algebra.UniformizerValuationIntegerExample
 import Algebra.UniformizerValuationPolynomial
 import Algebra.UniformizerValuationPolynomialExample
 import Algebra.SmithLocalExponents
