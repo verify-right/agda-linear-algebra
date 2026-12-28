@@ -6,8 +6,8 @@
 -- local identity  Σ f·v = v_p(|N a|), that is  ∏ N𝔭^{v_𝔭(a)} = p^{v_p(|N a|)}. It is built in the three cases:
 --   `split-data`    p split (a p-adic root of d, `Arithmetic.QuadraticSplitPrime`): [(1, v_𝔭), (1, v_𝔭′)].
 --   `inert-data`    p inert (d a non-residue mod p, `Arithmetic.QuadraticInertPrime`): [(2, v_𝔭)].
---   `ramified-data` p ramified: [(1, v)] with v := v_p(|N a|). Here 𝔭² = (p), so N𝔭^v = p^{v_p(|N a|)} is forced;
---                   no hypothesis is needed for this identity, and it is not proved that 𝔭ʲ is described by v.
+--   `ramified-data` p ramified (d = u·p, p ∤ u): [(1, v)] with v = v_p(|N a|); `Arithmetic.QuadraticRamifiedPrime.ram-even`,
+--                   `ram-odd` show that a ∈ 𝔭ʲ ⟺ j ≤ v, so v is v_𝔭(a).
 -- `norm-product-ideals`: if S is a list of distinct primes covering |N a| and every p ∈ S has a `PrimeData`, then
 --   ∏_{p∈S} ∏_{𝔭∣p} N𝔭^{v_𝔭(a)} = |N a|.
 -- Proof: p^{Σ f·v} = ∏ (pᶠ)^v, and ∏_{p∈S} p^{v_p|N a|} = |N a| (`Arithmetic.QuadraticIntegerNorm.norm-product`).
