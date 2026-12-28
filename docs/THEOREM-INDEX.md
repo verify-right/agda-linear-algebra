@@ -242,6 +242,7 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Matrix.Krylov*`, `Alg
 | `Algebra.SmithShape` | The shape of a Smith form over a commutative ring, independent of pivot search: divisibility, `Smith`, `Reduced`, `front`, `∥-sandwich`, `off-diagonal`, `chain`. Extracted from `Algebra.EuclideanSmith`, which re-exports it. |
 | `Algebra.ChainSmith` | Smith normal form over a chain ring (for any a, b one divides the other; e.g. ℤ/pⁿ, F_q[t]/(tⁿ)) with decidable zero test: `min-mat` (a minimal entry divides all entries), `reduce` (clear row and column; the interior stays divisible by the pivot), `smith`. No gcd and no measure; recursion on matrix size. `Algebra.ChainSmithExample`: ℤ/8, the matrix [[2,4],[6,2]] has first pivot 2 and zero off-diagonal, by evaluation. Uniqueness of the pivots up to associates is `Algebra.SmithDivisors.associate`, which no longer assumes a Euclidean structure. |
 | `Algebra.TruncatedSeriesSmith` | Smith normal form over K[X]/(Xⁿ) for any field K with decidable equality and inverses: `zero?ₜ` (zero mod Xⁿ iff the first n coefficients vanish), `totalₜ` from `Polynomial.TruncatedChain.total` (agda-polynomial-algebra), and `smith` as the `Algebra.ChainSmith` instance. Uniqueness of the pivots is `Algebra.SmithDivisors.associate`. |
+| `Matrix.Selection` | Selecting rows or columns is multiplication by a 0/1 matrix (`select-rows`, `select-cols`, `select`); for an injective function the two selection matrices are one-sided inverse (`rowsAt-colsAt`). |
 | `Matrix.SeriesExpansion` | Block expansion of a matrix over K[X]/(Xᴺ) to an (m·N) × (n·N) matrix over K, replacing each entry by its multiplication matrix `Polynomial.SeriesMatrix.tm`: `expand-mul` (expand (A·B) ≋ expand A · expand B), from `Polynomial.SeriesMatrix.product`, `Polynomial.FinSum.sum-nested` (agda-polynomial-algebra) and additivity of tm. `expand-I` (identity expands to identity), using `Matrix.IdentityBlocks` (diagonal, off-diagonal and block entries of `I`). |
 | `Matrix.QuotientRelation` | Congruence of columns modulo the column space of a matrix, `Cong M v w` (v = w + M·z): `cong-refl`, `cong-sym`, `cong-trans`, `cong-resp`, `cong-left` (U·M, U·v, U·w), `cong-right`/`cong-right⁻` (M·V for invertible V), `cong-equivalent`, `cong-equivalent⁻` (for U·M·V ≋ B: congruence modulo M ⇔ congruence modulo B after applying U). So the quotient module Rᵐ/M·Rⁿ depends on M only up to equivalence. `cong-refl`, `cong-sym` make it an equivalence relation. Reference: Lang, Algebra, Ch. III §7. |
 | `Matrix.QuotientDiagonal` | Congruence modulo a square diagonal matrix `diag d` is componentwise: `cong-diag`, `diag-cong` (v ≡ w mod diag d ⇔ ∀i ∃x, vᵢ = wᵢ + dᵢ·x), via `diag-apply`; `diagonal≋diag` (a matrix with zero off-diagonal is `diag` of its diagonal). So Rᵐ/diag(d)·Rᵐ is ⊕ R/(dᵢ). Reference: Lang, Algebra, Ch. III §7. |
@@ -316,6 +317,7 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Matrix.Krylov*`, `Alg
 | `LinearAlgebra.RankMinors` | Rank and minors over a finite field. |
 | `LinearAlgebra.RankMono` | Rank does not increase under row combinations, over a finite field. |
 | `LinearAlgebra.RankPreimage` | Relative rank through kernel generators, over a finite field 𝔽_q. |
+| `LinearAlgebra.RankReindex` | Reading a matrix along functions of rows and columns does not raise its rank (`rank-reindex-≤`, `rank-reindex-cols`). |
 | `LinearAlgebra.RankRelative` | Relative dimension of row spaces over a finite field 𝔽_q: |
 | `LinearAlgebra.RankSemicontinuity` | Semicontinuity under specialization to a finite field, in terms of the computed rank. |
 | `LinearAlgebra.RankStep` | Appending one row changes rank by zero or one. |
@@ -426,14 +428,14 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Matrix.Krylov*`, `Alg
 | `Tensor.Formula` | Indices count binary additions and multiplications, including the |
 | `Tensor.Grid` | A difference between an interior coordinate and the boundary has |
 | `Tensor.Index` | Shapes and dependent indices of finite tensors; independent of the coefficients. |
-| `Tensor.Legwise` |  |
+| `Tensor.Legwise` | Legwise operations on shapes and tensors; `pairIx` pairs two indices leg by leg and is inverse to `unpair`; `kron-pairIx`: the entry of a Kronecker product at a paired index is the product of the entries. |
 | `Tensor.Naturality` | Naturality of the local action under coefficient homomorphisms. |
 | `Tensor.Overhead` | A finite good power for every rational tolerance 1/q. |
 | `Tensor.PartialEqualityRank` | Rank of a partial same-class indicator. Labels are partial: π : Index ds → Maybe (Fin n), |
 | `Tensor.Product` | Tensor product of finite tensors (shape concatenation) and its |
 | `Tensor.Restriction` | Witness-carrying tensor restriction S ≥ T: a family of matrices As with |
 | `Tensor.RestrictionProduct` | `restricts-map₂`: an operation on two tensors that commutes with the action of matrices preserves restriction in both arguments. |
-| `Tensor.Reindex` | `restricts-pull`: pulling a tensor back along one function per leg is a restriction, given by the matrices of the functions. |
+| `Tensor.Reindex` | `restricts-pull`: pulling a tensor back along one function per leg is a restriction, given by the matrices of the functions. `Legs` lists one function per leg; `restricts-along`: if T is S read along these functions, S restricts to T. Functions per leg compose (`at-id`, `at-∘`). |
 | `Tensor.Rank` | Decompositions into r pure tensors under restriction (`exact-restricts`), Kronecker product (`exact-kron`) and semiring homomorphisms (`exact-map`). |
 | `Tensor.Bilinear` | Tensors with three legs are bilinear maps. Restriction is reduction of bilinear maps by linear maps (`restricts⇒reduces`, `reduces⇒restricts`), and rank ≤ r is a bilinear algorithm with r products (`exact⇒algorithm`, `algorithm⇒exact`). |
 | `Tensor.MatrixMultiplication` | The tensor ⟨n,m,p⟩: its bilinear map is the matrix product (`mul-mm`); rank ⟨n,n,n⟩ ≤ r gives rank ⟨nᵏ,nᵏ,nᵏ⟩ ≤ rᵏ (`mm-power`). |

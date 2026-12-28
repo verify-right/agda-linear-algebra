@@ -56,6 +56,9 @@ box-cong {d = d} = Box.cong d
 box-scale : ∀ {d} x (F : Vec (Fin m) d → Carrier) → box (λ v → x * F v) ≈ x * box F
 box-scale {d = d} x F = sym (Box.image (x *_) *-congˡ (λ _ → *-distribˡ-sum x) d F)
 
+box-add : ∀ {d} (F G : Vec (Fin m) d → Carrier) → box (λ v → F v + G v) ≈ box F + box G
+box-add {d = d} = Box.binary _+_ +-cong (λ _ → ∑-distrib-+) d
+
 sum-box : ∀ {d n} (F : Fin n → Vec (Fin m) d → Carrier) → sum (λ a → box (F a)) ≈ box (λ v → sum (λ a → F a v))
 sum-box {d = d} F = Box.exchange sum sum-cong-≋ (λ _ G → ∑-comm (λ i a → G a i)) d (λ v i → F i v)
 

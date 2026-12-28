@@ -17,6 +17,7 @@ open import Data.Fin.Base using (Fin)
 open import Relation.Binary.Reasoning.Setoid setoid
 open import Tensor.Finite R
 open import Tensor.Restriction R
+open import Tensor.RestrictionProduct R using (restricts-map₂)
 
 ⊗ : ∀ {ds es} → Tensor ds → Tensor es → Tensor (ds ++ es)
 ⊗ {[]}     S T k        = S tt * T k
@@ -48,11 +49,10 @@ act-⊗ (_∷_ {d = d} A As) Bs S T (j , js) = begin
     ≈⟨ sym (⊗-sum-scale {n = d} (A j) (λ i → act As (tail-at S i)) (act Bs T) js) ⟩
   ⊗ (λ is → sum {d} (λ i → A j i * act As (tail-at S i) is)) (act Bs T) js ∎
 
+⊗-cong : ∀ {ds es} {S S′ : Tensor ds} {T T′ : Tensor es} → S ≈ᵗ S′ → T ≈ᵗ T′ → ⊗ S T ≈ᵗ ⊗ S′ T′
+⊗-cong {[]}     e f k        = *-cong (e tt) (f k)
+⊗-cong {d ∷ ds} e f (i , is) = ⊗-cong (λ x → e (i , x)) f is
+
 restricts-⊗ : ∀ {ds es ds′ es′} {S : Tensor ds} {T : Tensor es} {S′ : Tensor ds′} {T′ : Tensor es′} →
   Restricts S T → Restricts S′ T′ → Restricts (⊗ S S′) (⊗ T T′)
-restricts-⊗ {S = S} {S′ = S′} (restricts As p) (restricts Bs q) =
-  restricts (As ++ᴹ Bs) λ k → trans (act-⊗ As Bs S S′ k) (⊗-cong p q k)
-  where
-  ⊗-cong : ∀ {ds es} {S S′ : Tensor ds} {T T′ : Tensor es} → S ≈ᵗ S′ → T ≈ᵗ T′ → ⊗ S T ≈ᵗ ⊗ S′ T′
-  ⊗-cong {[]}     e f k        = *-cong (e tt) (f k)
-  ⊗-cong {d ∷ ds} e f (i , is) = ⊗-cong (λ x → e (i , x)) f is
+restricts-⊗ = restricts-map₂ _++ᴹ_ ⊗ ⊗ ⊗-cong act-⊗

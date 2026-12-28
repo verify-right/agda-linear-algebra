@@ -88,6 +88,7 @@ import Matrix.KroneckerDeterminantExample
 import Freyd.ExtGroup
 import Freyd.ExtObject
 import Freyd.ExtExact
+import Matrix.Selection
 import Matrix.SeriesExpansion
 import Algebra.TruncatedPolynomialSmithExample
 import Algebra.EuclideanSmith
@@ -260,6 +261,7 @@ import LinearAlgebra.PairingData
 import LinearAlgebra.PowerFootprint
 import LinearAlgebra.PowerFootprintRank
 import LinearAlgebra.RankPreimage
+import LinearAlgebra.RankReindex
 import LinearAlgebra.RankRelative
 import LinearAlgebra.RankStrict
 import LinearAlgebra.RankSubmodular

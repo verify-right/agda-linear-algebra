@@ -45,7 +45,8 @@ open import LinearAlgebra.FrobeniusDescentCocycle isField inverse nontrivial σ 
 open import LinearAlgebra.FrobeniusDescentSpan isField inverse nontrivial σ σ0 σ1 add mul f n using (annihilator-trivial)
 open import Matrix.Determinant Field using (det; det-mul; det-cong)
 open import Matrix.Determinant.Transpose Field using (det-transpose)
-open import Matrix.Base (CommutativeRing.semiring Field) using (_·_; delta-right; I)
+open import Matrix.Base (CommutativeRing.semiring Field) using (_·_)
+open import Matrix.Selection (CommutativeRing.semiring Field) using (colsAt; select-cols)
 
 module _ (cycle : ∀ x → C.pow (suc f) x ≡ x) (short : C.Orbit.Shorter f) (A : Matrix n n)
   (period : ∀ x → iterateF A (suc f) x ≐ x) where
@@ -70,13 +71,11 @@ module _ (cycle : ∀ x → C.pow (suc f) x ≡ x) (short : C.Orbit.Shorter f) (
 
   -- Selecting columns multiplies by a 0/1 matrix, so a nonzero minor gives a nonzero determinant.
   nonzero-full : ∀ (X : Matrix n n) (j : Fin n → Fin n) → det (λ a b → X a (j b)) ≢ 0# → det X ≢ 0#
-  nonzero-full X j nz z = nz (trans (det-cong {M = λ a b → X a (j b)} {N = X · P} (λ a b → sym (select a b)))
+  nonzero-full X j nz z = nz (trans (det-cong {M = λ a b → X a (j b)} {N = X · P} (λ a b → sym (select-cols X j a b)))
     (trans (det-mul X P) (trans (cong (_* det P) z) (zeroˡ _))))
     where
     P : Matrix n n
-    P l b = I l (j b)
-    select : ∀ a b → (X · P) a b ≡ X a (j b)
-    select a b = delta-right (j b) (X a)
+    P = colsAt j
 
   FixedBasis : Set
   FixedBasis = Σ (Matrix n n) λ Cm → det Cm ≢ 0# × (∀ b → applyA A (λ a → Cm a b) ≐ (λ a → Cm a b))

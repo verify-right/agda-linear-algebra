@@ -5,10 +5,12 @@ open import Algebra.Bundles using (CommutativeSemiring)
 open import Tensor.Index
 open import Data.Nat.Base using (ℕ; suc; zero; _^_) renaming (_*_ to _×ₙ_; _+_ to _+ₙ_)
 open import Data.List.Base using ([]; _∷_; map)
-open import Data.Fin.Base using (Fin; remQuot; splitAt)
+open import Data.Fin.Base using (Fin; combine; remQuot; splitAt)
+open import Data.Fin.Properties using (remQuot-combine; combine-remQuot)
 open import Data.Sum.Base using (inj₁; inj₂)
 open import Data.Product.Base using (_×_; _,_; proj₁; proj₂)
 open import Data.Unit.Base using (tt)
+open import Relation.Binary.PropositionalEquality using (_≡_; cong; cong₂) renaming (refl to ≡-refl)
 import Tensor.Finite
 import Tensor.Decomposition
 import Matrix.Kronecker
@@ -28,6 +30,22 @@ unpair (leg {e = e} z) (i , is) =
       js , ks = unpair z is
   in (j , js) , (k , ks)
 
+-- The index whose two parts are given.
+pairIx : ∀ {ds es fs} → Zip _×ₙ_ ds es fs → Index ds → Index es → Index fs
+pairIx end tt tt = tt
+pairIx (leg z) (i , is) (j , js) = combine i j , pairIx z is js
+
+unpair-pairIx : ∀ {ds es fs} (z : Zip _×ₙ_ ds es fs) (i : Index ds) (j : Index es) →
+  unpair z (pairIx z i j) ≡ (i , j)
+unpair-pairIx end tt tt = ≡-refl
+unpair-pairIx (leg z) (i , is) (j , js) =
+  cong₂ (λ p q → (proj₁ p , proj₁ q) , (proj₂ p , proj₂ q)) (remQuot-combine i j) (unpair-pairIx z is js)
+
+pairIx-unpair : ∀ {ds es fs} (z : Zip _×ₙ_ ds es fs) (i : Index fs) →
+  pairIx z (proj₁ (unpair z i)) (proj₂ (unpair z i)) ≡ i
+pairIx-unpair end tt = ≡-refl
+pairIx-unpair (leg {d} {e} z) (i , is) = cong₂ _,_ (combine-remQuot {d} e i) (pairIx-unpair z is)
+
 module Ops {c ℓ} (R : CommutativeSemiring c ℓ) where
   open CommutativeSemiring R hiding (zero)
   open Tensor.Finite R
@@ -37,6 +55,10 @@ module Ops {c ℓ} (R : CommutativeSemiring c ℓ) where
 
   kron : ∀ {ds es fs} → Zip _×ₙ_ ds es fs → Tensor ds → Tensor es → Tensor fs
   kron z T U i = T (proj₁ (unpair z i)) * U (proj₂ (unpair z i))
+
+  kron-pairIx : ∀ {ds es fs} (z : Zip _×ₙ_ ds es fs) (T : Tensor ds) (U : Tensor es) i j →
+    kron z T U (pairIx z i j) ≈ T i * U j
+  kron-pairIx z T U i j = reflexive (cong (λ p → T (proj₁ p) * U (proj₂ p)) (unpair-pairIx z i j))
 
   pair : ∀ {ds es fs} → Zip _×ₙ_ ds es fs → Pure ds → Pure es → Pure fs
   pair end [] [] = []

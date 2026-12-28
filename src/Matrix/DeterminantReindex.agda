@@ -17,13 +17,11 @@ module Matrix.DeterminantReindex {c ℓ} (R : CommutativeRing c ℓ) where
 open CommutativeRing R hiding (zero)
 open import Data.Nat.Base using (ℕ)
 open import Data.Fin.Base using (Fin; cast)
-open import Data.Fin.Properties using (_≟_; cast-is-id)
-open import Data.Empty using (⊥-elim)
-open import Relation.Nullary using (yes; no)
+open import Data.Fin.Properties using (cast-is-id)
 import Relation.Binary.PropositionalEquality as P
 open import Relation.Binary.Reasoning.Setoid setoid
-open import Matrix.Base semiring using (Matrix; _·_; _≋_; I; delta-left; delta-right; sum-cong-≋)
-open import Matrix.CauchyBinet R using (I-diag; I-off)
+open import Matrix.Base semiring using (Matrix; _·_)
+open import Matrix.Selection semiring using (rowsAt; colsAt; select; rowsAt-colsAt)
 open import Matrix.Determinant R using (det; det-cong; det-identity; det-mul)
 
 -- Casting the size leaves the determinant unchanged.
@@ -32,36 +30,19 @@ det-cast P.refl M = det-cong (λ i j → reflexive (P.cong₂ M (cast-is-id P.re
 
 module _ {n} (σ : Fin n → Fin n) (inj : ∀ {i j} → σ i P.≡ σ j → i P.≡ j) where
 
-  -- The permutation matrix of σ, and the companion Qσ (its transpose, I being symmetric).
+  -- The permutation matrix of σ, and its transpose.
   Pσ Qσ : Matrix n n
-  Pσ i j = I (σ i) j
-  Qσ i j = I i (σ j)
+  Pσ = rowsAt σ
+  Qσ = colsAt σ
 
   private
-    -- Pσ selects the row σ i; Qσ selects the column σ j.
-    rows : ∀ (M : Matrix n n) i t → (Pσ · M) i t ≈ M (σ i) t
-    rows M i t = delta-left (σ i) (λ s → M s t)
-
-    both : ∀ (M : Matrix n n) i j → ((Pσ · M) · Qσ) i j ≈ M (σ i) (σ j)
-    both M i j = trans (sum-cong-≋ {n} (λ t → *-cong (rows M i t) refl)) (delta-right (σ j) (λ t → M (σ i) t))
-
-    -- Pσ · Qσ = I, by injectivity.
-    orthogonal : (Pσ · Qσ) ≋ I
-    orthogonal i j = trans (delta-left (σ i) (λ t → I t (σ j))) (go (σ i ≟ σ j))
-      where
-      go : _ → I (σ i) (σ j) ≈ I i j
-      go (yes e) = trans (I-diag′ e) (sym (I-diag′ (inj e)))
-        where I-diag′ : ∀ {a b : Fin n} → a P.≡ b → I a b ≈ 1#
-              I-diag′ {a} P.refl = I-diag a
-      go (no ne) = trans (I-off ne) (sym (I-off (λ e → ne (P.cong σ e))))
-
     units : det Pσ * det Qσ ≈ 1#
-    units = trans (sym (det-mul Pσ Qσ)) (trans (det-cong orthogonal) (det-identity n))
+    units = trans (sym (det-mul Pσ Qσ)) (trans (det-cong (rowsAt-colsAt σ inj)) (det-identity n))
 
   -- det (M ∘ (σ × σ)) = det M.
   det-reindex : ∀ (M : Matrix n n) → det (λ i j → M (σ i) (σ j)) ≈ det M
   det-reindex M = begin
-    det (λ i j → M (σ i) (σ j))        ≈⟨ det-cong (λ i j → sym (both M i j)) ⟩
+    det (λ i j → M (σ i) (σ j))        ≈⟨ det-cong (λ i j → sym (select σ M σ i j)) ⟩
     det ((Pσ · M) · Qσ)                ≈⟨ det-mul (Pσ · M) Qσ ⟩
     det (Pσ · M) * det Qσ              ≈⟨ *-congʳ (det-mul Pσ M) ⟩
     det Pσ * det M * det Qσ            ≈⟨ shuffle (det Pσ) (det M) (det Qσ) ⟩
