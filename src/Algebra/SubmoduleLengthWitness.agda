@@ -23,7 +23,7 @@ open import Data.Nat.Base as ℕ using (ℕ; _<_; _≤_) renaming (_+_ to _+ℕ_
 import Data.Nat.Properties as NP
 open import Data.Fin.Base as Fin using (Fin; toℕ; splitAt; _↑ˡ_; _↑ʳ_)
 import Data.Fin.Properties as FP
-open import Data.Sum.Base using (inj₁; inj₂; [_,_])
+open import Data.Sum.Base using ([_,_])
 open import Data.Product.Base using (_,_)
 open import Relation.Nullary using (¬_)
 import Relation.Binary.PropositionalEquality as P
@@ -32,12 +32,13 @@ open import Matrix.BlockCat semiring using (vcat; fin-cases; vcat-↑ˡ; vcat-�
 open import Matrix.QuotientDiagonal R using (diag)
 open import Matrix.Determinant R using (det; det-cong; det-row-scale; det-identity; ∏)
 import Algebra.EuclideanSmith R E M as S
-open import Algebra.SmithDivisors R using (factor; module Divisors; prefix)
+open import Algebra.SmithDivisors R using (factor; module Divisors)
 open import Algebra.UniformizerValuation R using (Uniformizer; valuation; valuation-dvd; valuation-mul; *-nz; valuation-one; ≤⇒divides; πpow; Dvd)
 open import Algebra.SmithLocalExponents R using (vsum; valuation-product; product-nz; exponent-cong)
 open import Algebra.SubmoduleLengthUpper R E M using (stack-exponents-≥′)
 open import Fin.ExponentSums using (Sx; Σ-add)
 open import Fin.InjectiveSum using (Σ; Σ-cong)
+open import Algebra.Properties.CommutativeMonoid.Sum NP.+-0-commutativeMonoid using (sum-replicate-zero)
 
 module _ (U : Uniformizer) where
   open Uniformizer U using (π≢0)
@@ -90,7 +91,7 @@ module _ (U : Uniformizer) where
 
     exponent-w : valuation U (∏ w) (∏-nz n w w-nz) P.≡ Sx e m
     exponent-w = P.trans (∏-val n w w-nz) (P.trans (P.trans (Σ-add m k _)
-      (P.cong₂ _+ℕ_ (Σ-cong m {h = λ x → e (toℕ x)} left) (P.trans (Σ-cong k {h = λ _ → 0} right) (zeros k))))
+      (P.cong₂ _+ℕ_ (Σ-cong m {h = λ x → e (toℕ x)} left) (P.trans (Σ-cong k {h = λ _ → 0} right) (sum-replicate-zero k))))
       (NP.+-identityʳ _))
       where
       left : ∀ x → valuation U (w (x ↑ˡ k)) (w-nz (x ↑ˡ k)) P.≡ e (toℕ x)
@@ -99,9 +100,6 @@ module _ (U : Uniformizer) where
       right : ∀ y → valuation U (w (m ↑ʳ y)) (w-nz (m ↑ʳ y)) P.≡ 0
       right y = P.trans (exponent-cong U (w-nz (m ↑ʳ y)) 1≢0 (reflexive (P.cong (λ z → [ (λ u′ → d (u′ ↑ˡ k)) , (λ _ → 1#) ] z) (FP.splitAt-↑ʳ m k y))))
         (valuation-one U 1≢0)
-      zeros : ∀ j → Σ j (λ _ → 0) P.≡ 0
-      zeros ℕ.zero = P.refl
-      zeros (ℕ.suc j) = zeros j
 
     -- The bound is attained: vsum ≤ S e m.
     witness-≤ : (t : S.Result (vcat Gw (diag d)))

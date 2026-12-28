@@ -18,11 +18,11 @@ open import Data.Nat.Base as ℕ using (ℕ; zero; suc; _+_; _≤_; z≤n; s≤s
 import Data.Nat.Properties as NP
 open import Data.Fin.Base as Fin using (Fin; zero; suc; punchIn; toℕ)
 open import Data.Fin.Properties using (punchInᵢ≢i; punchIn-injective; any?; _≟_)
-open import Data.Product.Base using (Σ-syntax; ∃; _,_; proj₁; proj₂)
+open import Data.Product.Base using (∃; _,_; proj₁; proj₂)
 open import Data.Empty using (⊥-elim)
-open import Relation.Nullary using (yes; no; ¬_)
+open import Relation.Nullary using (yes; no)
 open import Relation.Binary.PropositionalEquality as P using (_≡_; _≢_; refl; cong; sym; trans)
-open import Algebra.Properties.CommutativeMonoid.Sum NP.+-0-commutativeMonoid using (sum; sum-cong-≗)
+open import Algebra.Properties.CommutativeMonoid.Sum NP.+-0-commutativeMonoid using (sum; sum-cong-≗; sum-remove)
 
 Σ : (n : ℕ) → (Fin n → ℕ) → ℕ
 Σ n h = sum {n} h
@@ -41,12 +41,7 @@ open import Algebra.Properties.CommutativeMonoid.Sum NP.+-0-commutativeMonoid us
 -- Removing the term at u.
 Σ-remove : ∀ n (g : Fin (suc n) → ℕ) (u : Fin (suc n)) →
   Σ (suc n) g ≡ g u + Σ n (λ v → g (punchIn u v))
-Σ-remove n g zero = refl
-Σ-remove (suc n) g (suc u) = trans (cong (g zero +_) (Σ-remove n (λ j → g (suc j)) u))
-  (swap (g zero) (g (suc u)) (Σ n (λ v → g (suc (punchIn u v)))))
-  where
-  swap : ∀ a b s → a + (b + s) ≡ b + (a + s)
-  swap a b s = trans (sym (NP.+-assoc a b s)) (trans (cong (_+ s) (NP.+-comm a b)) (NP.+-assoc b a s))
+Σ-remove n g u = sum-remove {i = u} g
 
 -- A value other than 0 is a successor.
 unsuc : ∀ {N} (x : Fin (suc N)) → x ≢ zero → ∃ λ y → x ≡ suc y
