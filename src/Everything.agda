@@ -87,6 +87,7 @@ import Algebra.EulerLength
 import Algebra.ConeEulerLength
 import Algebra.EulerLengthExample
 import Algebra.TorsionDeterminantLength
+import Algebra.TorsionBasisExistence
 import Matrix.BlockCat
 import Matrix.RowSpanOrder
 import Matrix.Concat
