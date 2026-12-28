@@ -362,3 +362,4 @@ import NumberTheory.EisensteinGCD
 import NumberTheory.EisensteinGCDExample
 import Ring.QuadraticExtension
 import Ring.QuadraticExtensionExample
+import Tensor.RestrictionProduct

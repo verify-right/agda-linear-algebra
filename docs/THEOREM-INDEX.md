@@ -432,6 +432,7 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Matrix.Krylov*`, `Alg
 | `Tensor.PartialEqualityRank` | Rank of a partial same-class indicator. Labels are partial: π : Index ds → Maybe (Fin n), |
 | `Tensor.Product` | Tensor product of finite tensors (shape concatenation) and its |
 | `Tensor.Restriction` | Witness-carrying tensor restriction S ≥ T: a family of matrices As with |
+| `Tensor.RestrictionProduct` | `restricts-map₂`: an operation on two tensors that commutes with the action of matrices preserves restriction in both arguments. |
 | `Tensor.Schonhage` | TauCeti.CoordTensor.hasBorderDecomposition_mmRect_add_mmRect, |
 | `Tensor.Simultaneous` | Schönhage's grid. The zero output is the scalar product. Other |
 | `Tensor.Tagged` | The two axes enumerate finite supports. A grade can be a tuple |
