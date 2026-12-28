@@ -46,6 +46,7 @@ open import Matrix.Determinant R using (det; term; D; box; box-cong; box-const-z
 open import Matrix.Determinant.Sign R using (ε; Increasing; increasing?)
 open import Matrix.Determinant.Block R using (det-block)
 open import Matrix.Determinant.Transpose R using (det-transpose)
+import Algebra.MinorDivisibility R as MD
 open import Matrix.CauchyBinet R using (cauchy-binet; restrict; increasing-weight; rows-times)
 open import Matrix.Equivalence R using (certificate; inverse; left; right; left-factor; right-factor; left-invertible; right-invertible)
 import Algebra.SmithShape R as S
@@ -191,20 +192,7 @@ private
   -- it divides det (L · B).
   rows : ∀ {m k} e (L′ : Matrix k m) (B : Matrix m k) →
     (∀ (i : Fin k → Fin m) → e ∥ det (λ a b → B (i a) b)) → e ∥ det (L′ · B)
-  rows {m} {k} e L′ B hh = S.∥-cong (sym expansion) (box-div e f each)
-    where
-    f : Vec (Fin m) k → Carrier
-    f v = increasing-weight v * (D (map B v) * D (map (restrict v) (tabulate L′)))
-    expansion : det (L′ · B) ≈ box f
-    expansion = trans (reflexive (P.cong D (tabulate-∘ (λ rw j → sum (λ l → rw l * B l j)) L′)))
-      (cauchy-binet (tabulate L′) B)
-    each : ∀ (v : Vec (Fin m) k) → e ∥ f v
-    each v with increasing? 0 v
-    ... | no _ = S.∥-cong (sym (zeroˡ _)) S.∥-zero
-    ... | yes inc = S.∥-cong (sym (*-identityˡ (D (map B v) * D (map (restrict v) (tabulate L′)))))
-          (S.∥-mulʳ (D (map (restrict v) (tabulate L′)))
-            (S.∥-cong (reflexive (P.cong D (P.trans (tabulate-∘ B (lookup v))
-              (P.cong (map B) (tabulate∘lookup v))))) (hh (lookup v))))
+  rows e L′ B hh = MD.rows e L′ B (λ v _ → hh (lookup v))
 
   columns : ∀ {n k} e (B : Matrix k n) (R′ : Matrix n k) →
     (∀ (j : Fin k → Fin n) → e ∥ det (λ a b → B a (j b))) → e ∥ det (B · R′)
