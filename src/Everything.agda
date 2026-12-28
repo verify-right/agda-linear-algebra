@@ -363,3 +363,8 @@ import NumberTheory.EisensteinGCDExample
 import Ring.QuadraticExtension
 import Ring.QuadraticExtensionExample
 import Tensor.RestrictionProduct
+import Tensor.Reindex
+import Tensor.Rank
+import Tensor.Bilinear
+import Tensor.MatrixMultiplication
+import Tensor.Strassen

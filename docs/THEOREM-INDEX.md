@@ -433,6 +433,11 @@ Provenance: `Matrix.CayleyHamilton`, `Matrix.Evaluation`, `Matrix.Krylov*`, `Alg
 | `Tensor.Product` | Tensor product of finite tensors (shape concatenation) and its |
 | `Tensor.Restriction` | Witness-carrying tensor restriction S ≥ T: a family of matrices As with |
 | `Tensor.RestrictionProduct` | `restricts-map₂`: an operation on two tensors that commutes with the action of matrices preserves restriction in both arguments. |
+| `Tensor.Reindex` | `restricts-pull`: pulling a tensor back along one function per leg is a restriction, given by the matrices of the functions. |
+| `Tensor.Rank` | Decompositions into r pure tensors under restriction (`exact-restricts`), Kronecker product (`exact-kron`) and semiring homomorphisms (`exact-map`). |
+| `Tensor.Bilinear` | Tensors with three legs are bilinear maps. Restriction is reduction of bilinear maps by linear maps (`restricts⇒reduces`, `reduces⇒restricts`), and rank ≤ r is a bilinear algorithm with r products (`exact⇒algorithm`, `algorithm⇒exact`). |
+| `Tensor.MatrixMultiplication` | The tensor ⟨n,m,p⟩: its bilinear map is the matrix product (`mul-mm`); rank ⟨n,n,n⟩ ≤ r gives rank ⟨nᵏ,nᵏ,nᵏ⟩ ≤ rᵏ (`mm-power`). |
+| `Tensor.Strassen` | rank ⟨2ᵏ,2ᵏ,2ᵏ⟩ ≤ 7ᵏ over any commutative ring (`strassen-power`). |
 | `Tensor.Schonhage` | TauCeti.CoordTensor.hasBorderDecomposition_mmRect_add_mmRect, |
 | `Tensor.Simultaneous` | Schönhage's grid. The zero output is the scalar product. Other |
 | `Tensor.Tagged` | The two axes enumerate finite supports. A grade can be a tuple |
