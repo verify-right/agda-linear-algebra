@@ -9,7 +9,7 @@ open import Matrix.Base semiring
 open import Freyd.Kernel R using (WeakKernel; split-product; hcat-product; hcat; colL; colR; neg-cancelˡ)
 open import Freyd.RelativeImage R using (Through; module Relative)
 open import Freyd.Cokernel semiring using (stack)
-open import Freyd.Presentation semiring using (_⊞_; ·-distribʳ-⊞)
+open import Matrix.Addition semiring using (_⊞_; ·-distribʳ-⊞)
 open import Freyd.RingBridge R using (negM)
 open import Data.Product.Base using (_,_; proj₁; proj₂)
 open import Function.Bundles using (_⇔_; mk⇔)

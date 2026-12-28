@@ -23,7 +23,7 @@ open import Data.Fin.Properties using (toℕ-injective; toℕ-cast; toℕ-↑ˡ;
 open import Data.Nat.Base as ℕ using (ℕ)
 import Data.Nat.Properties as ℕ
 open import Fin.Elimination using (+-elim)
-open import Freyd.Presentation R using (_⊞_; ⊞-cong)
+open import Matrix.Addition R using (_⊞_; ⊞-cong)
 open import Matrix.Base R
 open import Matrix.BlockCat R
 open import Matrix.IdentityBlocks R using (I-ll; I-lr; I-rl; I-rr)

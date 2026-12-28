@@ -28,8 +28,8 @@ open import Matrix.Determinant R using (det)
 open import Matrix.Determinant.Transpose R using (det-transpose)
 open import Matrix.Transpose commutativeSemiring using (·-transpose)
 open import Matrix.Adjugate R using (adj; adjugate-diagonal; adjugate-off)
-open import Freyd.Presentation semiring using (_⊞_; ⊞-cong; ·-distribʳ-⊞)
-open import Freyd.RingBridge R using (negM)
+open import Matrix.Addition semiring using (_⊞_; ⊞-cong; ·-distribʳ-⊞)
+open import Matrix.Negation ring using (negM)
 open import Freyd.RelativeImage R using (Through)
 
 private variable a b k m n p q : ℕ

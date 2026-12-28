@@ -27,7 +27,7 @@ open import Freyd.Presentation semiring using (Obj; obj; Map; map; _∘_; _≈P_
 open import Freyd.Cokernel semiring using (coker; π; zeroMap)
 open import Freyd.RelativeImage R using (Through)
 open import Freyd.RingBridge R using (negM; ⊞-neg; zero-·)
-open import Freyd.Kernel R using (neg-cancel; neg-cancelˡ)
+open import Matrix.Negation (CommutativeRing.ring R) using (negM-·ˡ; negM-·ʳ)
 open import Algebra.Properties.AbelianGroup (CommutativeRing.+-abelianGroup R) using (⁻¹-∙-comm)
 open import Algebra.Properties.Group (CommutativeRing.+-group R) using (⁻¹-involutive)
 import Level
@@ -116,22 +116,11 @@ module _ {Y Z : Obj} (f : Map Y Z) where
 -- Construction 3.14: colift along a split epimorphism.
 
 private
-  -- From p + q ≈ 0 infer q ≈ −p, and from i ≈ a + b infer a ≈ i + (−b).
-  from-zero : ∀ {m n} (P Q : Matrix m n) → (P ⊞ Q) ≋ Zm → Q ≋ negM P
-  from-zero P Q e i j = trans (sym (+-identityˡ _))
-    (trans (+-cong (sym (-‿inverseˡ (P i j))) refl)
-    (trans (+-assoc _ _ _) (trans (+-cong refl (e i j)) (+-identityʳ _))))
-
+  -- From i ≈ a + b infer a ≈ i + (−b).
   move : ∀ {m n} (Ix A Bm : Matrix m n) → Ix ≋ (A ⊞ Bm) → A ≋ (Ix ⊞ negM Bm)
   move Ix A Bm e i j = trans (sym (+-identityʳ _))
     (trans (+-cong refl (sym (-‿inverseʳ (Bm i j))))
     (trans (sym (+-assoc _ _ _)) (+-cong (sym (e i j)) refl)))
-
-  neg-·ʳ : ∀ {k q n} (L : Matrix k q) (B : Matrix q n) → (L · negM B) ≋ negM (L · B)
-  neg-·ʳ L B = from-zero (L · B) (L · negM B) (neg-cancel L B)
-
-  neg-·ˡ : ∀ {k p n} (D : Matrix k p) (X : Matrix p n) → (negM D · X) ≋ negM (D · X)
-  neg-·ˡ D X = from-zero (D · X) (negM D · X) (neg-cancelˡ D X)
 
   -- a + −(a + −b) = b  and  a + (b + −a) = b
   cancel-outer : ∀ a b → (a + (- (a + (- b)))) ≈ b
@@ -165,10 +154,10 @@ module Colift {A B : Obj} (f : Map A B) (sp : Split f) {X : Obj} (τ : Map A X) 
       calc = ≋-trans (·-assoc (ρ B) S F)
         (≋-trans (·-cong {A = ρ B} ≋-refl SF)
         (≋-trans (·-distribˡ-⊞ (ρ B) I (negM (T · ρ B)))
-        (≋-trans (⊞-cong (·-identityʳ (ρ B)) (≋-trans (neg-·ʳ (ρ B) (T · ρ B))
+        (≋-trans (⊞-cong (·-identityʳ (ρ B)) (≋-trans (negM-·ʳ (ρ B) (T · ρ B))
           (λ i j → -‿cong (≋-sym (·-assoc (ρ B) T (ρ B)) i j))))
           (≋-sym (≋-trans (·-distribʳ-⊞ I (negM (ρ B · T)) (ρ B))
-            (⊞-cong (·-identityˡ (ρ B)) (neg-·ˡ (ρ B · T) (ρ B))))))))
+            (⊞-cong (·-identityˡ (ρ B)) (negM-·ˡ (ρ B · T) (ρ B))))))))
 
     gap-through : Through (ρ B) ((I ⊞ negM (F · S)) · F)
     gap-through = (F · T) , ≋-sym calc
@@ -177,11 +166,11 @@ module Colift {A B : Obj} (f : Map A B) (sp : Split f) {X : Obj} (τ : Map A X) 
       expand : (F · (S · F)) ≋ (F ⊞ negM Xm)
       expand = ≋-trans (·-cong {A = F} ≋-refl SF)
         (≋-trans (·-distribˡ-⊞ F I (negM (T · ρ B)))
-          (⊞-cong (·-identityʳ F) (≋-trans (neg-·ʳ F (T · ρ B)) (λ i j → -‿cong (≋-sym (·-assoc F T (ρ B)) i j)))))
+          (⊞-cong (·-identityʳ F) (≋-trans (negM-·ʳ F (T · ρ B)) (λ i j → -‿cong (≋-sym (·-assoc F T (ρ B)) i j)))))
       calc : ((I ⊞ negM (F · S)) · F) ≋ Xm
       calc = ≋-trans (·-distribʳ-⊞ I (negM (F · S)) F)
         (≋-trans (⊞-cong (·-identityˡ F)
-          (≋-trans (neg-·ˡ (F · S) F) (λ i j → -‿cong (≋-trans (·-assoc F S F) expand i j))))
+          (≋-trans (negM-·ˡ (F · S) F) (λ i j → -‿cong (≋-trans (·-assoc F S F) expand i j))))
           (λ i j → cancel-outer (F i j) (Xm i j)))
 
   colift : Map B X
@@ -196,7 +185,7 @@ module Colift {A B : Obj} (f : Map A B) (sp : Split f) {X : Obj} (τ : Map A X) 
     through = proj₂ (kills (I ⊞ negM (F · S)) gap-through)
     expand : ((I ⊞ negM (F · S)) · t) ≋ (t ⊞ negM (F · (S · t)))
     expand = ≋-trans (·-distribʳ-⊞ I (negM (F · S)) t)
-      (⊞-cong (·-identityˡ t) (≋-trans (neg-·ˡ (F · S) t) (λ i j → -‿cong (·-assoc F S t i j))))
+      (⊞-cong (·-identityˡ t) (≋-trans (negM-·ˡ (F · S) t) (λ i j → -‿cong (·-assoc F S t i j))))
     chain : ((datum f · datum colift) ⊞ (W · ρ X)) ≋ (t ⊞ (Zm · ρ X))
     chain = ≋-trans (⊞-cong ≋-refl (≋-trans through expand))
       (≋-trans (λ i j → cancel-inner ((F · (S · t)) i j) (t i j))

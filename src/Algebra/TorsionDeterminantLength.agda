@@ -41,7 +41,7 @@ open import Matrix.Base semiring
 open import Matrix.BlockCat semiring using (vcat; vcat-·; hcat; hcat-right; hcat-↑ʳ)
 open import Matrix.Determinant R using (det)
 open import Matrix.RowSpanOrder R
-open import Freyd.Presentation semiring using (_⊞_; ⊞-cong; ⊞-comm; ·-distribʳ-⊞)
+open import Matrix.Addition semiring using (_⊞_; ⊞-cong; ⊞-comm; ·-distribʳ-⊞)
 open import Freyd.RingBridge R using (negM; ⊞-neg; zero-·)
 open import Freyd.Kernel R using (colL; colR; split-product; hcat-product; colR-hcat)
 open import Freyd.RelativeImage R using (Through; module Relative)

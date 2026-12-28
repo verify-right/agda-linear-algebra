@@ -22,7 +22,7 @@ turn A Y = mk⇔
   (λ (X , e) → X ᵀ , λ i j → trans (sym (transpose-mul A X i j)) (e j i))
   (λ (U , e) → U ᵀ , λ i j → trans (sym (transpose-mul U (A ᵀ) i j)) (e j i))
 
-open import Freyd.Presentation semiring using (_⊞_; ·-distribˡ-⊞)
+open import Matrix.Addition semiring using (_⊞_; ·-distribˡ-⊞)
 open import Freyd.RingBridge R using (negM)
 
 Modulo : ∀ {m a p} → Matrix m a → Matrix m p → Matrix m p → Set (c Level.⊔ ℓ)

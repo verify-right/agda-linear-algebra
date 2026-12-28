@@ -26,7 +26,7 @@ open import Function.Bundles using (module Equivalence)
 open import Relation.Binary.PropositionalEquality using (refl; sym; trans; cong; cong₂; subst)
 open import Algebra.Bundles using (CommutativeRing)
 open import LinearAlgebra.Elimination isField _≟_ inverse using (Matrix; Field; Kernel; dot-add; module Solve)
-open CommutativeRing Field using (0#) renaming (_+_ to _⊞_; +-identityʳ to ⊞-identityʳ)
+open CommutativeRing Field using (0#; semiring) renaming (_+_ to _⊞_; +-identityʳ to ⊞-identityʳ)
 open import LinearAlgebra.Factorization isField _≟_ inverse using (factor)
 open import LinearAlgebra.RankMono isField inverse nontrivial using (rank-factor)
 open import LinearAlgebra.ImageCount isField inverse nontrivial using (_∙_; module Product)
@@ -36,8 +36,7 @@ open import Matrix.Concat using (vcat)
 open import LinearAlgebra.RankSubmodular isField inverse nontrivial using (same-kernel; submodular)
 
 -- Entrywise sum of matrices.
-_+M_ : ∀ {m n} → Matrix m n → Matrix m n → Matrix m n
-(A +M B) i j = A i j ⊞ B i j
+open import Matrix.Addition semiring public using () renaming (_⊞_ to _+M_)
 
 rank≤rows : ∀ {m n} (M : Matrix m n) → Solve.rank M ≤ m
 rank≤rows M = subst (_≤ _) (rank-transpose M) (rank≤columns (M ᵀ))

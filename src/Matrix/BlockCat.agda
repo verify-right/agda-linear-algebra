@@ -14,7 +14,7 @@ open Semiring R using (Carrier; _≈_; _+_; _*_; 0#; refl; sym; trans; +-cong; +
 open import Matrix.Concat public using (vcat; hcat)
 open import Matrix.Base R using (Matrix; sum; sum-cong-≋; sum-zero; _·_; _≋_)
 open import Algebra.FinSumBlocks (Semiring.+-monoid R) using () renaming (sum-+ to sum-split)
-open import Freyd.Presentation R using (_⊞_)
+open import Matrix.Addition R using (_⊞_)
 open import Fin.Elimination using (+-elim)
 open import Data.Nat.Base as ℕ using (ℕ)
 open import Data.Fin.Base using (Fin; _↑ˡ_; _↑ʳ_; splitAt)

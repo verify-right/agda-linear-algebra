@@ -37,33 +37,13 @@ _⊕_ {A} {B} f g = map (datum f ⊞ datum g) (witness f ⊞ witness g)
   (≋-trans (·-distribˡ-⊞ (ρ A) (datum f) (datum g))
   (≋-trans (⊞-cong (respects f) (respects g)) (≋-sym (·-distribʳ-⊞ (witness f) (witness g) (ρ B)))))
 
-private
-  zero-row : ∀ {m k n} (A : Matrix m k) → (A · (λ (_ : Fin k) (_ : Fin n) → 0#)) ≋ (λ _ _ → 0#)
-  zero-row {k = k} A i j = trans (sum-cong-≋ {k} (λ l → zeroʳ _)) (sum-zero k)
-
-  neg-left : ∀ {m n} (A : Matrix m n) → (negM A ⊞ A) ≋ (λ _ _ → 0#)
-  neg-left A i j = trans (+-comm _ _) (⊞-neg A i j)
-
-  -- (−A)·B = −(A·B) and A·(−B) = −(A·B).
-  neg-·ˡ : ∀ {m k n} (A : Matrix m k) (B : Matrix k n) → (negM A · B) ≋ negM (A · B)
-  neg-·ˡ A B i j = inverseˡ-unique _ _ (trans (sym (·-distribʳ-⊞ (negM A) A B i j))
-    (trans (sum-cong-≋ (λ l → CommutativeRing.*-cong R (neg-left A i l) refl)) (zero-· B i j)))
-
-  neg-·ʳ : ∀ {m k n} (A : Matrix m k) (B : Matrix k n) → (A · negM B) ≋ negM (A · B)
-  neg-·ʳ A B i j = inverseˡ-unique _ _ (trans (sym (·-distribˡ-⊞ A (negM B) B i j))
-    (trans (sum-cong-≋ (λ l → CommutativeRing.*-cong R refl (neg-left B l j))) (zero-row A i j)))
-
--- Public forms of the negation laws for matrix products.
-negM-·ˡ : ∀ {m k n} (A : Matrix m k) (B : Matrix k n) → (negM A · B) ≋ negM (A · B)
-negM-·ˡ = neg-·ˡ
-
-negM-·ʳ : ∀ {m k n} (A : Matrix m k) (B : Matrix k n) → (A · negM B) ≋ negM (A · B)
-negM-·ʳ = neg-·ʳ
+-- (−A)·B = −(A·B) and A·(−B) = −(A·B).
+open import Matrix.Negation (CommutativeRing.ring R) public using (negM-·ˡ; negM-·ʳ)
 
 -- Negation of a map.
 neg : ∀ {A B} → Map A B → Map A B
 neg {A} {B} f = map (negM (datum f)) (negM (witness f))
-  (≋-trans (neg-·ʳ (ρ A) (datum f)) (≋-trans (λ i j → CommutativeRing.-‿cong R (respects f i j)) (≋-sym (neg-·ˡ (witness f) (ρ B)))))
+  (≋-trans (negM-·ʳ (ρ A) (datum f)) (≋-trans (λ i j → CommutativeRing.-‿cong R (respects f i j)) (≋-sym (negM-·ˡ (witness f) (ρ B)))))
 
 ------------------------------------------------------------------------
 -- Additive laws modulo relations.
@@ -98,9 +78,9 @@ neg-cong : ∀ {A B} {f g : Map A B} → f ≈P g → neg f ≈P neg g
 neg-cong {A} {B} {f} {g} (equal h h′ e) = equal (negM h) (negM h′) eq
   where
   eq : (negM (datum f) ⊞ (negM h · ρ B)) ≋ (negM (datum g) ⊞ (negM h′ · ρ B))
-  eq i j = trans (CommutativeRing.+-cong R refl (neg-·ˡ h (ρ B) i j))
+  eq i j = trans (CommutativeRing.+-cong R refl (negM-·ˡ h (ρ B) i j))
     (trans (sym (negadd _ _)) (trans (CommutativeRing.-‿cong R (e i j)) (trans (negadd _ _)
-      (CommutativeRing.+-cong R refl (sym (neg-·ˡ h′ (ρ B) i j))))))
+      (CommutativeRing.+-cong R refl (sym (negM-·ˡ h′ (ρ B) i j))))))
     where
     negadd : ∀ a b → - (a + b) ≈ - a + - b
     negadd a b = sym (⁻¹-∙-comm a b)
@@ -113,10 +93,10 @@ neg-cong {A} {B} {f} {g} (equal h h′ e) = equal (negM h) (negM h′) eq
 ∘-⊕ˡ f g e = ≋⇒≈P (·-distribˡ-⊞ (datum e) (datum f) (datum g))
 
 ∘-negʳ : ∀ {A B C} (k : Map B C) (f : Map A B) → (k ∘ neg f) ≈P neg (k ∘ f)
-∘-negʳ k f = ≋⇒≈P (neg-·ˡ (datum f) (datum k))
+∘-negʳ k f = ≋⇒≈P (negM-·ˡ (datum f) (datum k))
 
 ∘-negˡ : ∀ {A B C} (f : Map B C) (e : Map A B) → (neg f ∘ e) ≈P neg (f ∘ e)
-∘-negˡ f e = ≋⇒≈P (neg-·ʳ (datum e) (datum f))
+∘-negˡ f e = ≋⇒≈P (negM-·ʳ (datum e) (datum f))
 
 ∘-zeroʳ : ∀ {A B C} (k : Map B C) → (k ∘ zeroMap A B) ≈P zeroMap A C
 ∘-zeroʳ k = ≋⇒≈P (zero-· (datum k))

@@ -42,28 +42,10 @@ _∘_ {A} {B} {C} g f = map (datum f · datum g) (witness f · witness g)
 -- Equality of maps modulo relations: f ≈ g when  datum f + h·ρB ≋ datum g + h′·ρB  for some h, h′.
 -- (Over a ring this is  datum f − datum g = h·ρB; the two-sided form needs no negation.)
 
-open import Data.Nat.Base using (ℕ)
+open import Matrix.Addition R public using (_⊞_; ⊞-cong; ⊞-assoc; ⊞-comm; ·-distribʳ-⊞; ·-distribˡ-⊞)
 open import Data.Product.Base using (∃; _,_; Σ)
 open Semiring R using (_+_; 0#; +-cong; +-assoc; +-comm; +-identityʳ; trans; sym; refl)
 open import Matrix.Base R using (sum-cong-≋)
-open import Algebra.Properties.CommutativeMonoid.Sum (Semiring.+-commutativeMonoid R) using (∑-distrib-+)
-open import Data.Fin.Base using (Fin)
-
-_⊞_ : ∀ {m n} → Matrix m n → Matrix m n → Matrix m n
-(A ⊞ B) i j = A i j + B i j
-
-⊞-cong : ∀ {m n} {A A′ B B′ : Matrix m n} → A ≋ A′ → B ≋ B′ → A ⊞ B ≋ A′ ⊞ B′
-⊞-cong e f i j = +-cong (e i j) (f i j)
-
-⊞-assoc : ∀ {m n} (A B C : Matrix m n) → (A ⊞ B) ⊞ C ≋ A ⊞ (B ⊞ C)
-⊞-assoc A B C i j = +-assoc _ _ _
-
-⊞-comm : ∀ {m n} (A B : Matrix m n) → A ⊞ B ≋ B ⊞ A
-⊞-comm A B i j = +-comm _ _
-
-·-distribʳ-⊞ : ∀ {m k n} (A B : Matrix m k) (C : Matrix k n) → (A ⊞ B) · C ≋ (A · C) ⊞ (B · C)
-·-distribʳ-⊞ {k = k} A B C i j = trans (sum-cong-≋ {k} (λ l → Semiring.distribʳ R (C l j) (A i l) (B i l))) (∑-distrib-+ (λ l → A i l * C l j) (λ l → B i l * C l j))
-  where open Semiring R using (_*_)
 
 record _≈P_ {A B : Obj} (f g : Map A B) : Set (c ⊔ ℓ) where
   constructor equal
@@ -92,10 +74,6 @@ record _≈P_ {A B : Obj} (f g : Map A B) : Set (c ⊔ ℓ) where
           (≋-trans (⊞-assoc (datum k) (l′ · ρ′) (h′ · ρ′))
           (≋-trans (⊞-cong ≋-refl (⊞-comm (l′ · ρ′) (h′ · ρ′)))
                    (⊞-cong ≋-refl (≋-sym (·-distribʳ-⊞ h′ l′ ρ′)))))))))))
-
-·-distribˡ-⊞ : ∀ {m k n} (A : Matrix m k) (B C : Matrix k n) → A · (B ⊞ C) ≋ (A · B) ⊞ (A · C)
-·-distribˡ-⊞ {k = k} A B C i j = trans (sum-cong-≋ {k} (λ l → Semiring.distribˡ R (A i l) (B l j) (C l j))) (∑-distrib-+ (λ l → A i l * B l j) (λ l → A i l * C l j))
-  where open Semiring R using (_*_)
 
 -- Composition respects ≈P in both arguments.
 ∘-congʳ : ∀ {A B C} {f g : Map A B} (k : Map B C) → f ≈P g → (k ∘ f) ≈P (k ∘ g)

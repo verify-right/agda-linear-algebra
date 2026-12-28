@@ -35,7 +35,7 @@ import Relation.Binary.PropositionalEquality as P
 open import Matrix.Base semiring
 open import Matrix.BlockCat semiring using (vcat; vcat-·)
 open import Matrix.RowSpanOrder R
-open import Freyd.Presentation semiring using (_⊞_; ⊞-cong; ·-distribʳ-⊞)
+open import Matrix.Addition semiring using (_⊞_; ⊞-cong; ·-distribʳ-⊞)
 open import Freyd.RingBridge R using (negM; ⊞-neg; zero-·)
 open import Freyd.RelativeImage R using (Through; module Relative)
 open Freyd.Kernel.WeakKernel wk using (ker; ker-zero; ker-fact)

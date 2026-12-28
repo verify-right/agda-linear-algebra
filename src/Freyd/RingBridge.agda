@@ -17,15 +17,8 @@ open Map
 open import Data.Fin.Base using (Fin)
 open import Data.Product.Base using (∃; _,_)
 
-negM : ∀ {m n} → Matrix m n → Matrix m n
-negM A i j = - A i j
-
--- A ⊞ (−A) ≋ 0 entrywise, and (A ⊞ −A)·ρ ≋ 0.
-⊞-neg : ∀ {m n} (A : Matrix m n) → A ⊞ negM A ≋ (λ _ _ → 0#)
-⊞-neg A i j = -‿inverseʳ (A i j)
-
-zero-· : ∀ {m k n} (B : Matrix k n) → ((λ (_ : Fin m) (_ : Fin k) → 0#) · B) ≋ (λ _ _ → 0#)
-zero-· {k = k} B i j = trans (sum-cong-≋ {k} (λ l → zeroˡ _)) (sum-zero k)
+open import Matrix.Addition semiring public using (zero-·)
+open import Matrix.Negation (CommutativeRing.ring R) public using (negM; ⊞-neg)
 
 -- One-sided equality.
 record _≈¹_ {A B : Obj} (f g : Map A B) : Set (c Level.⊔ ℓ) where

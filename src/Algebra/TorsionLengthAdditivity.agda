@@ -37,7 +37,7 @@ open import Matrix.BlockCat semiring using (vcat; hcat; vcat-·; vcat-cong; hcat
 open import Matrix.Determinant R using (det; det-mul; det-cong; det-identity)
 open import Matrix.Determinant.BlockTriangular R using (det-ut; det-lt)
 open import Matrix.RowSpanOrder R
-open import Freyd.Presentation semiring using (_⊞_; ⊞-cong; ⊞-comm; ·-distribʳ-⊞; ·-distribˡ-⊞)
+open import Matrix.Addition semiring using (_⊞_; ⊞-cong; ⊞-comm; ·-distribʳ-⊞; ·-distribˡ-⊞)
 open import Freyd.RingBridge R using (negM; ⊞-neg; zero-·)
 open import Freyd.Kernel R using (colL; colR; split-product)
 open import Freyd.RelativeImage R using (Through)

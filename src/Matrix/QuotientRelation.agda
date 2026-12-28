@@ -18,20 +18,12 @@ open import Data.Fin.Base using (Fin)
 open import Data.Product.Base using (∃; _,_; proj₁; proj₂)
 open import Matrix.Base semiring
 open import Matrix.Equivalence R
-open import Algebra.Properties.Semiring.Sum semiring using (∑-distrib-+)
 
 Col : ℕ → Set r
 Col m = Matrix m 1
 
-infixl 6 _⊞_
-_⊞_ : ∀ {m n} → Matrix m n → Matrix m n → Matrix m n
-(A ⊞ B) i j = A i j + B i j
-
-⊞-cong : ∀ {m n} {A A′ B B′ : Matrix m n} → A ≋ A′ → B ≋ B′ → A ⊞ B ≋ A′ ⊞ B′
-⊞-cong e f i j = +-cong (e i j) (f i j)
-
-·-distribˡ : ∀ {m k n} (A : Matrix m k) (B C : Matrix k n) → A · (B ⊞ C) ≋ A · B ⊞ A · C
-·-distribˡ {k = k} A B C i j = trans (sum-cong-≋ {k} (λ l → distribˡ (A i l) (B l j) (C l j))) (∑-distrib-+ {k} _ _)
+open import Matrix.Addition semiring public using (_⊞_; ⊞-cong) renaming (·-distribˡ-⊞ to ·-distribˡ)
+open import Matrix.Negation ring public using () renaming (negM to negᴹ)
 
 -- v ≡ w mod M
 Cong : ∀ {m n} → Matrix m n → Col m → Col m → Set (r ⊔ ℓ)
@@ -40,9 +32,6 @@ Cong {n = n} M v w = ∃ λ (z : Col n) → v ≋ w ⊞ M · z
 cong-trans : ∀ {m n} {M : Matrix m n} {u v w : Col m} → Cong M u v → Cong M v w → Cong M u w
 cong-trans {M = M} (y , p) (z , q) = (z ⊞ y) , λ i j →
   trans (p i j) (trans (+-cong (q i j) refl) (trans (+-assoc _ _ _) (+-cong refl (sym (·-distribˡ M z y i j)))))
-
-negᴹ : ∀ {m n} → Matrix m n → Matrix m n
-negᴹ A i j = - A i j
 
 cong-refl : ∀ {m n} {M : Matrix m n} {v : Col m} → Cong M v v
 cong-refl {M = M} {v} = O , λ i j → sym (trans (+-cong refl (·-zeroʳ M i j)) (+-identityʳ _))
