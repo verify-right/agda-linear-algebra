@@ -129,22 +129,22 @@ minors : (A : Matrix m n) → (∀ j → Column (λ i → A i j)) →
 minors A h v iv e = subst Small (det-transpose (λ i j → A (v i) (e j)))
   (square (λ i j → A (v j) (e i)) λ i → restrict (λ j → A j (e i)) (h (e i)) v iv)
 
+δ : Fin m → Fin m → ℤ
+δ i j with i ≟ j
+... | yes _ = 1ℤ
+... | no _ = 0ℤ
+
+hit : ∀ {i j : Fin m} → i ≡ j → δ i j ≡ 1ℤ
+hit {i = i} refl with i ≟ i
+... | yes _ = refl
+... | no ne = ⊥-elim (ne refl)
+
+miss : ∀ {i j : Fin m} → i ≢ j → δ i j ≡ 0ℤ
+miss {i = i} {j} ne with i ≟ j
+... | yes eq = ⊥-elim (ne eq)
+... | no _ = refl
+
 private
-  δ : Fin m → Fin m → ℤ
-  δ i j with i ≟ j
-  ... | yes _ = 1ℤ
-  ... | no _ = 0ℤ
-
-  hit : ∀ {i j : Fin m} → i ≡ j → δ i j ≡ 1ℤ
-  hit {i = i} refl with i ≟ i
-  ... | yes _ = refl
-  ... | no ne = ⊥-elim (ne refl)
-
-  miss : ∀ {i j : Fin m} → i ≢ j → δ i j ≡ 0ℤ
-  miss {i = i} {j} ne with i ≟ j
-  ... | yes eq = ⊥-elim (ne eq)
-  ... | no _ = refl
-
   signed : (x y : Fin m) → Column (λ i → δ i x + (- δ i y))
   signed x y {k} v iv = classify (any? (λ i → v i ≟ x)) (any? (λ i → v i ≟ y))
     where
@@ -165,6 +165,16 @@ private
     classify (no nx) (yes (i , e)) = inj₂ (i ,
       subst Small (sym (cong₂ _+_ (miss (λ p → nx (i , p))) (cong (-_) (hit e)))) neg ,
       λ j ne → cong₂ _+_ (miss (λ p → nx (j , p))) (cong (-_) (miss (λ p → ne (iv (trans p (sym e)))))))
+
+-- Re-exports of the private helpers, for clients that build further incidence-like matrices.
+Small-neg : ∀ {x} → Small x → Small (- x)
+Small-neg = flip
+
+Small-mul : ∀ {x y} → Small x → Small y → Small (x * y)
+Small-mul = mul
+
+Small-sign : ∀ k → Small (ep k)
+Small-sign = sign
 
 incidence : (Fin n → Fin m) → (Fin n → Fin m) → Matrix m n
 incidence src dst i j = δ i (dst j) + (- δ i (src j))
