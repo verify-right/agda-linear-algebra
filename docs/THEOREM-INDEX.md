@@ -882,3 +882,4 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | Arithmetic.QuadraticTwoAdic | `two-adic-root`, `split-system-2` | 2-adic square root of d ≡ 1 mod 8 as a `Root` (invariant d = ρₖ² − 2^{k+3}sₖ), and the split valuation system at p = 2 |
 | Arithmetic.QuadraticTwoInert | `ev-all`, `two-inert-system` | v₂(N(x+y√d)) is even for d ≡ 5 mod 8 (cases on parities, induction on |x|+|y|); inert-type `ValSystem` at 2 |
 | Arithmetic.QuadraticAllPrimes | `system-sqfree`, `system-scaled`, `val-system` | A `ValSystem` of ℤ[√d] at every prime and every integer d = c²e, by decidable classification of p for e and pullback |
+| Arithmetic.HeightLeAll | `allSys`, `HeightLeAll`, `HeightLeAll⇒K`, `prodAll` | Ideal-wise height bound at every prime of ℤ[√d] for every d; implies `HeightLeK`; products of elements with such bounds have a norm-wise bound |
