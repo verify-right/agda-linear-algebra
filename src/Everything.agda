@@ -22,6 +22,7 @@ import LinearAlgebra.KernelCircuits
 import LinearAlgebra.KernelCircuitsLocal
 import LinearAlgebra.CircuitDecomposition
 import LinearAlgebra.LocalRankPreservation
+import LinearAlgebra.CircuitQuotientExample
 import LinearAlgebra.KernelCount
 import LinearAlgebra.KernelDimension
 import LinearAlgebra.RankCertificate
@@ -361,6 +362,7 @@ import Matrix.ResultantExample
 import Algebra.GoldenUnitRoot
 import Algebra.GoldenUnitRootExample
 import Algebra.F4
+import Algebra.F16
 import Semilinear.Map
 import Semilinear.Matrix
 import Semilinear.Tensor
