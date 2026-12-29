@@ -899,3 +899,4 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | `LinearAlgebra.CircuitQuotientExample` | `nullity-S`, `nullity-B`: the family of 15 binary vectors and (1,α,α²,α³) over 𝔽₁₆ has 12-dimensional relations; the binary vectors alone 11-dimensional (73 s) |  |
 | `LinearAlgebra.DotSwap` | `dot-swap`: Σᵢ(Σᵣ φᵣHᵣᵢ)cᵢ = Σᵣ φᵣ(Σᵢ Hᵣᵢcᵢ) |  |
 | `LinearAlgebra.CircuitQuotientBinary` | `x-free`: every relation of S (15 binary vectors and x = (1,α,α²,α³) over 𝔽₁₆) with ≤ 4 nonzero entries has zero x-coordinate (paper's binary-form argument; `orth-all`, `x-nonzero` are finite checks) |  |
+| `LinearAlgebra.CircuitQuotient` | `W-is-K1`: over 𝔽₁₆, W_{≤3} = {c : S c = 0, c_x = 0} for S = 15 binary vectors and x = (1,α,α²,α³) (⊆ by `x-free`; ⊇ by peeling the coordinates with the relations R j = e_j + Σ e_{2^r}, 10 of support ≤ 4, R 15 = sum of two); `dim-W` = 11, `quotient-dimension` = 5 > `rank-S` = 4 (Paper 25 Prop. 3.3) (134 s) |  |

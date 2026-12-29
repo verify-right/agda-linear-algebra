@@ -25,6 +25,7 @@ import LinearAlgebra.LocalRankPreservation
 import LinearAlgebra.CircuitQuotientExample
 import LinearAlgebra.DotSwap
 import LinearAlgebra.CircuitQuotientBinary
+import LinearAlgebra.CircuitQuotient
 import LinearAlgebra.KernelCount
 import LinearAlgebra.KernelDimension
 import LinearAlgebra.RankCertificate

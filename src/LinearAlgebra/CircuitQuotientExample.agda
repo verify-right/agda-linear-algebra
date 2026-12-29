@@ -4,8 +4,7 @@
 -- dimension 12.  The relations among the 15 binary vectors alone have dimension 11 = 15 - 4;
 -- in the paper they are spanned by the triples u, v, u+v, and no circuit of rank ≤ 3 involves x, so the
 -- quotient by W_{≤3} has dimension 16 - 11 = 5 > 4.  Computed here by `Elimination.Solve`:
--- the two dimensions.  Not formalized: that W_{≤3} equals the binary relations (needs the exclusion
--- of x from all 455 supports {x,a,b,c} and rank 11 of the triple matrix).
+-- the two dimensions.  `CircuitQuotient` proves that W_{≤3} is the space of binary relations.
 module LinearAlgebra.CircuitQuotientExample where
 
 open import Data.Nat.Base as ℕ using (ℕ; zero; suc)
