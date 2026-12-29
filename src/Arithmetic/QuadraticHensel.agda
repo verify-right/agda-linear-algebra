@@ -18,7 +18,7 @@ import Data.Nat.Divisibility as ND
 open import Data.Product.Base using (_,_; _×_; proj₁)
 open import Relation.Binary.PropositionalEquality as P using (_≡_; refl)
 open import Arithmetic.PrimeBudget using (base)
-open import Arithmetic.QuadraticSplitPrime using (Root; ρ; pw; module Local)
+open import Arithmetic.QuadraticSplitPrime using (Root; pw; module Local)
 
 private
   mul-∣ : ∀ {a b x y} → a ∣ x → b ∣ y → (a * b) ∣ (x * y)
