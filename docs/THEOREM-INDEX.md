@@ -615,6 +615,7 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | [Matrix.IncidenceMinors](../src/Matrix/IncidenceMinors.agda) | `minors`, `incidence-minors` give total unimodularity over ℤ. |  |
 | [Matrix.CoAdjugate](../src/Matrix/CoAdjugate.agda) | `left-coadjugate`: coadj M · M = det M ⋆ I with no cancellation hypothesis; `selected-left-inverse`: (coadj (rows J of A) · rowsAt J) · A = det ⋆ I. |  |
 | [Matrix.MinorExtraction](../src/Matrix/MinorExtraction.agda) | `product-minor-dvd`, `extract-minor`: if q does not divide a minor of L · A it does not divide some minor of A on the same columns (Cauchy–Binet; decidable divisibility, no primality). |  |
+| [Matrix.UnitMinorInverse](../src/Matrix/UnitMinorInverse.agda) | `unit-minor`, `left-inverse`: if every d-minor of A is 0 or a unit and a minor of L · A on columns K is nonzero, the columns K of A have a left inverse (extraction with q = 0, then the coadjugate). |  |
 
 ## Linear algebra
 
