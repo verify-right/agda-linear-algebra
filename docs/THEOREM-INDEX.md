@@ -878,3 +878,4 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | Arithmetic.HeightLeIdeal | `ValSystem`, `HeightLeI`, `oneI`, `mulI`, `powI`, `prodI`, `monoI`, `toK`, `nonneg-of-oneI` | Ideal-wise pole bounds v_i(D) ≤ v_i(a) + e_i over additive valuation systems with Σ f_i v_i = v_p(N a); closure laws; `toK : HeightLeI Sys C y → HeightLeK C y` (ideal-wise is stronger); 1 ≤ C for the constant 1 |
 | Arithmetic.QuadraticValSystems | `ramified-system`, `inert-system` | Valuation systems (one ideal, degree 1 resp. 2) for ramified and inert primes |
 | Arithmetic.QuadraticSplitSystem | `v⁺-mul`, `split-system` | Additivity of v_𝔭 at both primes above a split prime (common precision, congruence-stable valuation) and the two-ideal `ValSystem` |
+| Arithmetic.QuadraticNonMaximal | `φ`, `φ-mul`, `φ-norm`, `pullback` | Norm-preserving embedding ℤ[√(c²e)] → ℤ[√e] and pullback of a `ValSystem`: systems for d = c²e (p² ∣ d) from those of e |
