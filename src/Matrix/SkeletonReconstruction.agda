@@ -29,7 +29,7 @@ import Data.Vec.Properties as VP
 open import Data.Product.Base using (_,_; _×_; proj₁; proj₂)
 import Relation.Binary.PropositionalEquality as P
 open import Algebra.Properties.RingWithoutOne (Ring.ringWithoutOne ring) using (+-cancelʳ)
-open import Algebra.Properties.Semiring.Sum semiring using (*-distribˡ-sum)
+open import Algebra.Properties.Semiring.Sum semiring using (*-distribˡ-sum; *-distribʳ-sum)
 open import Algebra.Properties.CommutativeMonoid.Sum +-commutativeMonoid using (∑-distrib-+)
 open import Matrix.Base semiring using (Matrix; _·_; _≋_; ≋-refl; ≋-sym; ≋-trans; ·-cong; I; sum; sum-cong-≋; sum-zero; ·-assoc; delta-left; delta-right)
 open import Matrix.Selection semiring using (rowsAt; colsAt; select)
@@ -45,8 +45,11 @@ open import Ring.IntegerSolver R using (solve; _:=_; _:+_; _:*_; :-_)
 bordered : ∀ {r} → Carrier → (Fin r → Carrier) → (Fin r → Carrier) → Matrix r r → Matrix (suc r) (suc r)
 bordered z v w S Fin.zero Fin.zero = z
 bordered z v w S Fin.zero (Fin.suc c) = v c
-bordered z v w S (Fin.suc b) Fin.zero = w b
-bordered z v w S (Fin.suc b) (Fin.suc c) = S b c
+bordered z v w S (Fin.suc b) = lower (w b) (S b)
+  where
+  lower : ∀ {n} → Carrier → (Fin n → Carrier) → Fin (suc n) → Carrier
+  lower x f Fin.zero = x
+  lower x f (Fin.suc j) = f j
 
 module _ {r : ℕ} (S : Matrix r r) (z : Carrier) (v w : Fin r → Carrier) where
   private
@@ -115,6 +118,25 @@ module _ {r : ℕ} (S : Matrix r r) (z : Carrier) (v w : Fin r → Carrier) wher
     Eb : ∀ b → w b * G Fin.zero + sum {r} (λ a → S b a * Y a) ≈ 0#
     Eb b = trans (sym (f-linear (N (Fin.suc b)))) (f-repeat b)
 
+  -- The unnormalised coefficients depend only on S and w.
+  bordered-coeff : Fin r → Carrier
+  bordered-coeff a = Y a * (- 1#)
+
+  bordered-span : det (bordered z v w S) ≈ 0# →
+    sum {r} (λ a → v a * bordered-coeff a) ≈ det S * z
+  bordered-span h = +-cancelʳ t _ _
+    (trans (+-congʳ lhs) (trans cancel (sym rhs)))
+    where
+    t = sum {r} (λ a → v a * Y a)
+    lhs : sum {r} (λ a → v a * bordered-coeff a) ≈ t * (- 1#)
+    lhs = trans (sum-cong-≋ (λ a → sym (*-assoc (v a) (Y a) (- 1#))))
+      (sym (*-distribʳ-sum (- 1#) (λ a → v a * Y a)))
+    cancel : t * (- 1#) + t ≈ 0#
+    cancel = trans (+-congˡ (sym (*-identityʳ t)))
+      (trans (sym (distribˡ t (- 1#) 1#)) (trans (*-congˡ (-‿inverseˡ 1#)) (zeroʳ t)))
+    rhs : det S * z + t ≈ 0#
+    rhs = trans (+-congʳ (trans (*-comm _ _) (*-congˡ (sym G0-det)))) (E0 h)
+
   -- The bordered minor vanishes iff z = Σ xᵦ wᵦ.
   bordered-vanishing : ∀ {u} → det S * u ≈ 1# → det (bordered z v w S) ≈ 0# → z ≈ sum {r} (λ b → coefficient S u v b * w b)
   bordered-vanishing {u} du hN = begin
@@ -173,19 +195,31 @@ module _ {r : ℕ} (S : Matrix r r) (z : Carrier) (v w : Fin r → Carrier) wher
 minor : ∀ {m n r} → Matrix m n → Vec (Fin m) r → Vec (Fin n) r → Matrix r r
 minor A p q a b = A (lookup p a) (lookup q b)
 
+private
+  border : ∀ {m n r} (A : Matrix m n) (p : Vec (Fin m) r) (q : Vec (Fin n) r) i j →
+    bordered (A i j) (λ a → A i (lookup q a)) (λ b → A (lookup p b) j) (minor A p q) ≋ minor A (i ∷ p) (j ∷ q)
+  border A p q i j Fin.zero Fin.zero = refl
+  border A p q i j Fin.zero (Fin.suc c) = refl
+  border A p q i j (Fin.suc b) Fin.zero = refl
+  border A p q i j (Fin.suc b) (Fin.suc c) = refl
+
+-- Clearing the minor determinant avoids both division and cancellation.
+coordinates : ∀ {m n r} (A : Matrix m n) (p : Vec (Fin m) r) (q : Vec (Fin n) r) → Matrix r n
+coordinates A p q b j = bordered-coeff (minor A p q) 0# (λ _ → 0#) (λ a → A (lookup p a) j) b
+
+scaled-skeleton : ∀ {m n r} (A : Matrix m n) (p : Vec (Fin m) r) (q : Vec (Fin n) r) →
+  (∀ i j → det (minor A (i ∷ p) (j ∷ q)) ≈ 0#) →
+  (λ i b → A i (lookup q b)) · coordinates A p q ≋ (λ i j → det (minor A p q) * A i j)
+scaled-skeleton A p q h i j = bordered-span (minor A p q) (A i j) (λ a → A i (lookup q a))
+  (λ b → A (lookup p b) j) (trans (det-cong (border A p q i j)) (h i j))
+
 -- Skeleton reconstruction: a nonzero r × r minor and vanishing (1+r) × (1+r) minors around it.
 skeleton : ∀ {m n r} (A : Matrix m n) (p : Vec (Fin m) r) (q : Vec (Fin n) r) {u} →
   det (minor A p q) * u ≈ 1# →
   (∀ i j → det (minor A (i ∷ p) (j ∷ q)) ≈ 0#) →
   ∀ i j → A i j ≈ sum {r} (λ b → coefficient (minor A p q) u (λ a → A i (lookup q a)) b * A (lookup p b) j)
 skeleton A p q du bordered-zero i j = bordered-vanishing (minor A p q) (A i j) (λ a → A i (lookup q a))
-  (λ b → A (lookup p b) j) du (trans (det-cong cases) (bordered-zero i j))
-  where
-  cases : bordered (A i j) (λ a → A i (lookup q a)) (λ b → A (lookup p b) j) (minor A p q) ≋ minor A (i ∷ p) (j ∷ q)
-  cases Fin.zero Fin.zero = refl
-  cases Fin.zero (Fin.suc c) = refl
-  cases (Fin.suc b) Fin.zero = refl
-  cases (Fin.suc b) (Fin.suc c) = refl
+  (λ b → A (lookup p b) j) du (trans (det-cong (border A p q i j)) (bordered-zero i j))
 
 -- The coefficients are the entries of (row of A on q) · (u·adj S).
 coefficient-adj : ∀ {n} (S : Matrix n n) (u : Carrier) (v : Fin n → Carrier) (i : Fin n) →
