@@ -4,7 +4,8 @@
 -- If leaf-elimination (`Matrix.IncidenceForest`) reduces the full edge set to the empty graph, the graph is
 -- bipartite and every minor of its unoriented incidence matrix is 0 or ±1 (`Matrix.IncidenceUnoriented`).
 -- `forest-or-core` decides, for every graph, between such a peeling and a `Core`: a nonempty subgraph in which
--- every edge is a loop or has another edge at both ends, so the graph contains a cycle.
+-- every edge is a loop or has another edge at both ends (a subgraph of minimum degree 2, which contains a
+-- cycle; an explicit cycle is not constructed).
 -- The unoriented triangle (`Matrix.IncidenceUnoriented.triangle-det`) has no peeling and determinant 2.
 open import Data.Nat.Base using (ℕ)
 open import Data.Fin.Base using (Fin)

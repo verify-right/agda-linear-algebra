@@ -5,7 +5,8 @@
 -- touches v and e is not a loop.  `PeelTo a b` records a sequence of leaf-edge removals from a to b.
 -- `peel` decides, for every a, either that peeling reaches the empty graph (a is a forest) or that it
 -- stops at a nonempty graph without leaf edges (`Core`: every alive edge is a loop or has another alive edge
--- at both ends, so the alive edges contain a cycle).
+-- at both ends).  A finite graph with such a core contains a cycle; that walk argument is not formalised here,
+-- so `Core` is a certificate of "not peelable", not an explicit cycle.
 -- A peeling to the empty graph yields a proper 2-colouring (`forest-colouring`), which
 -- `Matrix.IncidenceUnoriented` turns into total unimodularity of the unoriented incidence matrix.
 -- Reference: Diestel, Graph Theory, Section 1.5 (every forest has a vertex of degree at most 1).
