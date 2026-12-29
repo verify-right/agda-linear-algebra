@@ -14,7 +14,7 @@ import Data.Nat.Properties as NP
 open import Data.Fin.Base using (Fin; zero; suc)
 open import Data.Integer.Base as ℤ using (ℤ; +_) renaming (_*_ to _*ᶻ_; _-_ to _-ᶻ_)
 open import Data.Integer.Divisibility.Signed using (_∣_)
-open import Data.Product.Base using (_,_; proj₁; proj₂)
+open import Data.Product.Base using (Σ; _,_; proj₁; proj₂)
 open import Relation.Binary.PropositionalEquality as P using (_≡_; refl)
 open import Relation.Nullary using (¬_)
 open import Data.Nat.Primality using (Prime)
@@ -35,8 +35,9 @@ private
   half-unique m s e = NP.*-cancelˡ-≡ m s 2 (P.trans (P.cong (λ z → m + z) (NP.+-identityʳ m))
     (P.trans e (P.sym (P.cong (λ z → s + z) (NP.+-identityʳ s)))))
 
-inert-system : ∀ {d q} (pp : Prime (base q)) → (∀ x → ¬ (+ base q ∣ x *ᶻ x -ᶻ d)) → ValSystem d q
-inert-system {d} {q} pp nr = record
+-- Any prime at which v_p(N a) is always even: one ideal of degree 2, v_𝔭 = v_p(N a)/2.
+halved-system : ∀ {d q} (pp : Prime (base q)) → (∀ a (r : Regular {d} a) → Σ ℕ (λ k → w q a r ≡ k + k)) → ValSystem d q
+halved-system {d} {q} pp ev = record
   { n = 1 ; f = λ _ → 2 ; v = λ a r _ → k a r
   ; v-irr = λ a r r′ _ → half-unique (k a r) (k a r′) (P.trans (P.sym (e a r)) (e a r′))
   ; v-mul = λ a b ra rb _ → half-unique (k (a ⊗ b) (regular-mul a b ra rb)) (k a ra + k b rb)
@@ -46,9 +47,12 @@ inert-system {d} {q} pp nr = record
   ; sum = λ a ra → P.trans (NP.+-identityʳ _) (P.trans (P.cong (λ z → k a ra + z) (NP.+-identityʳ (k a ra))) (P.sym (e a ra))) }
   where
   k : ∀ a → Regular a → ℕ
-  k a r = proj₁ (I.Inert.inert-valuation pp nr a r)
+  k a r = proj₁ (ev a r)
   e : ∀ a (r : Regular a) → w q a r ≡ k a r + k a r
-  e a r = proj₁ (proj₂ (I.Inert.inert-valuation pp nr a r))
+  e a r = proj₂ (ev a r)
   swap : ∀ a b c d → (a + b) + (c + d) ≡ (a + c) + (b + d)
   swap a b c d = P.trans (NP.+-assoc a b (c + d)) (P.trans (P.cong (λ z → a + z) (P.trans (P.sym (NP.+-assoc b c d))
     (P.trans (P.cong (λ z → z + d) (NP.+-comm b c)) (NP.+-assoc c b d)))) (P.sym (NP.+-assoc a c (b + d))))
+
+inert-system : ∀ {d q} (pp : Prime (base q)) → (∀ x → ¬ (+ base q ∣ x *ᶻ x -ᶻ d)) → ValSystem d q
+inert-system pp nr = halved-system pp (λ a r → proj₁ (I.Inert.inert-valuation pp nr a r) , proj₁ (proj₂ (I.Inert.inert-valuation pp nr a r)))
