@@ -613,6 +613,8 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | [`Matrix.SkeletonRational`](../src/Matrix/SkeletonRational.agda) | Over ℚ: `det-unit`; `coefficient-bound` (∣coefficient∣ ≤ 1 when the minor is maximal in `p`); `skeleton-product : A ≋ ((colsOf A q · B) · rowsSel A p)` with `B = inv A p q u`; `maximal-skeleton`; `rank-skeleton` (all (r+1)-minors vanish and some r-minor is nonzero ⇒ skeleton of maximal minor); `bounded-skeleton` (additionally ∣A i j∣ ≤ H ⇒ left factor entries ≤ 1, rows of the right factor ≤ H). Statement shape follows `exists_maxMinor` in openai_math `MatrixApprox/Factor.lean`; proof independent. Programme: Feng, [arXiv:2612.21913](https://arxiv.org/abs/2612.21913). |  |
 | [`Matrix.BlockSplit`](../src/Matrix/BlockSplit.agda) | Block split/join for square matrices over a semiring: `split n : Matrix (n+n) (n+n) → Blocks n` and `join` are inverse (`join-split`, `split-join`); `split` is a semiring homomorphism to 2×2 block matrices (`split-·` with block product `_⊡_`, `split-⊞`, `split-0`, `split-I`). Pointwise equality only. First step of the recursive Strassen scheme; the recursion `S k` needs a `Ring` structure on `Matrix n n` and is not proved. |  |
 | [Matrix.IncidenceMinors](../src/Matrix/IncidenceMinors.agda) | `minors`, `incidence-minors` give total unimodularity over ℤ. |  |
+| [Matrix.CoAdjugate](../src/Matrix/CoAdjugate.agda) | `left-coadjugate`: coadj M · M = det M ⋆ I with no cancellation hypothesis; `selected-left-inverse`: (coadj (rows J of A) · rowsAt J) · A = det ⋆ I. |  |
+| [Matrix.MinorExtraction](../src/Matrix/MinorExtraction.agda) | `product-minor-dvd`, `extract-minor`: if q does not divide a minor of L · A it does not divide some minor of A on the same columns (Cauchy–Binet; decidable divisibility, no primality). |  |
 
 ## Linear algebra
 
@@ -883,5 +885,3 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | Arithmetic.QuadraticTwoInert | `ev-all`, `two-inert-system` | v₂(N(x+y√d)) is even for d ≡ 5 mod 8 (cases on parities, induction on |x|+|y|); inert-type `ValSystem` at 2 |
 | Arithmetic.QuadraticAllPrimes | `system-sqfree`, `system-scaled`, `val-system` | A `ValSystem` of ℤ[√d] at every prime and every integer d = c²e, by decidable classification of p for e and pullback |
 | Arithmetic.HeightLeAll | `allSys`, `HeightLeAll`, `HeightLeAll⇒K`, `prodAll` | Ideal-wise height bound at every prime of ℤ[√d] for every d; implies `HeightLeK`; products of elements with such bounds have a norm-wise bound |
-| Matrix.CoAdjugate | `left-coadjugate`, `selected-left-inverse` | coadj M · M = det M ⋆ I with no cancellation hypothesis; (coadj (rows J of A) · rowsAt J) · A = det ⋆ I |
-| Matrix.MinorExtraction | `product-minor-dvd`, `extract-minor` | If q does not divide a minor of L · A, it does not divide some minor of A on the same columns (Cauchy–Binet; decidable divisibility, no primality) |
