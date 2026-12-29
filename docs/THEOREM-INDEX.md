@@ -891,9 +891,11 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | Arithmetic.QuadraticTwoInert | `ev-all`, `two-inert-system` | v₂(N(x+y√d)) is even for d ≡ 5 mod 8 (cases on parities, induction on |x|+|y|); inert-type `ValSystem` at 2 |
 | Arithmetic.QuadraticAllPrimes | `system-sqfree`, `system-scaled`, `val-system` | A `ValSystem` of ℤ[√d] at every prime and every integer d = c²e, by decidable classification of p for e and pullback |
 | Arithmetic.HeightLeAll | `allSys`, `HeightLeAll`, `HeightLeAll⇒K`, `prodAll` | Ideal-wise height bound at every prime of ℤ[√d] for every d; implies `HeightLeK`; products of elements with such bounds have a norm-wise bound |
-| `LinearAlgebra.CircuitDecomposition` | `decompose`, `decompose-local`, `local-kernel`: a subspace L ⊆ F^n over a discrete field; c ∈ L with ≤ k+1 nonzero entries is a combination of circuits of L of support ≤ k+1 (assumes decidable "smaller support" test) |  |
+| `LinearAlgebra.CircuitDecomposition` | `cover`, `decompose`, `decompose-local`, `local-kernel`: a subspace L ⊆ F^n over a discrete field; c ∈ L with ≤ k+1 nonzero entries is a combination of circuits of L of support ≤ k+1 (assumes decidable "smaller support" test) |  |
 | `LinearAlgebra.LocalRankPreservation` | `local-relations`, `local-relations-on`: relations of a finite family agree with the span W_{≤k} of rank ≤ k circuits on supports of size ≤ k+1; same independent subfamilies and rank, no rank-nullity |  |
 | `LinearAlgebra.KernelCircuits` | `nonzero-kernel?`, `kernel-stack`: decides whether ker H has a nonzero vector over a discrete field (recursion on the echelon shape); stacking unit rows forces chosen coordinates to vanish |  |
 | `LinearAlgebra.KernelCircuitsLocal` | `smaller?`, `kernel-local`: for the kernel of an explicit matrix over a discrete field (1 ≠ 0), on c with ≤ k+1 nonzero entries, H c = 0 ⇔ c ∈ W_{≤k}; no decidability hypothesis |  |
 | `Algebra.F16` | `isField₁₆`, `inverse₁₆`: 𝔽₁₆ = 𝔽₂[α]/(α⁴+α+1) on Fin 16, laws by exhaustive evaluation |  |
 | `LinearAlgebra.CircuitQuotientExample` | `nullity-S`, `nullity-B`: the family of 15 binary vectors and (1,α,α²,α³) over 𝔽₁₆ has 12-dimensional relations; the binary vectors alone 11-dimensional (73 s) |  |
+| `LinearAlgebra.DotSwap` | `dot-swap`: Σᵢ(Σᵣ φᵣHᵣᵢ)cᵢ = Σᵣ φᵣ(Σᵢ Hᵣᵢcᵢ) |  |
+| `LinearAlgebra.CircuitQuotientBinary` | `x-free`: every relation of S (15 binary vectors and x = (1,α,α²,α³) over 𝔽₁₆) with ≤ 4 nonzero entries has zero x-coordinate (paper's binary-form argument; `orth-all`, `x-nonzero` are finite checks) |  |

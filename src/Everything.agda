@@ -23,6 +23,8 @@ import LinearAlgebra.KernelCircuitsLocal
 import LinearAlgebra.CircuitDecomposition
 import LinearAlgebra.LocalRankPreservation
 import LinearAlgebra.CircuitQuotientExample
+import LinearAlgebra.DotSwap
+import LinearAlgebra.CircuitQuotientBinary
 import LinearAlgebra.KernelCount
 import LinearAlgebra.KernelDimension
 import LinearAlgebra.RankCertificate

@@ -29,7 +29,7 @@ open import Data.Product.Base using (∃; _×_; _,_; proj₁; proj₂)
 open import Data.Empty using (⊥; ⊥-elim)
 open import Relation.Nullary using (Dec; yes; no; does; ¬_)
 open import Relation.Binary.Definitions using (Decidable)
-open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl; sym; trans; cong; cong₂)
+open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl; sym; trans; cong; cong₂; subst)
 module LinearAlgebra.CircuitDecomposition {F : Set}
   {_⊕_ _⊗_ : F → F → F} {⊖_ : F → F} {𝟘 𝟙 : F}
   (isField : IsCommutativeRing _≡_ _⊕_ _⊗_ ⊖_ 𝟘 𝟙)
@@ -42,6 +42,11 @@ module LinearAlgebra.CircuitDecomposition {F : Set}
   (Lresp : ∀ {c d} → (∀ i → c i ≡ d i) → L c → L d) where
 
 open import Data.Bool.Base using (if_then_else_)
+open import Data.List.Base using (List; []; _∷_; length; map)
+open import Data.List.Properties using (length-map)
+open import Data.List.Membership.Propositional using (_∈_)
+open import Data.List.Membership.Propositional.Properties using (∈-map⁺)
+open import Data.List.Relation.Unary.Any using (here; there)
 open import Data.Nat.Induction using (<-rec)
 open import Data.Nat.Properties using (+-mono-≤; +-mono-<-≤; +-mono-≤-<; ≤-trans; <⇒≤; ≤-refl)
 open import Data.Fin.Properties using (all?; ¬∀⇒∃¬)
@@ -96,6 +101,37 @@ module _ (smaller? : ∀ c → L c → Dec (Smaller c)) where
   nnz-strict : ∀ {m} {c d : Fin m → F} → (∀ i → c i ≡ 𝟘 → d i ≡ 𝟘) → ∀ j → c j ≢ 𝟘 → d j ≡ 𝟘 → nnz d < nnz c
   nnz-strict s zero cj dj = +-mono-<-≤ (ind-< cj dj) (nnz-mono (λ i → s (suc i)))
   nnz-strict s (suc j) cj dj = +-mono-≤-< (ind-≤ (s zero)) (nnz-strict (λ i → s (suc i)) j cj dj)
+
+  ind-zero : ∀ {x} → x ≡ 𝟘 → ind x ≡ 0
+  ind-zero {x} e with x ≟ 𝟘
+  ... | yes _ = refl
+  ... | no ne = ⊥-elim (ne e)
+
+  ind-nz : ∀ {x} → x ≢ 𝟘 → ind x ≡ 1
+  ind-nz {x} ne with x ≟ 𝟘
+  ... | yes e = ⊥-elim (ne e)
+  ... | no _ = refl
+
+  -- the nonzero entries of a vector with at most k of them lie among k positions
+  cover : ∀ {n} (f : Fin n → F) k → nnz f ≤ k →
+    ∃ λ (xs : List (Fin n)) → length xs ≤ k × (∀ i → f i ≢ 𝟘 → i ∈ xs)
+  cover {zero} f k le = [] , z≤n , λ ()
+  cover {suc n} f k le = go (f zero ≟ 𝟘)
+    where
+    tl : Fin n → F
+    tl i = f (suc i)
+    go : Dec (f zero ≡ 𝟘) → ∃ λ (xs : List (Fin (suc n))) → length xs ≤ k × (∀ i → f i ≢ 𝟘 → i ∈ xs)
+    go (yes e) with cover tl k (subst (λ t → t + nnz tl ≤ k) (ind-zero e) le)
+    ... | xs , len , cov = map suc xs , subst (_≤ k) (sym (length-map suc xs)) len , λ
+          { zero ne → ⊥-elim (ne e)
+          ; (suc j) ne → ∈-map⁺ suc (cov j ne) }
+    go (no ne) = go′ k (subst (λ t → t + nnz tl ≤ k) (ind-nz ne) le)
+      where
+      go′ : ∀ k → suc (nnz tl) ≤ k → ∃ λ (xs : List (Fin (suc n))) → length xs ≤ k × (∀ i → f i ≢ 𝟘 → i ∈ xs)
+      go′ (suc k′) (s≤s le′) with cover tl k′ le′
+      ... | xs , len , cov = zero ∷ map suc xs , s≤s (subst (_≤ k′) (sym (length-map suc xs)) len) , λ
+            { zero _ → here refl
+            ; (suc j) nj → there (∈-map⁺ suc (cov j nj)) }
 
   -- spans of a family R of generators
   data Span (R : Vec → Set) : Vec → Set where
