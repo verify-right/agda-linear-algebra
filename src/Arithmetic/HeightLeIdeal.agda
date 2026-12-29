@@ -16,12 +16,13 @@ module Arithmetic.HeightLeIdeal where
 
 open import Data.Nat.Base as ℕ using (ℕ; zero; suc; _*_; _+_; _≤_; NonZero)
 import Data.Nat.Properties as NP
-open import Data.Nat.Divisibility using (_∣_)
+open import Data.Nat.Divisibility using (_∣_; ∣-trans; *-monoʳ-∣)
 open import Data.Fin.Base using (Fin; zero; suc)
 open import Data.Integer.Base as ℤ using (ℤ; +_) renaming (∣_∣ to ∣_∣ᶻ; _*_ to _*ᶻ_; _-_ to _-ᶻ_)
 import Data.Integer.Properties as ZP
 open import Data.Integer.Tactic.RingSolver using (solve-∀)
 open import Data.Integer.Divisibility.Signed using (∣⇒∣ᵤ; ∣ᵤ⇒∣)
+open import Data.Integer.Divisibility.Signed using () 
 open import Data.List.Base using (List; []; _∷_; map; foldr)
 open import Data.Nat.Solver using (module +-*-Solver)
 open import Data.List.Relation.Unary.Unique.Propositional using (Unique)
@@ -31,6 +32,7 @@ open import Arithmetic.PrimeBudget using (base; Primes; budget)
 open import Arithmetic.BudgetLaws using (budget-+; budget-zero)
 open import Arithmetic.QuadraticIntegerNorm using (Z[√_]; _+√_; _⊗_; norm; norm-mul; Regular; regular-mul; w)
 open import Arithmetic.QuadraticSplitPrime using (pw; module Local)
+open import Arithmetic.RationalProductFormula using (val)
 open import Arithmetic.HeightLeRational as HR using (oneᵠ; _*ᵠ_)
 open HR.Q using (num; den)
 open import Arithmetic.HeightLeQuadratic
@@ -187,3 +189,59 @@ monoI : ∀ {d C C′} {Sys : ∀ q → Prime (base q) → ValSystem d q} {y : F
   HeightLeI Sys C y → C ≤ C′ → HeightLeI Sys C′ y
 monoI X le = record { regN = regN X ; e = e X ; pole = pole X ; A = A X ; A≥1 = A≥1 X ; h = h X ; h-eq = h-eq X
   ; bound = λ S ps us → NP.≤-trans (bound X S ps us) le }
+
+------------------------------------------------------------------------
+-- The ideal-wise bound implies the norm bound
+
+private
+  nz-reg : ∀ {d} (a : Z[√ d ]) → Regular a → NonZero ∣ norm a ∣ᶻ
+  nz-reg a r = ℕ.>-nonZero (NP.n≢0⇒n>0 r)
+
+  -- Σ fᵢ·vᵢ(D) ≤ Σ fᵢ·vᵢ(a) + Σ fᵢ·eᵢ.
+  weighted : ∀ {d q} (S : ValSystem d q) (a D : Z[√ d ]) (ra : Regular a) (rD : Regular D) (e : Fin (n S) → ℕ) →
+    (∀ i → v S D rD i ≤ v S a ra i + e i) → w q D rD ≤ w q a ra + ∑ (λ i → f S i * e i)
+  weighted {q = q} S a D ra rD e p = NP.≤-trans (NP.≤-reflexive (P.sym (sum S D rD)))
+    (NP.≤-trans (∑-mono (λ i → NP.*-monoʳ-≤ (f S i) (p i)))
+      (NP.≤-reflexive (P.trans (∑-cong (λ i → NP.*-distribˡ-+ (f S i) (v S a ra i) (e i)))
+        (P.trans (∑-+ (λ i → f S i * v S a ra i) (λ i → f S i * e i)) (P.cong (λ z → z + ∑ (λ i → f S i * e i)) (sum S a ra))))))
+
+  local-ideal : ∀ {d} q → Prime (base q) → (S : ValSystem d q) (z : K d) (rN : Regular (elt z)) (e : Fin (n S) → ℕ) →
+    (∀ i → v S (Dc z) (regD z) i ≤ v S (elt z) rN i + e i) →
+    ∀ k → base q ℕ.^ k ∣ denom z * denom z → base q ℕ.^ k ∣ base q ℕ.^ ∑ (λ i → f S i * e i) * ∣ norm (elt z) ∣ᶻ
+  local-ideal {d} q pp S z rN e p k div =
+    ∣-trans (∣⇒∣ᵤ (pw-mono {k} {H ℕ.+ W} k≤)) (P.subst (λ x → x ∣ base q ℕ.^ H * ∣ norm (elt z) ∣ᶻ) (P.sym (NP.^-distribˡ-+-* (base q) H W)) (*-monoʳ-∣ (base q ℕ.^ H) Wdiv))
+    where
+    open Local q
+    instance
+      nzD : NonZero (denom z)
+      nzD = denom-nz z
+      nzDD : NonZero (denom z * denom z)
+      nzDD = NP.m*n≢0 (denom z) (denom z)
+      nzN : NonZero ∣ norm (elt z) ∣ᶻ
+      nzN = nz-reg (elt z) rN
+      nzDc : NonZero ∣ norm (Dc z) ∣ᶻ
+      nzDc = nz-reg (Dc z) (regD z)
+    H W : ℕ
+    H = ∑ {n S} (λ i → f S i * e i)
+    W = w q (elt z) rN
+    k≤D : k ≤ val q (denom z * denom z)
+    k≤D = dvd≤ (+ (denom z * denom z)) k (∣ᵤ⇒∣ div)
+    k≤ : k ≤ H ℕ.+ W
+    k≤ = NP.≤-trans k≤D (NP.≤-trans (NP.≤-reflexive (val-cong {{nzDD}} {{nzDc}} (P.sym (∣norm-D∣ d (denom z)))))
+           (NP.≤-trans (weighted S (elt z) (Dc z) rN (regD z) e p) (NP.≤-reflexive (NP.+-comm W H))))
+    Wdiv : base q ℕ.^ W ∣ ∣ norm (elt z) ∣ᶻ
+    Wdiv = ∣⇒∣ᵤ (≤dvd (norm (elt z)) W NP.≤-refl)
+
+toK : ∀ {d C} {Sys : ∀ q → Prime (base q) → ValSystem d q} {y : FamilyK d} → HeightLeI Sys C y → HeightLeK C y
+toK {Sys = Sys} {y} X = record
+  { H = oneᵠ ; nonzero = λ () ; A = A X
+  ; arch = NP.≤-trans (A≥1 X) (NP.≤-reflexive (P.sym (NP.*-identityʳ _)))
+  ; h = h X
+  ; local = λ q pp k div → P.subst (λ H → base q ℕ.^ k ∣ base q ℕ.^ H * ∣ (+ 1) *ᶻ norm (elt (y q)) ∣ᶻ) (P.sym (h-eq X q pp))
+      (P.subst (λ z → base q ℕ.^ k ∣ base q ℕ.^ ∑ (λ i → f (Sys q pp) i * e X q pp i) * ∣ z ∣ᶻ) (P.sym (ZP.*-identityˡ (norm (elt (y q)))))
+        (local-ideal q pp (Sys q pp) (y q) (regN X q) (e X q pp) (pole X q pp) k (P.subst (base q ℕ.^ k ∣_) (NP.*-identityˡ _) div)))
+  ; bound = bound X }
+
+-- The constant 1 has ideal-wise height at least 1.
+nonneg-of-oneI : ∀ {d C} {Sys : ∀ q → Prime (base q) → ValSystem d q} → HeightLeI Sys C (λ _ → oneᴷ {d}) → 1 ≤ C
+nonneg-of-oneI {d} {C} {Sys} X = nonneg-of-oneK {d} {C} (toK {d} {C} {Sys} {λ _ → oneᴷ {d}} X)
