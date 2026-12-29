@@ -18,6 +18,10 @@ import LinearAlgebra.Factorization
 import LinearAlgebra.HypergraphDimension
 import LinearAlgebra.ImageCount
 import LinearAlgebra.KernelBasis
+import LinearAlgebra.KernelCircuits
+import LinearAlgebra.KernelCircuitsLocal
+import LinearAlgebra.CircuitDecomposition
+import LinearAlgebra.LocalRankPreservation
 import LinearAlgebra.KernelCount
 import LinearAlgebra.KernelDimension
 import LinearAlgebra.RankCertificate
