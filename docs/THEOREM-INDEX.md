@@ -617,6 +617,10 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | [Matrix.MinorExtraction](../src/Matrix/MinorExtraction.agda) | `product-minor-dvd`, `extract-minor`: if q does not divide a minor of L · A it does not divide some minor of A on the same columns (Cauchy–Binet; decidable divisibility, no primality). |  |
 | [Matrix.UnitMinorInverse](../src/Matrix/UnitMinorInverse.agda) | `unit-minor`, `left-inverse`: if every d-minor of A is 0 or a unit and a minor of L · A on columns K is nonzero, the columns K of A have a left inverse (extraction with q = 0, then the coadjugate). |  |
 | [Matrix.IncidenceUnitMinored](../src/Matrix/IncidenceUnitMinored.agda) | `incidence-unit-minored`: every minor (any row and column words) of the oriented incidence matrix mapped into S by a ring homomorphism from ℤ is 0 or a unit. |  |
+| [Matrix.IncidenceUnoriented](../src/Matrix/IncidenceUnoriented.agda) | `unoriented-minors`: with a proper vertex 2-colouring, every minor of the unoriented incidence matrix is 0 or ±1 (via `det-row-scale` and `incidence-minors`); `triangle-det`: the unoriented triangle has determinant 2. |
+| [Matrix.IncidenceForest](../src/Matrix/IncidenceForest.agda) | Leaf elimination: `PeelTo`, `peel` (every graph peels to the empty graph or to a leafless nonempty `Core`), `forest-colouring` (a peeling to the empty graph gives a proper 2-colouring). |
+| [Matrix.IncidenceForestMinors](../src/Matrix/IncidenceForestMinors.agda) | `forest-or-core`, `forest-minors`: forests have unoriented incidence minors 0 or ±1. |
+| [Matrix.IncidenceForestUnitMinored](../src/Matrix/IncidenceForestUnitMinored.agda) | `forest-unit-minored`: unoriented incidence matrices of forests are unit-minored over any ring receiving ℤ. |
 
 ## Linear algebra
 
