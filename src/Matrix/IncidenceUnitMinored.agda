@@ -57,20 +57,26 @@ split J with any? (λ i → any? (λ j → (i <? j) ×? (J i ≟ J j)))
   ... | tri> _ _ j<i = ⊥-elim (none (j , i , j<i , P.sym e))
 
 private
-  image : (src dst : Fin n → Fin m) (J : Word m d) (K : Word n d) → minor (λ i j → f (incidence src dst i j)) J K ≈
-    f (DetZ.det (λ a b → incidence src dst (lookup J a) (lookup K b)))
-  image src dst J K = trans (minor-det (λ i j → f (incidence src dst i j)) J K)
-    (sym (det-hom (λ a b → incidence src dst (lookup J a) (lookup K b))))
+  image : (A : Fin m → Fin n → ℤ) (J : Word m d) (K : Word n d) → minor (λ i j → f (A i j)) J K ≈
+    f (DetZ.det (λ a b → A (lookup J a) (lookup K b)))
+  image A J K = trans (minor-det (λ i j → f (A i j)) J K)
+    (sym (det-hom (λ a b → A (lookup J a) (lookup K b))))
 
   transport : ∀ {x y} → x ≈ y → x ≈ 0# ⊎ Unit x → y ≈ 0# ⊎ Unit y
   transport e (inj₁ z) = inj₁ (trans (sym e) z)
   transport e (inj₂ (u , h)) = inj₂ (u , trans (*-congˡ (sym e)) h)
 
+-- An integer matrix whose minors on injective row sets are 0 or ±1 is unit-minored in S.
+unit-minored-of-small : (A : Fin m → Fin n → ℤ) →
+  (∀ {k} (v : Fin k → Fin m) → Injection v → (e : Fin k → Fin n) →
+    Small (DetZ.det (λ i j → A (v i) (e j)))) →
+  UnitMinored (λ i j → f (A i j))
+unit-minored-of-small A small J K with split (lookup J)
+... | inj₂ inj = transport (sym (image A J K)) (small-image (small (lookup J) inj (lookup K)))
+... | inj₁ (i , j , i<j , e) = inj₁ (repeated-rows (λ r → restrict K (A′ r)) J i<j e)
+  where A′ = λ r c → f (A r c)
+
 -- Every minor of the image of the oriented incidence matrix is 0 or a unit.
 incidence-unit-minored : (src dst : Fin n → Fin m) →
   UnitMinored (λ i j → f (incidence src dst i j))
-incidence-unit-minored src dst J K with split (lookup J)
-... | inj₂ inj = transport (sym (image src dst J K))
-  (small-image (incidence-minors src dst (lookup J) inj (lookup K)))
-... | inj₁ (i , j , i<j , e) = inj₁ (repeated-rows (λ r → restrict K (A′ r)) J i<j e)
-  where A′ = λ r c → f (incidence src dst r c)
+incidence-unit-minored src dst = unit-minored-of-small (incidence src dst) (incidence-minors src dst)
