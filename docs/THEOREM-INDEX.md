@@ -879,3 +879,4 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | Arithmetic.QuadraticValSystems | `ramified-system`, `inert-system` | Valuation systems (one ideal, degree 1 resp. 2) for ramified and inert primes |
 | Arithmetic.QuadraticSplitSystem | `v⁺-mul`, `split-system` | Additivity of v_𝔭 at both primes above a split prime (common precision, congruence-stable valuation) and the two-ideal `ValSystem` |
 | Arithmetic.QuadraticNonMaximal | `φ`, `φ-mul`, `φ-norm`, `pullback` | Norm-preserving embedding ℤ[√(c²e)] → ℤ[√e] and pullback of a `ValSystem`: systems for d = c²e (p² ∣ d) from those of e |
+| Arithmetic.QuadraticTwoAdic | `two-adic-root`, `split-system-2` | 2-adic square root of d ≡ 1 mod 8 as a `Root` (invariant d = ρₖ² − 2^{k+3}sₖ), and the split valuation system at p = 2 |
