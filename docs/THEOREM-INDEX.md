@@ -23,13 +23,6 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | Regular representation: M(a⊙b) = M a · M b, M 1 = I, a ↦ M a linear | `Algebra.FiniteFree.M-mul`, `M-one`, `M-+`, `M-scale` |
 | Tr(a+b) = Tr a + Tr b; N(a⊙b) = N a · N b; N 1 = 1 | `Algebra.FiniteFree.trace-+`, `norm-mul`, `norm-one` |
 | N a invertible ⇒ a is invertible (adjugate formula) | `Algebra.FiniteFree.unit-criterion` |
-| Tr(x·a) = x·Tr a; Tr(r·1) = n·r | `Algebra.FreeAlgebraTrace.trace-scale`, `trace-scalar` |
-| N(r·1) = rⁿ | `Algebra.FreeAlgebraNorm.norm-scalar` |
-| Coordinate vectors of a table form a commutative ring; a commutative unital algebra structure on Rⁿ linear in its first argument comes from a table | `Algebra.FreeAlgebraNormProduct.algebraRing`, `Product.table` |
-| Change of basis with P Q = I = Q P: M′ a = Q·M(P a)·P, N′ a = N(P a), Tr′ a = Tr(P a) | `Algebra.FreeAlgebraNormBasis.M-change`, `norm-change`, `trace-change` |
-| det of the block matrix (φ(Nᵢⱼ)) = det φ(det N) for a homomorphism φ : S → Matₙ(T) of commutative rings (Silvester, Theorem 1) | `Algebra.FreeAlgebraNormBlock.det-blocks` |
-| Tower A/B/R: product-basis table, N_{A/R} = N_{B/R} ∘ N_{A/B}, Tr_{A/R} = Tr_{B/R} ∘ Tr_{A/B} | `Algebra.FreeAlgebraNormTower.tower`, `norm-tower`, `trace-tower` |
-| χ_a = det(X·I − M a): χ_a(r) = N(r·1 − a), independent of the basis | `Algebra.FreeAlgebraNormCharpoly.charpoly-eval`, `charpoly-change` |
 | det of a 2 × 2 matrix | `Matrix.Determinant.Two.det-2` |
 | Quadratic algebra θ² = Aθ + B: Tr(u+vθ) = 2u + Av, N = u² + Auv − Bv², z·z̄ = N, N z̄ = N z, disc = A² + 4B | `Algebra.QuadraticAlgebra.trace-quad`, `norm-quad`, `conj-product₀`, `conj-product₁`, `norm-conj`, `disc-quad` |
 | Coprime a, b with a·b = cⁿ⁺¹ ⇒ a = dⁿ⁺¹·η, η a unit (gcd argument, no unique factorization) | `Algebra.CoprimePower.coprime-power` |
@@ -916,3 +909,7 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | `Matrix.IncidenceForestCycle` | `core⇒loop⊎cycle`: a nonempty `Core` (no leaf edge) contains an alive loop or a closed non-backtracking walk (`Cycle`); dart successor + pigeonhole on `Fin (n * 2)`, constructive (Diestel, Graph Theory, §1.5) |  |
 | `NumberTheory.DivisorMobius` | `divisorSum-injective`: Σ_{d∣n} a(d) = Σ_{d∣n} b(d) for all n ≥ 1 ⇒ a = b on n ≥ 1; `recover-correct`: if N(n) = Σ_{d∣n} d·B(d), the recursion B(n) = (N(n) ∸ Σ_{d∣n,d<n} d·B(d))/n returns B (recursive Möbius inversion; closed μ-form not stated) | Hardy–Wright Thm 266; Stanley EC1 Prop. 3.7.1 |
 | `NumberTheory.FrobeniusSet` | for a permutation σ of Fin m: `fixed⇒deg∣`, `deg∣⇒fixed`: σⁿx = x ⇔ deg x ∣ n; `rep-unique`; `exact-count` #(deg = n) = n·B n; `fixed-count` N n = Σ_{d∣n} d·B d; `recover-orbits` B n = `recover N n`; `primitive-divisible` | Lidl–Niederreiter Thm 3.25 proof |
+| `NumberTheory.ExtensionPoints` | a decidable subset S of Fin Q stable under a bijection φ is enumerated as Fin (`size p`) (`to-from`, `from-to`, `sum-to`); `Stable.σ` is φ on S as a `Permutation`; `Stable.count≡N`, `Stable.count-divisors`: #{x ∈ S, φⁿx = x} = Σ_{d∣n} d·B d; `Stable.orbits-recover` | Lidl–Niederreiter Thm 3.25 proof |
+| `LinearAlgebra.FiniteFieldTower` | `Tower f e I`: for a field on Fin q and a supplied irreducible f of degree n = e + 1, F_q[X]/(f) on Fin (qⁿ) (`enumerate`, `isField`); `frobenius-qⁿ`: x^(qⁿ) = x; `frob-permutation`: x ↦ x^q with inverse x ↦ x^(q^e); `embed` injective ring map with `embed-fixed` | Lidl–Niederreiter Thm 1.86, Lemma 2.3; Mathlib `GaloisField`, `FiniteField.pow_card_pow` |
+| `LinearAlgebra.FiniteFieldTowerPowers` | `pow-pow`: (x^a)^b = x^(a·b); `pow-hom`: multiplicative maps preserving 1 commute with powers | stdlib `^-assocʳ` |
+| `LinearAlgebra.FiniteFieldTowerPoints` | for a field on Fin Q with bijective frob = x ↦ x^k: `Roots.count-divisors` and `Curve.count-divisors`: roots of a frob-equivariant g, and points (x, y) of a frob-equivariant F(x, y) = 0, fixed by frob^r number Σ_{d∣r} d·B_d (B_d: closed points of degree d) | Lidl–Niederreiter Thm 3.25; Schmidt, *Equations over Finite Fields*, Ch. II |
