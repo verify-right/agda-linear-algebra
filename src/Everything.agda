@@ -164,6 +164,7 @@ import Matrix.KroneckerMonoidal
 import Matrix.Commutation
 import Matrix.TracePairing
 import Matrix.TraceSquareBound
+import Algebra.GraeffeGrowth
 import Matrix.KroneckerVec
 import Matrix.VecSystem
 import Ring.IntegerSolver
