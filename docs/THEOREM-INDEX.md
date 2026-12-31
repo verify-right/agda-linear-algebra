@@ -33,6 +33,8 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | det(x·I − φ∘C) is monic of degree n in x, for C ∈ Matₙ(R) and φ : R → B | `Algebra.IntegralPolynomial.det-monic` |
 | Determinant trick: z stabilises a finitely generated R-span containing 1 ⇒ z integral over R | `Algebra.IntegralElement.determinant-trick`, `Algebra.IntegralClosure.stable-integral` |
 | Integral elements are closed under +, ·, −; φ(r) is integral; integrality is transitive | `Algebra.IntegralClosure.integral-+`, `integral-*`, `integral-neg`, `integral-φ`, `integral-trans` |
+| Kronecker: a monic g ∈ B[X] dividing fᵉ, f ∈ R[X] monic, has coefficients integral over R | `Algebra.KroneckerIntegral.kronecker` |
+| F(N) = 0 ⇒ χ_N ∣ Fⁿ; a matrix root of a monic f ∈ R[X] has integral charpoly coefficients, det and trace | `Algebra.NormIntegralCharpoly.divides-power`, `Algebra.NormIntegral.charpoly-integral`, `det-integral`, `trace-integral` |
 | CRT for pairwise comaximal ideals: x ≡ rᵢ mod Iᵢ for all i; I ∩ J ⊆ IJ for comaximal I, J | `Algebra.IdealCRT.crt`, `intersection⊆product` |
 | Iⁱ·Iʲ ⊆ Iⁱ⁺ʲ; v_π(N(ab)) = v_π(N a) + v_π(N b) | `Algebra.LocalValuation.pow-mul`, `norm-valuation` |
 | det of a 2 × 2 matrix | `Matrix.Determinant.Two.det-2` |
@@ -570,6 +572,11 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | [`Algebra.IntegralPolynomial`](../src/Algebra/IntegralPolynomial.agda) | `Pol k y`: y = Σ_{i<k} φ(cᵢ)xⁱ; closure under +, ·, φ(r), x; `pol-mul` (degrees add); `det-pol`; `det-monic : Monic n (det (shift C))`, by Laplace expansion. | Lang, *Algebra*, Ch. XIV §3; Mathlib `Matrix.charpoly_monic` |
 | [`Algebra.IntegralElement`](../src/Algebra/IntegralElement.agda) | `Integral z`, `Span m`, `Stable m z`; `determinant-trick : Stable m z → 1# ≈ Σ bⱼ mⱼ → Integral z`, via the adjugate and `det-monic`. | Atiyah–Macdonald, Prop. 2.4, 5.1 |
 | [`Algebra.IntegralClosure`](../src/Algebra/IntegralClosure.agda) | `adjoin` (span of mₖzʲ for a root z with stabilising coefficients), `gather`, `integral-+`, `integral-*`, `integral-neg`, `integral-φ`, `integral-resp`, `integral-trans : Root c z → (∀ i → Integral (c i)) → Integral z`. | Atiyah–Macdonald, Cor. 5.2–5.4; Mathlib `IsIntegral.add`, `isIntegral_trans` |
+| [`Algebra.MonicQuotientRing`](../src/Algebra/MonicQuotientRing.agda) | B[x]/(g) for monic g of degree ≥ 1: `ι-hom`, `ι-injective`, `eval-x`, `root`, `root-of-multiple`. | Lang, Algebra V §1 Prop. 1.4; Mathlib `AdjoinRoot` |
+| [`Algebra.KroneckerIntegral`](../src/Algebra/KroneckerIntegral.agda) | `Synthetic.division` (g = g(r) + (X − r)·quot), `Descend.descend`, `kronecker`. | Lombardi–Quitté III §3; Mathlib `Polynomial.isIntegral_coeff_of_dvd` |
+| [`Algebra.NormIntegralCharpoly`](../src/Algebra/NormIntegralCharpoly.agda) | `Horner.shift-horner` (F(W+D) = F(W) + D·Q for commuting W, D), `horner-hom`, `divides-power` (F(N) = 0 ⇒ F(x)ⁿ = q·det(x·I − N)). | TauCeti `Matrix.isIntegral_charpoly_coeff` |
+| [`Algebra.TraceIntegralCharpoly`](../src/Algebra/TraceIntegralCharpoly.agda) | `det-pol-row`, `det-trace` (det(x·I − C) = x^{n+1} − (tr C)xⁿ + lower terms). | Mathlib `Matrix.trace_eq_neg_charpoly_coeff` |
+| [`Algebra.NormIntegral`](../src/Algebra/NormIntegral.agda) | `χ-monic`, `charpoly-integral`, `det-integral`, `trace-integral`. | Mathlib `Algebra.isIntegral_norm`, `Algebra.isIntegral_trace` |
 | [`Algebra.IdealCRT`](../src/Algebra/IdealCRT.agda) | Pairwise comaximal ideals: `basis` eᵢ ≡ 1 mod Iᵢ, eᵢ ∈ Iⱼ (j ≠ i); `crt : crt-solution r ≡ r k mod I k`; `intersection⊆product`. | Atiyah–Macdonald, Prop. 1.10; Mathlib `Ideal.quotientInfRingEquivPiQuotient` |
 | [`Algebra.RationalAMGM`](../src/Algebra/RationalAMGM.agda), [`Matrix.DeterminantBound`](../src/Matrix/DeterminantBound.agda), [`Matrix.FrobeniusTriangle`](../src/Matrix/FrobeniusTriangle.agda) | `amgm-ℚ : s^s·∏x ≤ (∑x)^s` for xᵢ ≥ 0 over ℚ; `det-bound : s^s·det(A)² ≤ (frob A)^s`; `frob-triangle` (no square roots); `det-bound-sum`, `det-bound-diff : s^s·det(M)² ≤ ((a+b)²)^s` for M = P ± Q with `frob P ≤ a²`, `frob Q ≤ b²`, a, b > 0. Step 4 of OpenAI, *Arithmetic tensor geometry*, Theorem 2.1; no SVD. |  |
 
