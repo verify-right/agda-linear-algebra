@@ -110,8 +110,10 @@ module _ {n : ℕ} (N : MB.Matrix n n) where
 
   private
     mon = IP.det-monic N
-    c : Vec B.Carrier n
-    c = tabulate (proj₁ mon)
+
+  -- The lower coefficients of χ_N.
+  c : Vec B.Carrier n
+  c = tabulate (proj₁ mon)
 
   χ-monic : χ ≈ₚ monic c
   χ-monic = begin
