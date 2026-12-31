@@ -687,3 +687,6 @@ import Algebra.IntegralElement
 import Algebra.IntegralClosure
 import Algebra.IdealCRT
 import Algebra.LocalValuation
+import LinearAlgebra.WeakPopov.Lead
+import LinearAlgebra.WeakPopov.PredictableDegree
+import LinearAlgebra.WeakPopov

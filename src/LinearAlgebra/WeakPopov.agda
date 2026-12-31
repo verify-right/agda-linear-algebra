@@ -36,9 +36,9 @@ open import Algebra.Polynomial.Degree isField _≟_
 open import LinearAlgebra.WeakPopov.PredictableDegree isField _≟_ inverse w s public
 open import Algebra.Bundles using (CommutativeRing)
 open CommutativeRing Ring using (_+_; _*_; -_; +-identityˡ; -‿inverseʳ)
-open import Matrix.Base (CommutativeRing.semiring polyRing) using (Matrix; _≋_)
+open import Matrix.Base (CommutativeRing.semiring polyRing) using (Matrix; _≋_; I; sum; sum-cong-≋; sum-zero)
 open import Matrix.Block polyRing using (Block; block; _≈ᴮ_; rows; pick; pick-p; pick-q; pick-other)
-open import Matrix.Equivalence polyRing using (Pair; block-row; RowOp; RowEquivalent; row-refl; row-step; row-trans)
+open import Matrix.Equivalence polyRing using (Pair; block-row; RowOp; Invertible; RowEquivalent; RowSpan; span-to; span-from; row-refl; row-step; row-trans)
 open import Ring.IntegerSolver polyRing using (solve; _:=_; _:+_; _:*_; :-_; con)
 open import Data.Integer.Base using (+_)
 open import Data.Nat.Base as ℕ using (zero; suc; _∸_; _≤_; _<_; s≤s; z≤n)
@@ -321,3 +321,79 @@ private
 
 weak-popov : ∀ {m} (B : Rows m) → Reduced B
 weak-popov B = reduce B (<-wellFounded (measure B))
+
+------------------------------------------------------------------------
+-- The bounded part of the row module of independent rows.
+
+private
+  identity-diagonal : ∀ {m} (i : Fin m) → I i i ≈ₚ const 1#
+  identity-diagonal zero = ≈-refl
+  identity-diagonal (suc i) = identity-diagonal i
+
+  difference-sum : ∀ {m} (a b c : Fin m → Poly) →
+    sum (λ i → (a i +ₚ (-ₚ b i)) *ₚ c i) ≈ₚ sum (λ i → a i *ₚ c i) +ₚ (-ₚ sum (λ i → b i *ₚ c i))
+  difference-sum {zero} a b c = ≈-refl
+  difference-sum {suc m} a b c = ≈-trans (+-cong ≈-refl (difference-sum (a ∘ suc) (b ∘ suc) (c ∘ suc)))
+    (solve 5 (λ x y z u v → (x :+ (:- y)) :* z :+ (u :+ (:- v)) := (x :* z :+ u) :+ (:- (y :* z :+ v)))
+      (CommutativeRing.refl polyRing) (a zero) (b zero) (c zero) _ _)
+
+Independent : ∀ {m} → Rows m → Set
+Independent B = ∀ a → ZeroRow (combine a B) → ∀ i → Zero (a i)
+
+bounded-cong : ∀ {t u v} → u ≈ʳ v → Bounded t u → Bounded t v
+bounded-cong eq b j e nz = b j e λ z → nz (trans (sym (at (eq j) e)) z)
+
+module Dimension (1≢0 : 1# ≢ 0#) {m} (B : Rows m) (independent-rows : Independent B) (t : ℕ) where
+  open Reduced (weak-popov B) public
+  private
+    U = RowEquivalent.U equivalent
+    certificate = RowEquivalent.row-certificate equivalent
+    U-invertible = RowEquivalent.U-invertible equivalent
+    V = Invertible.inverse U-invertible
+
+  -- No row of the reduced form vanishes: the rows of U are not zero.
+  private
+    nonzero : ∀ i → ¬ ZeroRow (form i)
+    nonzero i z = 1≢0 (at one-zero 0)
+      where
+      row-zero : ∀ l → Zero (U i l)
+      row-zero = independent-rows (U i) λ j → ≈-trans (certificate i j) (z j)
+      one-zero : const 1# ≈ₚ []
+      one-zero = ≈-trans (≈-sym (identity-diagonal i))
+        (≈-trans (≈-sym (Invertible.right U-invertible i i))
+        (≈-trans (sum-cong-≋ {m} (λ l → zero-* (V l i) (row-zero l))) (sum-zero m)))
+
+  private
+    leading-data : ∀ i → Σ (Fin n) λ j → Σ ℕ λ e → Lead (form i) j e
+    leading-data i = go (row-view (form i))
+      where
+      go : RowView (form i) → Σ (Fin n) λ j → Σ ℕ λ e → Lead (form i) j e
+      go (zero-row z) = ⊥-elim (nonzero i z)
+      go (lead j e L) = j , e , L
+
+  open Basis form popov (λ i → proj₁ (leading-data i)) (λ i → proj₁ (proj₂ (leading-data i)))
+    (λ i → proj₂ (proj₂ (leading-data i))) t public
+
+  -- The elements of the row module of B of shifted degree at most t are the
+  -- combinations Σ (encode c i)·form i, each for one c.
+  sound : ∀ c → RowSpan B (combine (encode c) form) × Bounded t (combine (encode c) form)
+  sound c = span-from equivalent (encode c , λ j → ≈-refl) , encode-bounded c
+
+  complete : ∀ v → RowSpan B v → Bounded t v → ∃ λ c → combine (encode c) form ≈ʳ v
+  complete v span bounded = c , λ j → ≈-trans (sum-cong-≋ {m} (λ i → *-cong (same i) ≈-refl)) (eq j)
+    where
+    reduced-span = span-to equivalent span
+    a = proj₁ reduced-span
+    eq = proj₂ reduced-span
+    found = encode-surjective a (bounded-cong (λ j → ≈-sym (eq j)) bounded)
+    c = proj₁ found
+    same = proj₂ found
+
+  unique : ∀ c c′ → combine (encode c) form ≈ʳ combine (encode c′) form → ∀ i → encode c i ≈ₚ encode c′ i
+  unique c c′ eq i = sub-zero _ _ (independent difference zero-difference i)
+    where
+    difference : Fin m → Poly
+    difference i = encode c i +ₚ (-ₚ encode c′ i)
+    zero-difference : ZeroRow (combine difference form)
+    zero-difference j = ≈-trans (difference-sum (encode c) (encode c′) (λ i → form i j))
+      (≈-trans (+-cong (eq j) ≈-refl) (sub-self (combine (encode c′) form j)))
