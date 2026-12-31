@@ -23,6 +23,18 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | Regular representation: M(a⊙b) = M a · M b, M 1 = I, a ↦ M a linear | `Algebra.FiniteFree.M-mul`, `M-one`, `M-+`, `M-scale` |
 | Tr(a+b) = Tr a + Tr b; N(a⊙b) = N a · N b; N 1 = 1 | `Algebra.FiniteFree.trace-+`, `norm-mul`, `norm-one` |
 | N a invertible ⇒ a is invertible (adjugate formula) | `Algebra.FiniteFree.unit-criterion` |
+| Tr(x·a) = x·Tr a; Tr(r·1) = n·r | `Algebra.FreeAlgebraTrace.trace-scale`, `trace-scalar` |
+| N(r·1) = rⁿ | `Algebra.FreeAlgebraNorm.norm-scalar` |
+| Coordinate vectors of a table form a commutative ring; a commutative unital algebra structure on Rⁿ linear in its first argument comes from a table | `Algebra.FreeAlgebraNormProduct.algebraRing`, `Product.table` |
+| Change of basis with P Q = I = Q P: M′ a = Q·M(P a)·P, N′ a = N(P a), Tr′ a = Tr(P a) | `Algebra.FreeAlgebraNormBasis.M-change`, `norm-change`, `trace-change` |
+| det of the block matrix (φ(Nᵢⱼ)) = det φ(det N) for a homomorphism φ : S → Matₙ(T) of commutative rings (Silvester, Theorem 1) | `Algebra.FreeAlgebraNormBlock.det-blocks` |
+| Tower A/B/R: product-basis table, N_{A/R} = N_{B/R} ∘ N_{A/B}, Tr_{A/R} = Tr_{B/R} ∘ Tr_{A/B} | `Algebra.FreeAlgebraNormTower.tower`, `norm-tower`, `trace-tower` |
+| χ_a = det(X·I − M a): χ_a(r) = N(r·1 − a), independent of the basis | `Algebra.FreeAlgebraNormCharpoly.charpoly-eval`, `charpoly-change` |
+| det(x·I − φ∘C) is monic of degree n in x, for C ∈ Matₙ(R) and φ : R → B | `Algebra.IntegralPolynomial.det-monic` |
+| Determinant trick: z stabilises a finitely generated R-span containing 1 ⇒ z integral over R | `Algebra.IntegralElement.determinant-trick`, `Algebra.IntegralClosure.stable-integral` |
+| Integral elements are closed under +, ·, −; φ(r) is integral; integrality is transitive | `Algebra.IntegralClosure.integral-+`, `integral-*`, `integral-neg`, `integral-φ`, `integral-trans` |
+| CRT for pairwise comaximal ideals: x ≡ rᵢ mod Iᵢ for all i; I ∩ J ⊆ IJ for comaximal I, J | `Algebra.IdealCRT.crt`, `intersection⊆product` |
+| Iⁱ·Iʲ ⊆ Iⁱ⁺ʲ; v_π(N(ab)) = v_π(N a) + v_π(N b) | `Algebra.LocalValuation.pow-mul`, `norm-valuation` |
 | det of a 2 × 2 matrix | `Matrix.Determinant.Two.det-2` |
 | Quadratic algebra θ² = Aθ + B: Tr(u+vθ) = 2u + Av, N = u² + Auv − Bv², z·z̄ = N, N z̄ = N z, disc = A² + 4B | `Algebra.QuadraticAlgebra.trace-quad`, `norm-quad`, `conj-product₀`, `conj-product₁`, `norm-conj`, `disc-quad` |
 | Coprime a, b with a·b = cⁿ⁺¹ ⇒ a = dⁿ⁺¹·η, η a unit (gcd argument, no unique factorization) | `Algebra.CoprimePower.coprime-power` |
@@ -541,6 +553,10 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 
 | Module | Result | Origin |
 |---|---|---|
+| [`Algebra.IntegralPolynomial`](../src/Algebra/IntegralPolynomial.agda) | `Pol k y`: y = Σ_{i<k} φ(cᵢ)xⁱ; closure under +, ·, φ(r), x; `pol-mul` (degrees add); `det-pol`; `det-monic : Monic n (det (shift C))`, by Laplace expansion. | Lang, *Algebra*, Ch. XIV §3; Mathlib `Matrix.charpoly_monic` |
+| [`Algebra.IntegralElement`](../src/Algebra/IntegralElement.agda) | `Integral z`, `Span m`, `Stable m z`; `determinant-trick : Stable m z → 1# ≈ Σ bⱼ mⱼ → Integral z`, via the adjugate and `det-monic`. | Atiyah–Macdonald, Prop. 2.4, 5.1 |
+| [`Algebra.IntegralClosure`](../src/Algebra/IntegralClosure.agda) | `adjoin` (span of mₖzʲ for a root z with stabilising coefficients), `gather`, `integral-+`, `integral-*`, `integral-neg`, `integral-φ`, `integral-resp`, `integral-trans : Root c z → (∀ i → Integral (c i)) → Integral z`. | Atiyah–Macdonald, Cor. 5.2–5.4; Mathlib `IsIntegral.add`, `isIntegral_trans` |
+| [`Algebra.IdealCRT`](../src/Algebra/IdealCRT.agda) | Pairwise comaximal ideals: `basis` eᵢ ≡ 1 mod Iᵢ, eᵢ ∈ Iⱼ (j ≠ i); `crt : crt-solution r ≡ r k mod I k`; `intersection⊆product`. | Atiyah–Macdonald, Prop. 1.10; Mathlib `Ideal.quotientInfRingEquivPiQuotient` |
 | [`Algebra.RationalAMGM`](../src/Algebra/RationalAMGM.agda), [`Matrix.DeterminantBound`](../src/Matrix/DeterminantBound.agda), [`Matrix.FrobeniusTriangle`](../src/Matrix/FrobeniusTriangle.agda) | `amgm-ℚ : s^s·∏x ≤ (∑x)^s` for xᵢ ≥ 0 over ℚ; `det-bound : s^s·det(A)² ≤ (frob A)^s`; `frob-triangle` (no square roots); `det-bound-sum`, `det-bound-diff : s^s·det(M)² ≤ ((a+b)²)^s` for M = P ± Q with `frob P ≤ a²`, `frob Q ≤ b²`, a, b > 0. Step 4 of OpenAI, *Arithmetic tensor geometry*, Theorem 2.1; no SVD. |  |
 
 ## Inequalities
@@ -579,6 +595,7 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 
 | Module | Result | Origin |
 |---|---|---|
+| [`Algebra.LocalValuation`](../src/Algebra/LocalValuation.agda) | `pow-mul : Pow I i x → Pow I j y → Pow I (i + j) (x * y)`; `pow-suc⊆ : Pow I (suc j) x → Pow I j x`; `valuation-resp`; `norm-nonzero`, `norm-valuation`: v(N(a ⊙ b)) = v(N a) + v(N b) for a finite free algebra over a domain with a uniformizer. | Serre, *Local Fields*, Ch. I §1 |
 | [`Arithmetic.CRTBudget`](../src/Arithmetic/CRTBudget.agda) | CRT reconstruction as a resource certificate: `prod`, `recon`, `term-bound`, `recon-bound` (the computed sum is bounded by k·B²·M), `canonical-bound` (the answer is a residue modulo M), `budget-gap` (the explicit factor k·B² between the two). Sizes only; correctness of CRT is [`Algebra.LinearCRT`](https://github.com/verify-right/agda-module-theory/blob/develop/src/Algebra/LinearCRT.agda). |  |
 | [`Arithmetic.MinorExponent`](../src/Arithmetic/MinorExponent.agda) | `minor-exponent-∣`: for `j ≤ R`, `2^(c·(s∸R)) ∣ 2^(c·(s∸j))·x`; `minor-exponent-sum-∣`, the same for a sum of such terms with one shift `j i ≤ R` and multiplier `x i` per index. Instances of `Matrix.DivisibilityBudget`'s `^-∣` and `∣-sum` over ℤ, with `c` taken directly (a caller instantiates `c := q + b`). | [OpenAI, *Arithmetic tensor geometry* (AI paper)](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf) |
 
@@ -909,7 +926,3 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | `Matrix.IncidenceForestCycle` | `core⇒loop⊎cycle`: a nonempty `Core` (no leaf edge) contains an alive loop or a closed non-backtracking walk (`Cycle`); dart successor + pigeonhole on `Fin (n * 2)`, constructive (Diestel, Graph Theory, §1.5) |  |
 | `NumberTheory.DivisorMobius` | `divisorSum-injective`: Σ_{d∣n} a(d) = Σ_{d∣n} b(d) for all n ≥ 1 ⇒ a = b on n ≥ 1; `recover-correct`: if N(n) = Σ_{d∣n} d·B(d), the recursion B(n) = (N(n) ∸ Σ_{d∣n,d<n} d·B(d))/n returns B (recursive Möbius inversion; closed μ-form not stated) | Hardy–Wright Thm 266; Stanley EC1 Prop. 3.7.1 |
 | `NumberTheory.FrobeniusSet` | for a permutation σ of Fin m: `fixed⇒deg∣`, `deg∣⇒fixed`: σⁿx = x ⇔ deg x ∣ n; `rep-unique`; `exact-count` #(deg = n) = n·B n; `fixed-count` N n = Σ_{d∣n} d·B d; `recover-orbits` B n = `recover N n`; `primitive-divisible` | Lidl–Niederreiter Thm 3.25 proof |
-| `NumberTheory.ExtensionPoints` | a decidable subset S of Fin Q stable under a bijection φ is enumerated as Fin (`size p`) (`to-from`, `from-to`, `sum-to`); `Stable.σ` is φ on S as a `Permutation`; `Stable.count≡N`, `Stable.count-divisors`: #{x ∈ S, φⁿx = x} = Σ_{d∣n} d·B d; `Stable.orbits-recover` | Lidl–Niederreiter Thm 3.25 proof |
-| `LinearAlgebra.FiniteFieldTower` | `Tower f e I`: for a field on Fin q and a supplied irreducible f of degree n = e + 1, F_q[X]/(f) on Fin (qⁿ) (`enumerate`, `isField`); `frobenius-qⁿ`: x^(qⁿ) = x; `frob-permutation`: x ↦ x^q with inverse x ↦ x^(q^e); `embed` injective ring map with `embed-fixed` | Lidl–Niederreiter Thm 1.86, Lemma 2.3; Mathlib `GaloisField`, `FiniteField.pow_card_pow` |
-| `LinearAlgebra.FiniteFieldTowerPowers` | `pow-pow`: (x^a)^b = x^(a·b); `pow-hom`: multiplicative maps preserving 1 commute with powers | stdlib `^-assocʳ` |
-| `LinearAlgebra.FiniteFieldTowerPoints` | for a field on Fin Q with bijective frob = x ↦ x^k: `Roots.count-divisors` and `Curve.count-divisors`: roots of a frob-equivariant g, and points (x, y) of a frob-equivariant F(x, y) = 0, fixed by frob^r number Σ_{d∣r} d·B_d (B_d: closed points of degree d) | Lidl–Niederreiter Thm 3.25; Schmidt, *Equations over Finite Fields*, Ch. II |
