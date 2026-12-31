@@ -693,3 +693,4 @@ import LinearAlgebra.WeakPopov.Lead
 import LinearAlgebra.WeakPopov.PredictableDegree
 import LinearAlgebra.WeakPopov
 import LinearAlgebra.PolynomialLatticeIndex
+import Matrix.DeterminantTopCoefficient
