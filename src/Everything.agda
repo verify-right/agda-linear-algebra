@@ -262,6 +262,9 @@ import LinearAlgebra.PrimeCharacteristic
 import LinearAlgebra.FrobeniusAdditive
 import LinearAlgebra.FrobeniusTrace
 import LinearAlgebra.TraceSurjective
+import LinearAlgebra.AdditiveKernelImage
+import LinearAlgebra.FiniteFieldSubfieldSize
+import LinearAlgebra.FiniteFieldSubfieldSizeTower
 import LinearAlgebra.ArtinSchreier
 import LinearAlgebra.ArtinSchreierMatrix
 import LinearAlgebra.ArtinSchreierF4
