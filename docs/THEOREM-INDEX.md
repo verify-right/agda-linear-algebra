@@ -622,6 +622,9 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | [Matrix.IncidenceForest](../src/Matrix/IncidenceForest.agda) | Leaf elimination: `PeelTo`, `peel` (every graph peels to the empty graph or to a leafless nonempty `Core`), `forest-colouring` (a peeling to the empty graph gives a proper 2-colouring). |
 | [Matrix.IncidenceForestMinors](../src/Matrix/IncidenceForestMinors.agda) | `forest-or-core`, `forest-minors`: forests have unoriented incidence minors 0 or ±1. |
 | [Matrix.IncidenceForestUnitMinored](../src/Matrix/IncidenceForestUnitMinored.agda) | `forest-unit-minored`: unoriented incidence matrices of forests are unit-minored over any ring receiving ℤ. |
+| [`Matrix.SymmetricForm`](../src/Matrix/SymmetricForm.agda) | Symmetric rational bilinear form B, Q x = B x x. `psd-radical`: Q ≥ 0 and Q x = 0 imply B x y = 0; `psd-cauchy-schwarz`: Q ≥ 0 implies (B x y)² ≤ Q x · Q y; `reverse-cauchy-schwarz`: Q ≤ 0 on ker u and Q x > 0 imply Q x · Q y ≤ (B x y)². No basis, eigenvalues or nondegeneracy. | Horn, Johnson, *Matrix Analysis*, §5.1 |
+| [`Matrix.DiagonalForm`](../src/Matrix/DiagonalForm.agda) | `diagonal-bil`: G = L·diag(d)·Lᵀ implies xᵀGy = Σⱼ dⱼ (xᵀL)ⱼ (yᵀL)ⱼ; `one-positive-reverse`: if at most one dⱼ is positive and xᵀGx > 0 then (xᵀGx)(yᵀGy) ≤ (xᵀGy)². |  |
+| [`Matrix.LDLDecision`](../src/Matrix/LDLDecision.agda), [`Matrix.LDLDecisionExample`](../src/Matrix/LDLDecisionExample.agda) | `decide`: a rational symmetric G is L·diag(d)·Lᵀ with d ≥ 0, or has x with xᵀGx < 0; `psd-factorize`: xᵀGx ≥ 0 for all x implies the factorisation. | Golub, Van Loan, *Matrix Computations*, §4.1–4.2 |
 
 ## Linear algebra
 

@@ -571,6 +571,10 @@ import Matrix.IncidenceMinors
 import Matrix.IntegerBounds
 import Matrix.IntegerCramer
 import Matrix.IntegerHadamard
+import Matrix.DiagonalForm
+import Matrix.LDLDecision
+import Matrix.LDLDecisionExample
+import Matrix.SymmetricForm
 import Matrix.KernelRetention
 import Matrix.KroneckerDeterminantPower
 import Matrix.KroneckerDeterminantPowerExample
