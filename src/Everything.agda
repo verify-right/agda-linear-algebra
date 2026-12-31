@@ -647,3 +647,10 @@ import Presentation.SignedDuality
 import Presentation.SignedDualityExample
 import Presentation.SignedParallel
 import Presentation.TensorIntersection
+import Algebra.FreeAlgebraTrace
+import Algebra.FreeAlgebraNorm
+import Algebra.FreeAlgebraNormProduct
+import Algebra.FreeAlgebraNormBasis
+import Algebra.FreeAlgebraNormBlock
+import Algebra.FreeAlgebraNormTower
+import Algebra.FreeAlgebraNormCharpoly
