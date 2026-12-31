@@ -651,3 +651,4 @@ import Algebra.FreeAlgebraNormProduct
 import Algebra.FreeAlgebraNormBasis
 import Algebra.FreeAlgebraNormBlock
 import Algebra.FreeAlgebraNormTower
+import Algebra.FreeAlgebraNormCharpoly
