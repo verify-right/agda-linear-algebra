@@ -51,6 +51,14 @@ import Matrix.IdentityBlocks
 import Fin.SigmaSum
 import Matrix.Addition
 import Matrix.Negation
+import Matrix.OrderedInertia
+import Matrix.OrderedInertiaExample
+import Matrix.OrderedInertiaSubspace
+import Matrix.OrderedSignedLDL
+import Matrix.OrderedSignedLDLDecision
+import Matrix.OrderedSymmetricForm
+import Matrix.OrderedSymmetricFormDiagonal
+import Matrix.OrderedSymmetricFormRational
 import Matrix.QuotientRelation
 import Matrix.QuotientDiagonal
 import Matrix.QuotientRectangular
