@@ -37,6 +37,10 @@ See `docs/THEOREM-INDEX.md` for every module.
 | `Integer.Hermite`, `Arithmetic.SmithProduct`, `Arithmetic.SmithPAdic` | Hermite normal form; Smith determinants of products divide; invariant factors prime by prime |
 | `Presentation.*` | finite presentations of modules by matrices: composition, parallel sums, duality |
 
+| `Matrix.SymmetricForm`, `Matrix.DiagonalForm` | Cauchy–Schwarz for positive semidefinite forms; reverse Cauchy–Schwarz when the form is nonpositive on a hyperplane |
+| `Matrix.LDLDecision` | every rational symmetric matrix has G = L·diag(d)·Lᵀ with d ≥ 0, or an explicit x with xᵀGx < 0 |
+| `Matrix.SignedLDL`, `Matrix.SignedLDLInertia` | signed congruence diagonalization with explicit inverse; Sylvester's law of inertia over ℚ |
+
 `Everything.agda` imports all modules.
 
 ## Origins
