@@ -127,8 +127,10 @@ module TowerExtension (f : List (Fin q)) (e : ℕ) (I : Irreducible f e) where
     F-ring K-ring : CommutativeRing _ _
     F-ring = record { isCommutativeRing = isFieldF }
     K-ring = record { isCommutativeRing = isField }
-    multF = mult (CommutativeRing.semiring F-ring)
-    multK = mult (CommutativeRing.semiring K-ring)
+
+  -- m · a = a + ⋯ + a in F_q and in F_{qⁿ}.
+  multF = mult (CommutativeRing.semiring F-ring)
+  multK = mult (CommutativeRing.semiring K-ring)
 
   embed-mult : ∀ m a → embed (multF m a) ≡ multK m (embed a)
   embed-mult zero    a = embed-zero
