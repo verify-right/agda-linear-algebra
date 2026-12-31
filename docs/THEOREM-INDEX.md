@@ -65,6 +65,11 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | Companion matrix of a monic f annihilates f over any commutative ring, without Cayley–Hamilton | `Matrix.Companion.companion-annihilates`, `H-comm`, `C-left`, `C-right` |
 | Hankel matrices of u·Aᵏ·v have rank ≤ n over a finite field | `Matrix.HankelRank.hankel-factors`, `hankel-rank` |
 | Resultant with a monic f as norm in R[X]/(f): Res(f,p) = det p(C_f) is multiplicative, 1 ↦ 1 and invariant under p ↦ p + h·f | `Matrix.Resultant.res-mul`, `res-one`, `res-reduce`, `ev-monic` |
+| 1, X, …, X^m is a basis of R[X]/(f); p(C) holds the coordinates of the multiples of p | `Matrix.ResultantBridge.coord-short`, `column`, `reduction`, `coord-zero` |
+| Over a discrete field, Res(f,p) = 0 exactly when f and p have a common divisor of positive degree | `Matrix.ResultantBridgeCriterion.res≡0⇒common`, `common⇒res≡0`, `coprime⇒res≢0`, `res≢0⇒coprime` |
+| Res(f₁f₂,h) = Res(f₁,h) · Res(f₂,h) for monic f₁, f₂ over a commutative ring | `Matrix.ResultantBridgeProduct.res-mul-left` |
+| det (X·I − C_f) = f | `Matrix.CompanionCharPoly.det-companion` |
+| Euler's formula Tr p = λ(p·f′); disc of the power basis = (−1)^(n(n−1)/2) Res(f,f′); over a discrete field disc ≠ 0 iff f, f′ coprime | `Matrix.PowerBasisDiscriminant.euler-trace`, `disc-res`, `Field.disc≢0⇒coprime`, `Field.coprime⇒disc≢0` |
 | Rank-deficient matrix has a nonzero kernel vector (generalizes wide systems); finite-prefix Hankel dependence: rank ≤ L ⇒ nonzero c with Σ cᵢ s_{i+j} = 0 for j < M | `LinearAlgebra.WideKernel.rank-deficient-kernel`, `Matrix.HankelRank.hankel-dependence`, `realization-dependence` |
 | A unit a + bφ of ℤ[φ] with 5 ∣ b is a fifth power, by descent on |b| (multiply by φ⁵ or ψ⁵); no classification of units | `Algebra.GoldenUnitRoot.unit-reduce`, `unit-root`, `core` |
 | rank by nonzero minors over a finite field | `LinearAlgebra.RankMinors` |
@@ -372,6 +377,11 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 |---|---|---|
 | `Matrix.Resultant` | Resultant with a monic polynomial, as the norm in R[X]/(f). | Lang, *Algebra* |
 | `Matrix.Companion` | The companion matrix of a monic polynomial and f(C) = 0. |  |
+| `Matrix.ResultantBridge` | Coordinates modulo a monic polynomial in the companion matrix. | Lang, *Algebra* |
+| `Matrix.ResultantBridgeCriterion` | Res(f, p) = 0 exactly when f and p have a common factor. | Lang, *Algebra*; [Mathlib, `Polynomial.resultant_eq_zero_iff`](https://github.com/leanprover-community/mathlib4/blob/35ec9f9683d3b0b7779e3c3cad1eee404e19498b/Mathlib/RingTheory/Polynomial/Resultant/Basic.lean) |
+| `Matrix.ResultantBridgeProduct` | Res(f₁f₂, h) = Res(f₁, h)·Res(f₂, h) for monic f₁, f₂. | Lang, *Algebra* |
+| `Matrix.CompanionCharPoly` | The characteristic polynomial of the companion matrix. | Horn–Johnson, *Matrix Analysis* |
+| `Matrix.PowerBasisDiscriminant` | The discriminant of the power basis. | Serre, *Local Fields*; Lang, *Algebra* |
 | `Matrix.HankelRank` | Hankel matrices of a matrix-generated sequence have rank at most n. |  |
 | `Matrix.HadamardField` | Orthogonal projection coefficients over ordered discrete fields, and |  |
 | `Matrix.Hadamard` | Hadamard's inequality for Gram determinants over ordered commutative | [Lean: lsernau/grh-lean, `New.hadamard_det_inequality`](https://github.com/lsernau/grh-lean/blob/72fead102f663d5c7a407964a13dc0cf9d977207/grh/src/Lib/General/LinearAlgebra/MinorProducts.lean#L278) |
