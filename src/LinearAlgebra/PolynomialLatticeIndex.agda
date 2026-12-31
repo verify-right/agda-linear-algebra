@@ -12,6 +12,11 @@
 -- Reference: S. Lang, Algebra, rev. 3rd ed., GTM 211, Ch. III §7 and Ch. XIII §4;
 --   F. Hess, Computing Riemann–Roch spaces in algebraic function fields and related topics, J. Symbolic Comput. 33
 --   (2002) 425–445, §4 (determinant degree as lattice discriminant), https://doi.org/10.1006/jsco.2001.0513.
+--
+-- Relative index (`relative-index`): for L = M′·T·K[X]^n ⊆ L′ = M′·K[X]^n with det M′, det T ≠ 0, writing elements
+-- of L′ in the basis M′ gives L′/L ≅ K[X]^n / T·K[X]^n ≅ K^(deg det T). The basis M′ is injective because
+-- coadj M′ · M′ = det M′ · I (`Matrix.CoAdjugate`) and K[X] is a domain. `index-additive`:
+-- deg det (M′·T) = deg det M′ + deg det T.
 open import Algebra.Structures using (IsCommutativeRing)
 open import Data.Product.Base using (∃)
 open import Relation.Binary.PropositionalEquality using (_≡_; _≢_)
@@ -40,10 +45,11 @@ open import Algebra.Polynomial.Degree isField _≟_
 open import Algebra.Polynomial.Euclid isField _≟_ inverse using (module Normal; monic-top; monic-above)
 open import Algebra.PolynomialEuclidean isField _≟_ inverse 1≢0 using (euclidean; measure; smith; Result)
 open import Polynomial.MixedRadixBasis Ring using (Monic)
-open import Matrix.Base (CommutativeRing.semiring polyRing) using (Matrix; _≋_; _·_; I; ·-cong; ·-assoc; ·-identityˡ)
+open import Matrix.Base (CommutativeRing.semiring polyRing) using (Matrix; _≋_; _·_; I; ·-cong; ·-assoc; ·-identityˡ; sum-cong-≋; *-distribˡ-sum; delta-left)
 open import Matrix.Equivalence polyRing using (Equivalent; left-factor; left-invertible; right) renaming (inverse to minv)
-open import Matrix.Determinant polyRing using (det)
-open import Matrix.QuotientRelation polyRing using (Col; Cong; _⊞_; ·-distribˡ; cong-resp; cong-equivalent; cong-equivalent⁻)
+open import Matrix.Determinant polyRing using (det; det-mul)
+open import Matrix.CoAdjugate polyRing using (coadj; left-coadjugate)
+open import Matrix.QuotientRelation polyRing using (Col; Cong; _⊞_; ·-distribˡ; cong-resp; cong-left; cong-equivalent; cong-equivalent⁻)
 open import Matrix.QuotientDiagonal polyRing using (diag; cong-diag; diag-cong)
 open import Matrix.QuotientAlgebra polyRing using (_◇_; mul-◇)
 open import Algebra.SmithDivisors polyRing using (factor; product)
@@ -90,7 +96,7 @@ private
     module K = CommutativeRing Ring
     a⁻¹ = proj₁ (inverse a a≢0)
 
-  open Domain integral using (degree-*)
+  open Domain integral using (degree-*; cancel)
 
   -- A nonzero polynomial has a degree.
   degree-of : ∀ q → ¬ Zero q → Σ ℕ (Degree q)
@@ -169,3 +175,39 @@ module _ {n : ℕ} (M : Matrix n n) (nz : ¬ Zero (det M)) where
   lattice-index : ∀ {d} → Degree (det M) d → SysC n (Cong M) d
   lattice-index Ddet = P.subst (SysC n (Cong M)) (degree-sum Ddet)
     (relabelC (cong-equivalent⁻ E) (cong-equivalent E) S-U)
+
+------------------------------------------------------------------------
+-- The relative index of L = M′·T·K[X]^n in L′ = M′·K[X]^n.
+
+module _ {n : ℕ} (M′ T : Matrix n n) (nz′ : ¬ Zero (det M′)) where
+  private
+    C = coadj M′
+    δ′ = det M′
+
+    -- coadj M′ · (M′ · v) = det M′ · v.
+    scale : ∀ (v : Col n) i j → (C · (M′ · v)) i j ≈ₚ δ′ *ₚ v i j
+    scale v i j = ≈-trans (≈-sym (·-assoc C M′ v i j)) (≈-trans (·-cong {B = v} {B′ = v} (left-coadjugate M′) (λ _ _ → ≈-refl) i j)
+      (≈-trans (sum-cong-≋ {n} (λ l → PR.*-assoc δ′ (I i l) (v l j))) (≈-trans (≈-sym (*-distribˡ-sum δ′ (λ l → I i l *ₚ v l j)))
+        (PR.*-congˡ {δ′} (delta-left i (λ l → v l j))))))
+
+    -- Cancelling the injective basis M′.
+    unbase : ∀ {c c′ : Col n} → Cong (M′ · T) (M′ · c) (M′ · c′) → Cong T c c′
+    unbase {c} {c′} k@(z , _) = z , λ i j → cancel δ′ nz′ (begin
+      δ′ *ₚ c i j                                 ≈⟨ ≈-sym (scale c i j) ⟩
+      (C · (M′ · c)) i j                          ≈⟨ q i j ⟩
+      (C · (M′ · c′)) i j +ₚ ((C · (M′ · T)) · z) i j  ≈⟨ +-cong (scale c′ i j) (≈-trans (·-assoc C (M′ · T) z i j)
+                                                         (·-cong {A = C} {A′ = C} (λ _ _ → ≈-refl) (·-assoc M′ T z) i j)) ⟩
+      δ′ *ₚ c′ i j +ₚ (C · (M′ · (T · z))) i j      ≈⟨ +-cong ≈-refl (scale (T · z) i j) ⟩
+      δ′ *ₚ c′ i j +ₚ δ′ *ₚ (T · z) i j             ≈⟨ ≈-sym (PR.distribˡ δ′ (c′ i j) ((T · z) i j)) ⟩
+      δ′ *ₚ (c′ i j +ₚ (T · z) i j)                 ∎)
+      where
+      open import Relation.Binary.Reasoning.Setoid PR.setoid
+      q = proj₂ (cong-left C {M′ · T} {M′ · c} {M′ · c′} k)
+
+  -- L′/L ≅ K^(deg det T), in the coordinates of the basis M′ of L′.
+  relative-index : (nzT : ¬ Zero (det T)) → ∀ {d} → Degree (det T) d → SysC n (λ c c′ → Cong (M′ · T) (M′ · c) (M′ · c′)) d
+  relative-index nzT D = relabelC (λ {c} {c′} → cong-left M′ {T} {c} {c′}) unbase (lattice-index T nzT D)
+
+-- deg det (M′·T) = deg det M′ + deg det T.
+index-additive : ∀ {n} (M′ T : Matrix n n) {a b} → Degree (det M′) a → Degree (det T) b → Degree (det (M′ · T)) (a ℕ.+ b)
+index-additive M′ T Da Db = degree-cong (≈-sym (det-mul M′ T)) (degree-* Da Db)
