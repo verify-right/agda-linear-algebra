@@ -23,6 +23,7 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | Regular representation: M(a⊙b) = M a · M b, M 1 = I, a ↦ M a linear | `Algebra.FiniteFree.M-mul`, `M-one`, `M-+`, `M-scale` |
 | Tr(a+b) = Tr a + Tr b; N(a⊙b) = N a · N b; N 1 = 1 | `Algebra.FiniteFree.trace-+`, `norm-mul`, `norm-one` |
 | N a invertible ⇒ a is invertible (adjugate formula) | `Algebra.FiniteFree.unit-criterion` |
+| Tr(x·a) = x·Tr a; Tr(r·1) = n·r | `Algebra.FreeAlgebraTrace.trace-scale`, `trace-scalar` |
 | det of a 2 × 2 matrix | `Matrix.Determinant.Two.det-2` |
 | Quadratic algebra θ² = Aθ + B: Tr(u+vθ) = 2u + Av, N = u² + Auv − Bv², z·z̄ = N, N z̄ = N z, disc = A² + 4B | `Algebra.QuadraticAlgebra.trace-quad`, `norm-quad`, `conj-product₀`, `conj-product₁`, `norm-conj`, `disc-quad` |
 | Coprime a, b with a·b = cⁿ⁺¹ ⇒ a = dⁿ⁺¹·η, η a unit (gcd argument, no unique factorization) | `Algebra.CoprimePower.coprime-power` |
