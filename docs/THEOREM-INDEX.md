@@ -333,6 +333,7 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | `LinearAlgebra.NonzeroVectors` | Sums over the nonzero vectors of 𝔽_qⁿ: Σ_v g v = g 0 + Σ_{v ≠ 0} g v. |  |
 | `LinearAlgebra.ObservationCalculus` | Laws of linear observations over 𝔽_q in rank form. |  |
 | `LinearAlgebra.OrbitBasis` | Columns of the orbit matrix are indexed by field elements. |  |
+| `LinearAlgebra.ProjectiveCount` | lines of 𝔽_qⁿ as vectors with leading nonzero coordinate 1: `line-enumeration`: Line n ↔ Fin (lineCount q n), lineCount q n = Σ_{i<n} qⁱ; `projective-count`: (q−1)·lineCount = qⁿ−1; `lineCount-suc`; `Over.decompose`, `Over.unique`: every nonzero v is c·vector l with c ≠ 0 and l, c unique | Lidl–Niederreiter, *Finite Fields*, Ch. 6; counterpart of Mathlib `Projectivization.card` |
 | `LinearAlgebra.PairingData` | One-variable duality data and its tensor product. |  |
 | `LinearAlgebra.PowerFootprint` | Footprint injectivity for Kronecker powers (any number k of variables). |  |
 | `LinearAlgebra.PowerFootprintRank` | Exact rank of the k-variable jet map, for any degree bound K and jet order N (no K ≤ s·N assumption). |  |

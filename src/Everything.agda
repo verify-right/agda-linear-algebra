@@ -326,6 +326,7 @@ import LinearAlgebra.TraceDual
 import LinearAlgebra.TraceExample
 import LinearAlgebra.TraceGram
 import LinearAlgebra.UnitTriangularInverse
+import LinearAlgebra.ProjectiveCount
 import Matrix.Block
 import Matrix.RingOperations
 import Matrix.Corner
