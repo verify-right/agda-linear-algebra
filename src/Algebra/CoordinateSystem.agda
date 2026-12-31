@@ -9,6 +9,7 @@
 -- sequence K^ℓ₁ → K^ℓ₂ → 0 exact in the middle, and `Matrix.ExactBound.exact-bound` bounds ℓ₂ by ℓ₁.
 -- `dimension-unique`: two systems for the same relation have the same length.
 -- `relabel`: equivalent relations have the same coordinate systems.
+-- `pullback`: a system for rel gives one for rel ∘ f, for a linear f with a section.
 -- Reference: S. Lang, Linear Algebra, 3rd ed., Springer, 1987, Ch. V §3, Theorem 3.1 and Corollary.
 open import Algebra.Bundles using (CommutativeRing)
 open import Data.Product.Base using (∃; _,_; proj₁; proj₂)
@@ -102,3 +103,17 @@ relabel to from S = record
   ; add = add ; hom = hom ; onto = onto }
   where open Sys S
 
+-- Coordinates through a linear map f with a section g: a system for rel gives one for rel (f v) (f w).
+pullback : ∀ {r} {rel : Rel V r} {len} (f g : V → V) → (∀ {v w} → v ≋ w → f v ≋ f w) →
+  (∀ v w → f (v ⊞ w) ≋ (f v ⊞ f w)) → (∀ a v → f (a · v) ≋ (a · f v)) → (∀ v → f (g v) ≋ v) →
+  Sys rel len → Sys (λ v w → rel (f v) (f w)) len
+pullback f g f-cong f-add f-hom section S = record
+  { coord = λ v → coord (f v)
+  ; rel-≋ = λ e → rel-≋ (f-cong e)
+  ; iff⇒ = iff⇒
+  ; iff⇐ = iff⇐
+  ; add = λ v w s → trans (iff⇒ (rel-≋ (f-add v w)) s) (add (f v) (f w) s)
+  ; hom = λ v a s → trans (iff⇒ (rel-≋ (f-hom a v)) s) (hom (f v) a s)
+  ; onto = λ y → g (proj₁ (onto y)) , λ s → trans (iff⇒ (rel-≋ (section (proj₁ (onto y)))) s) (proj₂ (onto y) s)
+  }
+  where open Sys S
