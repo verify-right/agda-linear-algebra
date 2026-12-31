@@ -695,3 +695,4 @@ import LinearAlgebra.WeakPopov
 import LinearAlgebra.PolynomialLatticeIndex
 import Matrix.DeterminantTopCoefficient
 import Matrix.PivotDeterminant
+import LinearAlgebra.WeakPopov.Determinant
