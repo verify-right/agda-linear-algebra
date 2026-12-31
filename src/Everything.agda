@@ -165,6 +165,7 @@ import Matrix.Commutation
 import Matrix.TracePairing
 import Matrix.TraceSquareBound
 import Matrix.SharpTraceOperator
+import Matrix.SharpTraceCompanion
 import Algebra.GraeffeGrowth
 import Algebra.GraeffeGrowthBound
 import Matrix.KroneckerVec
