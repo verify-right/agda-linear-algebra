@@ -83,15 +83,15 @@ private
   value-IP z {zero} c = refl
   value-IP z {suc k} c = +-congˡ (*-congˡ (value-IP z (c ∘ Fin.suc)))
 
-  -- hval c z = Σᵢ cᵢ zⁱ.
-  hval-sum : ∀ {k} (c : Fin k → Carrier) z → hval c z ≈ sum {k} (λ i → c i * xpow z (toℕ i))
-  hval-sum {zero} c z = refl
-  hval-sum {suc k} c z = +-cong (sym (*-identityʳ _)) (begin
-    z * hval (c ∘ Fin.suc) z ≈⟨ *-congˡ (hval-sum (c ∘ Fin.suc) z) ⟩
-    z * sum {k} (λ i → c (Fin.suc i) * xpow z (toℕ i)) ≈⟨ *-distribˡ-sum {k} z _ ⟩
-    sum {k} (λ i → z * (c (Fin.suc i) * xpow z (toℕ i))) ≈⟨ sum-cong-≋ {k} (λ i → x∙yz≈y∙xz z _ _) ⟩
-    sum {k} (λ i → c (Fin.suc i) * (z * xpow z (toℕ i))) ∎)
-    where open import Algebra.Properties.CommutativeSemigroup *-commutativeSemigroup using (x∙yz≈y∙xz)
+-- hval c z = Σᵢ cᵢ zⁱ.
+hval-sum : ∀ {k} (c : Fin k → Carrier) z → hval c z ≈ sum {k} (λ i → c i * xpow z (toℕ i))
+hval-sum {zero} c z = refl
+hval-sum {suc k} c z = +-cong (sym (*-identityʳ _)) (begin
+  z * hval (c ∘ Fin.suc) z ≈⟨ *-congˡ (hval-sum (c ∘ Fin.suc) z) ⟩
+  z * sum {k} (λ i → c (Fin.suc i) * xpow z (toℕ i)) ≈⟨ *-distribˡ-sum {k} z _ ⟩
+  sum {k} (λ i → z * (c (Fin.suc i) * xpow z (toℕ i))) ≈⟨ sum-cong-≋ {k} (λ i → x∙yz≈y∙xz z _ _) ⟩
+  sum {k} (λ i → c (Fin.suc i) * (z * xpow z (toℕ i))) ∎)
+  where open import Algebra.Properties.CommutativeSemigroup *-commutativeSemigroup using (x∙yz≈y∙xz)
 
 ------------------------------------------------------------------------
 -- Spans and stability
