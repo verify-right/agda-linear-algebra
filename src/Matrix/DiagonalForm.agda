@@ -9,76 +9,31 @@
 -- For commutative ordered rings, the diagonal value of `diagonal-bil` is the
 -- identity `quadratic` of `Matrix.LDLCertificate` in agda-math, which depends
 -- on this library.
+-- Everything except the statements with a strict inequality is the ℚ
+-- instance of `Matrix.OrderedSymmetricFormDiagonal`.
 module Matrix.DiagonalForm where
 
 open import Data.Rational.Base
-open import Data.Rational.Properties
-open import Data.Nat.Base using (ℕ; zero; suc)
-open import Data.Fin.Base using (Fin) renaming (zero to fzero; suc to fsuc)
-open import Data.Fin.Properties using () renaming (_≟_ to _≟ᶠ_)
-open import Data.Product.Base using (_×_; _,_)
-open import Relation.Nullary using (yes; no)
-open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl; sym; trans; cong; cong₂; subst; module ≡-Reasoning)
-open import Algebra.Bundles using (CommutativeRing)
-open import Algebra.RationalOrder using (square-nonneg)
-open import Matrix.Base (CommutativeRing.semiring +-*-commutativeRing) using (sum; sum-cong-≋; ∑-comm; *-distribˡ-sum; *-distribʳ-sum)
-open import Algebra.Properties.CommutativeMonoid.Sum (CommutativeRing.+-commutativeMonoid +-*-commutativeRing) using (∑-distrib-+)
+open import Data.Rational.Properties using (<-irrefl; <-≤-trans)
+open import Relation.Nullary using (¬_)
+open import Data.Nat.Base using (ℕ)
+open import Data.Fin.Base using (Fin)
+open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl)
 open import Matrix.SymmetricForm
-open ≡-Reasoning
+import Matrix.OrderedSymmetricFormDiagonal as Ordered
+open import Matrix.OrderedSymmetricFormRational using (ℚ-field)
 
 private
+  strict : ∀ {p q} → p < q → ¬ q ≤ p
+  strict p<q q≤p = <-irrefl refl (<-≤-trans p<q q≤p)
+
+private
+  module D = Ordered ℚ-field
   variable m n : ℕ
 
-dot : (Fin n → ℚ) → (Fin n → ℚ) → ℚ
-dot a b = sum (λ i → a i * b i)
-
-dot-congˡ : ∀ {a a′ : Fin n → ℚ} b → (∀ i → a i ≡ a′ i) → dot a b ≡ dot a′ b
-dot-congˡ {n} b e = sum-cong-≋ {n} (λ i → cong (_* b i) (e i))
-
-dot-congʳ : ∀ (a : Fin n → ℚ) {b b′} → (∀ i → b i ≡ b′ i) → dot a b ≡ dot a b′
-dot-congʳ {n} a e = sum-cong-≋ {n} (λ i → cong (a i *_) (e i))
-
-dot-comm : (a b : Fin n → ℚ) → dot a b ≡ dot b a
-dot-comm {n} a b = sum-cong-≋ {n} (λ i → *-comm (a i) (b i))
-
-dot-+ˡ : (a a′ b : Fin n → ℚ) → dot (λ i → a i + a′ i) b ≡ dot a b + dot a′ b
-dot-+ˡ {n} a a′ b = trans (sum-cong-≋ {n} (λ i → *-distribʳ-+ (b i) (a i) (a′ i)))
-  (∑-distrib-+ {n} (λ i → a i * b i) (λ i → a′ i * b i))
-
-dot-*ˡ : ∀ s (a b : Fin n → ℚ) → dot (λ i → s * a i) b ≡ s * dot a b
-dot-*ˡ {n} s a b = trans (sum-cong-≋ {n} (λ i → *-assoc s (a i) (b i))) (sym (*-distribˡ-sum {n} s (λ i → a i * b i)))
-
--- (aᵀM)·b = a·(M b).
-dot-assoc : (a : Fin m → ℚ) (M : Fin m → Fin n → ℚ) (b : Fin n → ℚ) →
-  dot (λ k → dot a (λ j → M j k)) b ≡ dot a (λ j → dot (M j) b)
-dot-assoc {m} {n} a M b = begin
-  sum (λ k → sum (λ j → a j * M j k) * b k)    ≡⟨ sum-cong-≋ {n} (λ k → *-distribʳ-sum {m} (b k) (λ j → a j * M j k)) ⟩
-  sum (λ k → sum (λ j → a j * M j k * b k))    ≡⟨ ∑-comm {n} {m} (λ k j → a j * M j k * b k) ⟩
-  sum (λ j → sum (λ k → a j * M j k * b k))    ≡⟨ sum-cong-≋ {m} (λ j → sum-cong-≋ {n} (λ k → *-assoc (a j) (M j k) (b k))) ⟩
-  sum (λ j → sum (λ k → a j * (M j k * b k)))  ≡⟨ sum-cong-≋ {m} (λ j → sym (*-distribˡ-sum {n} (a j) (λ k → M j k * b k))) ⟩
-  sum (λ j → a j * sum (λ k → M j k * b k))    ∎
-
-Symmetric : (Fin n → Fin n → ℚ) → Set
-Symmetric G = ∀ i k → G i k ≡ G k i
-
-bil : (Fin n → Fin n → ℚ) → (Fin n → ℚ) → (Fin n → ℚ) → ℚ
-bil G x y = dot x (λ i → dot (G i) y)
-
-form : (Fin n → Fin n → ℚ) → (Fin n → ℚ) → ℚ
-form G x = bil G x x
-
-_⊕_ : (Fin n → ℚ) → (Fin n → ℚ) → Fin n → ℚ
-(x ⊕ y) i = x i + y i
-
-_⊙_ : ℚ → (Fin n → ℚ) → Fin n → ℚ
-(s ⊙ x) i = s * x i
-
-bil-sym : (G : Fin n → Fin n → ℚ) → Symmetric G → ∀ x y → bil G x y ≡ bil G y x
-bil-sym G s x y = begin
-  dot x (λ i → dot (G i) y)            ≡⟨ sym (dot-assoc x G y) ⟩
-  dot (λ k → dot x (λ i → G i k)) y    ≡⟨ dot-comm (λ k → dot x (λ i → G i k)) y ⟩
-  dot y (λ k → dot x (λ i → G i k))    ≡⟨ dot-congʳ y (λ k → trans (dot-comm x _) (dot-congˡ x (λ i → s i k))) ⟩
-  dot y (λ k → dot (G k) x)            ∎
+open D public using
+  (dot; dot-congˡ; dot-congʳ; dot-comm; dot-+ˡ; dot-*ˡ; dot-assoc; Symmetric; bil; form; _⊕_; _⊙_; bil-sym;
+   Factors; coord; factors-sym; diagonal-bil; sum-nonpos)
 
 -- The laws of `Matrix.SymmetricForm` for a symmetric matrix.
 module MatrixForm {n} (G : Fin n → Fin n → ℚ) (s : Symmetric G) =
@@ -86,57 +41,9 @@ module MatrixForm {n} (G : Fin n → Fin n → ℚ) (s : Symmetric G) =
     (λ x y z → dot-+ˡ x y (λ i → dot (G i) z))
     (λ t x z → dot-*ˡ t x (λ i → dot (G i) z))
 
-------------------------------------------------------------------------
--- Diagonalisations.
-
-Factors : (Fin n → Fin n → ℚ) → (Fin n → Fin m → ℚ) → (Fin m → ℚ) → Set
-Factors G L d = ∀ i k → G i k ≡ sum (λ j → L i j * d j * L k j)
-
-coord : (Fin n → Fin m → ℚ) → (Fin n → ℚ) → Fin m → ℚ
-coord L x j = dot x (λ i → L i j)
-
-factors-sym : {G : Fin n → Fin n → ℚ} {L : Fin n → Fin m → ℚ} {d : Fin m → ℚ} → Factors G L d → Symmetric G
-factors-sym {m = m} {L = L} {d} f i k = trans (f i k) (trans (sum-cong-≋ {m} (λ j → swap (L i j) (d j) (L k j))) (sym (f k i)))
-  where
-  swap : ∀ p q r → p * q * r ≡ r * q * p
-  swap p q r = trans (*-comm (p * q) r) (trans (cong (r *_) (*-comm p q)) (sym (*-assoc r q p)))
-
-diagonal-bil : {G : Fin n → Fin n → ℚ} {L : Fin n → Fin m → ℚ} {d : Fin m → ℚ} → Factors G L d →
-  ∀ x y → bil G x y ≡ sum (λ j → coord L x j * (d j * coord L y j))
-diagonal-bil {n} {m} {G} {L} {d} f x y = trans (dot-congʳ x row) (sym (dot-assoc x L (λ j → d j * coord L y j)))
-  where
-  row : ∀ i → dot (G i) y ≡ dot (L i) (λ j → d j * coord L y j)
-  row i = begin
-    dot (G i) y
-      ≡⟨ dot-congˡ y (λ k → trans (f i k) (sum-cong-≋ {m} (λ j → *-assoc (L i j) (d j) (L k j)))) ⟩
-    dot (λ k → dot (L i) (λ j → d j * L k j)) y
-      ≡⟨ dot-assoc (L i) (λ j k → d j * L k j) y ⟩
-    dot (L i) (λ j → dot (λ k → d j * L k j) y)
-      ≡⟨ dot-congʳ (L i) (λ j → trans (dot-*ˡ (d j) (λ k → L k j) y) (cong (d j *_) (dot-comm (λ k → L k j) y))) ⟩
-    dot (L i) (λ j → d j * coord L y j) ∎
-
-sum-nonpos : ∀ k (f : Fin k → ℚ) → (∀ i → f i ≤ 0ℚ) → sum f ≤ 0ℚ
-sum-nonpos zero f h = ≤-refl
-sum-nonpos (suc k) f h = +-mono-≤ (h fzero) (sum-nonpos k (λ i → f (fsuc i)) (λ i → h (fsuc i)))
-
 -- At most one positive weight, at j₀.
 one-positive-reverse : {G : Fin n → Fin n → ℚ} {L : Fin n → Fin m → ℚ} {d : Fin m → ℚ} → Factors G L d →
   (j₀ : Fin m) → (∀ j → j ≢ j₀ → d j ≤ 0ℚ) →
   ∀ x y → 0ℚ < form G x → form G x * form G y ≤ bil G x y * bil G x y
-one-positive-reverse {n} {m} {G} {L} {d} f j₀ rest =
-  MatrixForm.Reverse.reverse-cauchy-schwarz G (factors-sym {L = L} {d} f)
-    (λ x → coord L x j₀)
-    (λ x y → dot-+ˡ x y (λ i → L i j₀))
-    (λ s x → dot-*ˡ s x (λ i → L i j₀))
-    on-kernel
-  where
-  on-kernel : ∀ v → coord L v j₀ ≡ 0ℚ → form G v ≤ 0ℚ
-  on-kernel v e = subst (_≤ 0ℚ) (sym (diagonal-bil {L = L} {d} f v v)) (sum-nonpos m _ term)
-    where
-    term : ∀ j → coord L v j * (d j * coord L v j) ≤ 0ℚ
-    term j with j ≟ᶠ j₀
-    ... | yes refl = ≤-reflexive (trans (cong (_* (d j * coord L v j)) e) (*-zeroˡ (d j * coord L v j)))
-    ... | no ne = subst (_≤ 0ℚ) (rearrange (coord L v j) (d j)) (*-nonpos (square-nonneg (coord L v j)) (rest j ne))
-      where
-      rearrange : ∀ c w → c * c * w ≡ c * (w * c)
-      rearrange c w = trans (*-assoc c c w) (cong (c *_) (*-comm c w))
+one-positive-reverse {L = L} {d} f j₀ rest x y pos =
+  D.one-positive-reverse {L = L} {d} f j₀ rest x y (strict pos)

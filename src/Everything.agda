@@ -52,6 +52,7 @@ import Fin.SigmaSum
 import Matrix.Addition
 import Matrix.Negation
 import Matrix.OrderedInertia
+import Matrix.OrderedInertiaExample
 import Matrix.OrderedInertiaSubspace
 import Matrix.OrderedSignedLDL
 import Matrix.OrderedSignedLDLDecision
