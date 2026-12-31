@@ -646,3 +646,4 @@ import Presentation.SignedDualityExample
 import Presentation.SignedParallel
 import Presentation.TensorIntersection
 import Algebra.FreeAlgebraTrace
+import Algebra.FreeAlgebraNorm
