@@ -13,7 +13,7 @@
 --     and `recover-correct` proves the computed values equal B.
 -- This is Möbius inversion on the divisor lattice in its recursive form:
 -- the recursion computes the inverse of the zeta matrix row by row. The
--- closed form B(n) = (1/n) Σ_{d∣n} μ(n/d) N(d) is not stated here.
+-- closed form n·B(n) = Σ_{d∣n} μ(n/d) N(d) is in `NumberTheory.DivisorMobiusClosed`.
 -- Reference: G. H. Hardy and E. M. Wright, An Introduction to the Theory of
 --   Numbers, 6th ed., 2008, Theorem 266 (Möbius inversion formula);
 --   R. P. Stanley, Enumerative Combinatorics, Vol. 1, 2nd ed., 2012,
