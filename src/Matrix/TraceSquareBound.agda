@@ -120,16 +120,19 @@ private
 ------------------------------------------------------------------------
 -- The averaged form and the bound.
 
+-- power M k is Mᵏ.
+power : (Fin n → Fin n → Carrier) → ℕ → Fin n → Fin n → Carrier
+power M zero = I
+power M (suc k) = power M k · M
+
 module _ {n : ℕ} (M : Fin n → Fin n → Carrier) (μ : Carrier) (μ>0 : 0# < μ) where
 
   private
     μ≥0 : 0# ≤ μ
     μ≥0 = <⇒≤ μ>0
 
-  -- pow k is Mᵏ.
   pow : ℕ → Fin n → Fin n → Carrier
-  pow zero = I
-  pow (suc k) = pow k · M
+  pow = power M
 
   -- avg k represents v ↦ Σ_{i<k} μ^(k−1−i) ‖Mⁱv‖².
   avg : ℕ → Fin n → Fin n → Carrier
