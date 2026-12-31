@@ -73,6 +73,7 @@ import Algebra.TruncatedSeriesMap
 import Algebra.TruncatedSeriesLayer
 import Algebra.CoordinateSystem
 import Algebra.CoordinateDimension
+import Algebra.Polynomial.QuotientCoordinates
 import Algebra.DiagonalSys
 import Algebra.TruncatedSeriesLayerLength
 import Algebra.UniformizerValuationPolynomial

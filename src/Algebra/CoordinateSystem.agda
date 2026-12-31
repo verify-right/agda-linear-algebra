@@ -8,6 +8,7 @@
 -- `dimension-mono`: if rel₁ ⊆ rel₂ then dim V/rel₂ ≤ dim V/rel₁. The matrix of the quotient map V/rel₁ → V/rel₂ gives a
 -- sequence K^ℓ₁ → K^ℓ₂ → 0 exact in the middle, and `Matrix.ExactBound.exact-bound` bounds ℓ₂ by ℓ₁.
 -- `dimension-unique`: two systems for the same relation have the same length.
+-- `relabel`: equivalent relations have the same coordinate systems.
 -- Reference: S. Lang, Linear Algebra, 3rd ed., Springer, 1987, Ch. V §3, Theorem 3.1 and Corollary.
 open import Algebra.Bundles using (CommutativeRing)
 open import Data.Product.Base using (∃; _,_; proj₁; proj₂)
@@ -92,3 +93,12 @@ dimension-≤ S₁ S₂ = dimension-mono S₁ S₂ id
 
 dimension-unique : ∀ {r} {rel : Rel V r} {ℓ₁ ℓ₂} → Sys rel ℓ₁ → Sys rel ℓ₂ → ℓ₁ ≡ ℓ₂
 dimension-unique S₁ S₂ = ≤-antisym (dimension-≤ S₂ S₁) (dimension-≤ S₁ S₂)
+
+-- Equivalent relations have the same coordinate systems.
+relabel : ∀ {r₁ r₂} {rel₁ : Rel V r₁} {rel₂ : Rel V r₂} {len} → (∀ {v w} → rel₁ v w → rel₂ v w) →
+  (∀ {v w} → rel₂ v w → rel₁ v w) → Sys rel₁ len → Sys rel₂ len
+relabel to from S = record
+  { coord = coord ; rel-≋ = λ e → to (rel-≋ e) ; iff⇒ = λ r → iff⇒ (from r) ; iff⇐ = λ h → to (iff⇐ h)
+  ; add = add ; hom = hom ; onto = onto }
+  where open Sys S
+
