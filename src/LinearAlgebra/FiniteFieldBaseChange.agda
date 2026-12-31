@@ -90,8 +90,8 @@ embed-hom = record
 private
   module M = Polynomial.Map RF SK embed embed-hom
 
-open M public using (mapP)
-open M using (map-coeff; map-cong; map-+; map-·; map-*; map-const)
+open M public using (mapP; map-coeff; map-cong; map-+; map-·; map-*; map-const)
+
 
 -- Evaluation commutes with the map: a root-free computation on representatives.
 eval-map : ∀ p x → PK.eval (mapP p) (embed x) ≡ embed (PF.eval p x)
