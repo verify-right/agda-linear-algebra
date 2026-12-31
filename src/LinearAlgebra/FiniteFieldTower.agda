@@ -49,6 +49,7 @@ open import Algebra.Bundles using (CommutativeRing)
 import Algebra.Polynomial.MonogenicQuotient
 import LinearAlgebra.FiniteFieldTransport
 import LinearAlgebra.FiniteFieldFrobenius
+open import LinearAlgebra.FiniteFieldTowerPowers using (module Powers)
 
 ------------------------------------------------------------------------
 -- Vectors of length k over Fin q are enumerated by Fin (q^k).
@@ -67,36 +68,6 @@ enumerate-vec (suc k) = ↔-trans *↔× (mk↔ₛ′ cons uncons cons-uncons un
   cons-uncons (x ∷ w) = cong (x ∷_) (strictlyInverseˡ w)
   uncons-cons : ∀ p → uncons (cons p) ≡ p
   uncons-cons (x , i) = cong (x ,_) (strictlyInverseʳ i)
-
-------------------------------------------------------------------------
--- Powers x^k = x·…·x in a commutative ring with propositional equality.
-
-module Powers {A : Set} {_+_ _·_ : A → A → A} { -_ : A → A} {0# 1# : A}
-  (R : IsCommutativeRing _≡_ _+_ _·_ -_ 0# 1#) where
-  private
-    CR : CommutativeRing _ _
-    CR = record { isCommutativeRing = R }
-  open import Algebra.Properties.Semiring.Exp (CommutativeRing.semiring CR)
-    using (^-assocʳ) renaming (_^_ to _^R_)
-
-  pow : ℕ → A → A
-  pow k x = foldr _·_ 1# (replicate k x)
-
-  pow≡^ : ∀ k x → pow k x ≡ x ^R k
-  pow≡^ zero x = refl
-  pow≡^ (suc k) x = cong (x ·_) (pow≡^ k x)
-
-  -- (x^a)^b = x^(a·b).
-  pow-pow : ∀ a b x → pow b (pow a x) ≡ pow (a * b) x
-  pow-pow a b x = trans (pow≡^ b (pow a x)) (trans (cong (_^R b) (pow≡^ a x))
-    (trans (^-assocʳ x a b) (sym (pow≡^ (a * b) x))))
-
-  -- Multiplicative maps preserving 1 commute with powers.
-  pow-hom : ∀ {B : Set} {_∙_ : B → B → B} {ε : B} (h : B → A) →
-    h ε ≡ 1# → (∀ x y → h (x ∙ y) ≡ h x · h y) →
-    ∀ k x → h (foldr _∙_ ε (replicate k x)) ≡ pow k (h x)
-  pow-hom h h1 h· zero x = h1
-  pow-hom {_∙_ = _∙_} h h1 h· (suc k) x = trans (h· x _) (cong (h x ·_) (pow-hom {_∙_ = _∙_} h h1 h· k x))
 
 ------------------------------------------------------------------------
 -- The extension.
