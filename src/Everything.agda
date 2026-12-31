@@ -697,3 +697,4 @@ import Matrix.DeterminantTopCoefficient
 import Matrix.PivotDeterminant
 import LinearAlgebra.WeakPopov.Determinant
 import LinearAlgebra.WeakPopov.ShiftedDeterminant
+import Algebra.Polynomial.LocalAtZero
