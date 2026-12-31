@@ -42,6 +42,7 @@ import Matrix.Adjugate
 import Matrix.CauchyBinet
 import Algebra.FiniteFree
 import Algebra.Divisor
+import Algebra.DivisorPullback
 import Algebra.EuclideanDomain
 import Algebra.EuclideanMeasure
 import Algebra.SmithShape
