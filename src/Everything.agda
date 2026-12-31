@@ -167,6 +167,7 @@ import Matrix.TraceSquareBound
 import Matrix.SharpTraceOperator
 import Matrix.SharpTraceCompanion
 import Matrix.SharpTraceEven
+import Matrix.SharpTraceBound
 import Algebra.GraeffeGrowth
 import Algebra.GraeffeGrowthBound
 import Matrix.KroneckerVec
