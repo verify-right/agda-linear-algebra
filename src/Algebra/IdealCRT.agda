@@ -15,6 +15,8 @@
 --   `Ideal.quotientInfRingEquivPiQuotient` (Mathlib/RingTheory/Ideal/Quotient/Operations.lean,
 --   35ec9f9683d3b0b7779e3c3cad1eee404e19498b). Constructive counterpart: the preimage x is computed from the
 --   comaximality witnesses.
+-- Related: agda-module-theory `Algebra.ComaximalCRT.crt` derives the same gluing from a CRT for subgroups
+--   (`Algebra.LinearCRT`); this module gives the explicit basis eᵢ and lies below agda-module-theory.
 open import Algebra.Bundles using (CommutativeRing)
 module Algebra.IdealCRT {c ℓ} (R : CommutativeRing c ℓ) where
 
