@@ -377,6 +377,7 @@ import Tensor.RestrictionCategory
 import NumberTheory.PowerDivides
 import NumberTheory.CoprimeSquare
 import NumberTheory.PythagoreanTriple
+import NumberTheory.DivisorMobius
 import NumberTheory.PythagoreanTripleExample
 import NumberTheory.GaussianDivision
 import NumberTheory.GaussianDivisionExample
