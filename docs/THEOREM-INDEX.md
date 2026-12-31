@@ -26,6 +26,7 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | Tr(x·a) = x·Tr a; Tr(r·1) = n·r | `Algebra.FreeAlgebraTrace.trace-scale`, `trace-scalar` |
 | N(r·1) = rⁿ | `Algebra.FreeAlgebraNorm.norm-scalar` |
 | Coordinate vectors of a table form a commutative ring; a commutative unital algebra structure on Rⁿ linear in its first argument comes from a table | `Algebra.FreeAlgebraNormProduct.algebraRing`, `Product.table` |
+| Change of basis with P Q = I = Q P: M′ a = Q·M(P a)·P, N′ a = N(P a), Tr′ a = Tr(P a) | `Algebra.FreeAlgebraNormBasis.M-change`, `norm-change`, `trace-change` |
 | det of a 2 × 2 matrix | `Matrix.Determinant.Two.det-2` |
 | Quadratic algebra θ² = Aθ + B: Tr(u+vθ) = 2u + Av, N = u² + Auv − Bv², z·z̄ = N, N z̄ = N z, disc = A² + 4B | `Algebra.QuadraticAlgebra.trace-quad`, `norm-quad`, `conj-product₀`, `conj-product₁`, `norm-conj`, `disc-quad` |
 | Coprime a, b with a·b = cⁿ⁺¹ ⇒ a = dⁿ⁺¹·η, η a unit (gcd argument, no unique factorization) | `Algebra.CoprimePower.coprime-power` |

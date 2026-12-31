@@ -648,3 +648,4 @@ import Presentation.TensorIntersection
 import Algebra.FreeAlgebraTrace
 import Algebra.FreeAlgebraNorm
 import Algebra.FreeAlgebraNormProduct
+import Algebra.FreeAlgebraNormBasis
