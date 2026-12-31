@@ -102,13 +102,7 @@ module _ (m : ℕ) (c : ℕ → Carrier) (c0 : c 0 ≡ 1#) where
     r+r : r + r ≡ 1#
     r+r = trans (solve 2 (λ F e → F :* F :* (e :+ e) :+ F :* F :* (e :+ e)
                    := (con (ℤ.+ 1) :+ (con (ℤ.+ 1) :+ (con (ℤ.+ 1) :+ (con (ℤ.+ 1) :+ con (ℤ.+ 0))))) :* (F :* F) :* e) refl nF e)
-      (trans (cong (_* e) (sym (fromℕ-* 4 (n ℕ.* n) |> λ p → trans p (cong (fromℕ 4 *_) (fromℕ-* n n))))) N4e)
-      where
-      _|>_ : ∀ {A B : Set} → A → (A → B) → B
-      x |> f = f x
+      (trans (cong (_* e) (sym (trans (fromℕ-* 4 (n ℕ.* n)) (cong (fromℕ 4 *_) (fromℕ-* n n))))) N4e)
     r<1 : r < 1#
-    r<1 le = 0<1 (subst (1# + 1# ≤_) r+r (+-mono le le) |> λ h → subst (_≤ 0#) (solve 0 (con (ℤ.+ 1) :+ con (ℤ.+ 1) :- con (ℤ.+ 1) := con (ℤ.+ 1)) refl)
-                 (subst (1# + 1# - 1# ≤_) (-‿inverseʳ 1#) (+-monoˡ-≤ (- 1#) h)))
-      where
-      _|>_ : ∀ {A B : Set} → A → (A → B) → B
-      x |> f = f x
+    r<1 le = 0<1 (subst (_≤ 0#) (solve 0 (con (ℤ.+ 1) :+ con (ℤ.+ 1) :- con (ℤ.+ 1) := con (ℤ.+ 1)) refl)
+      (subst (1# + 1# - 1# ≤_) (-‿inverseʳ 1#) (+-monoˡ-≤ (- 1#) (subst (1# + 1# ≤_) r+r (+-mono le le)))))
