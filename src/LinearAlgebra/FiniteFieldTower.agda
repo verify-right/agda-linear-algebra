@@ -92,7 +92,7 @@ module Tower (f : List (Fin q)) (e : ℕ) (I : Irreducible f e) where
   Elem : Set
   Elem = MQ.Elem f-degree
 
-  open MQ public using (norm; toP; norm-correct; norm-unique; norm-toP; _+ₖ_; _*ₖ_; -ₖ_; 0ₖ; 1ₖ)
+  open MQ using (norm; toP; norm-correct; norm-unique; norm-toP; _+ₖ_; _*ₖ_; -ₖ_; 0ₖ; 1ₖ)
 
   isFieldA : IsCommutativeRing _≡_ (_+ₖ_ f-degree) (_*ₖ_ f-degree) (-ₖ_ f-degree) (0ₖ f-degree) (1ₖ f-degree)
   isFieldA = MQ.isCommutativeRing f-degree

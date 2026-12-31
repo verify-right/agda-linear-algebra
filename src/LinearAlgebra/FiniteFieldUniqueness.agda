@@ -43,6 +43,7 @@ import Algebra.Polynomial.Congruence isFieldF as CF
 import Algebra.Polynomial.MonogenicField isFieldF _≟_ inverseF as MF
 module TF = FFT.Tower isFieldF inverseF 1≢0F f e I
 module TG = FFT.Tower isFieldF inverseF 1≢0F g e J
+module MQ = Algebra.Polynomial.MonogenicQuotient isFieldF _≟_ inverseF f {ℕ.suc e}
 import Algebra.Polynomial.Base TG.isField as PK
 
 ------------------------------------------------------------------------
@@ -94,7 +95,7 @@ module Eval (α : TG.K) (root : PK.eval (BC.mapP f) α ≡ TG.0K) where
 
   -- The evaluation map K_f → K_g.
   Φ : TF.Elem → TG.K
-  Φ x = PK.eval (BC.mapP (TF.toP fd x)) α
+  Φ x = PK.eval (BC.mapP (MQ.toP fd x)) α
 
   eval-plus : ∀ p r → PK.eval (BC.mapP (p PF.+ₚ r)) α ≡ PK.eval (BC.mapP p) α TG.+K PK.eval (BC.mapP r) α
   eval-plus p r = trans (PK.eval-cong α (BC.map-+ p r)) (PK.eval-+ (BC.mapP p) (BC.mapP r) α)
@@ -122,39 +123,39 @@ module Eval (α : TG.K) (root : PK.eval (BC.mapP f) α ≡ TG.0K) where
   mod-eval : ∀ p r → CF.Diff f p r → PK.eval (BC.mapP p) α ≡ PK.eval (BC.mapP r) α
   mod-eval p r d = neg-cancel (trans (sym (eval-sub p r)) (zero-diff p r d))
 
-  norm-diff : ∀ p → CF.Diff f (TF.toP fd (TF.norm fd p)) p
-  norm-diff p = CF._≈[_]_.difference (TF.norm-correct fd p)
+  norm-diff : ∀ p → CF.Diff f (MQ.toP fd (MQ.norm fd p)) p
+  norm-diff p = CF._≈[_]_.difference (MQ.norm-correct fd p)
 
-  Φ-norm : ∀ p → PK.eval (BC.mapP (TF.toP fd (TF.norm fd p))) α ≡ PK.eval (BC.mapP p) α
-  Φ-norm p = mod-eval (TF.toP fd (TF.norm fd p)) p (norm-diff p)
+  Φ-norm : ∀ p → PK.eval (BC.mapP (MQ.toP fd (MQ.norm fd p))) α ≡ PK.eval (BC.mapP p) α
+  Φ-norm p = mod-eval (MQ.toP fd (MQ.norm fd p)) p (norm-diff p)
 
   Φ-+ : ∀ x y → Φ (TF._+ₖ_ fd x y) ≡ Φ x TG.+K Φ y
-  Φ-+ x y = trans (Φ-norm (TF.toP fd x PF.+ₚ TF.toP fd y))
-    (eval-plus (TF.toP fd x) (TF.toP fd y))
+  Φ-+ x y = trans (Φ-norm (MQ.toP fd x PF.+ₚ MQ.toP fd y))
+    (eval-plus (MQ.toP fd x) (MQ.toP fd y))
 
   Φ-* : ∀ x y → Φ (TF._*ₖ_ fd x y) ≡ Φ x TG.*K Φ y
-  Φ-* x y = trans (Φ-norm (TF.toP fd x PF.*ₚ TF.toP fd y))
-    (eval-times (TF.toP fd x) (TF.toP fd y))
+  Φ-* x y = trans (Φ-norm (MQ.toP fd x PF.*ₚ MQ.toP fd y))
+    (eval-times (MQ.toP fd x) (MQ.toP fd y))
 
   Φ-1 : Φ (TF.1ₖ fd) ≡ TG.1K
   Φ-1 = trans (Φ-norm (PF.const 𝟙)) eval-const-one
 
-  Φ-embed : ∀ a → Φ (TF.norm fd (PF.const a)) ≡ TG.embed a
+  Φ-embed : ∀ a → Φ (MQ.norm fd (PF.const a)) ≡ TG.embed a
   Φ-embed a = trans (Φ-norm (PF.const a))
     (trans (PK.eval-cong α (BC.map-const a)) (PK.eval-const (TG.embed a) α))
 
   -- Injectivity. If Φ x = Φ y, then the difference h = toP x − toP y has Φ(h) = 0. If f ∤ h,
   -- an inverse b with b·h ≡ 1 mod f gives 1 = Φ(b)·0 = 0 in K_g.
-  Φ-inj-aux : ∀ x y → Dec (CF.Diff f (TF.toP fd x) (TF.toP fd y))
-    → PK.eval (BC.mapP (TF.toP fd x PF.+ₚ (PF.-ₚ_ (TF.toP fd y)))) α ≡ TG.0K → x ≡ y
-  Φ-inj-aux x y (yes d) _ = trans (sym (TF.norm-toP fd x))
-    (trans (TF.norm-unique fd {p = TF.toP fd x} {q = TF.toP fd y} (record { difference = d })) (TF.norm-toP fd y))
+  Φ-inj-aux : ∀ x y → Dec (CF.Diff f (MQ.toP fd x) (MQ.toP fd y))
+    → PK.eval (BC.mapP (MQ.toP fd x PF.+ₚ (PF.-ₚ_ (MQ.toP fd y)))) α ≡ TG.0K → x ≡ y
+  Φ-inj-aux x y (yes d) _ = trans (sym (MQ.norm-toP fd x))
+    (trans (MQ.norm-unique fd {p = MQ.toP fd x} {q = MQ.toP fd y} (record { difference = d })) (MQ.norm-toP fd y))
   Φ-inj-aux x y (no ¬d) h0 = ⊥-elim (TG.nontrivial chain)
     where
     chain : TG.1K ≡ TG.0K
-    chain = trans (sym eval-const-one) (trans (sym (mod-eval (b PF.*ₚ (TF.toP fd x PF.+ₚ (PF.-ₚ_ (TF.toP fd y)))) (PF.const 𝟙) (CF._≈[_]_.difference binv)))
-      (trans (PK.eval-cong α (BC.map-* b (TF.toP fd x PF.+ₚ (PF.-ₚ_ (TF.toP fd y)))))
-        (trans (PK.eval-* (BC.mapP b) (BC.mapP (TF.toP fd x PF.+ₚ (PF.-ₚ_ (TF.toP fd y)))) α)
+    chain = trans (sym eval-const-one) (trans (sym (mod-eval (b PF.*ₚ (MQ.toP fd x PF.+ₚ (PF.-ₚ_ (MQ.toP fd y)))) (PF.const 𝟙) (CF._≈[_]_.difference binv)))
+      (trans (PK.eval-cong α (BC.map-* b (MQ.toP fd x PF.+ₚ (PF.-ₚ_ (MQ.toP fd y)))))
+        (trans (PK.eval-* (BC.mapP b) (BC.mapP (MQ.toP fd x PF.+ₚ (PF.-ₚ_ (MQ.toP fd y)))) α)
           (trans (cong (TG._*K_ (PK.eval (BC.mapP b) α)) h0) (mul-zeroʳ _)))))
       where
       bp = MF.field-inverse I ¬d
@@ -162,12 +163,12 @@ module Eval (α : TG.K) (root : PK.eval (BC.mapP f) α ≡ TG.0K) where
       binv = proj₂ bp
 
   Φ-inj : ∀ x y → Φ x ≡ Φ y → x ≡ y
-  Φ-inj x y h = Φ-inj-aux x y (MF.divides? f (TF.toP fd x PF.+ₚ (PF.-ₚ_ (TF.toP fd y))) fd) h0
+  Φ-inj x y h = Φ-inj-aux x y (MF.divides? f (MQ.toP fd x PF.+ₚ (PF.-ₚ_ (MQ.toP fd y))) fd) h0
     where
-    h0 : PK.eval (BC.mapP (TF.toP fd x PF.+ₚ (PF.-ₚ_ (TF.toP fd y)))) α ≡ TG.0K
-    h0 = trans (eval-sub (TF.toP fd x) (TF.toP fd y))
-      (trans (cong (λ z → TG._+K_ z (TG.-K PK.eval (BC.mapP (TF.toP fd y)) α)) h)
-        (KR.-‿inverseʳ (PK.eval (BC.mapP (TF.toP fd y)) α)))
+    h0 : PK.eval (BC.mapP (MQ.toP fd x PF.+ₚ (PF.-ₚ_ (MQ.toP fd y)))) α ≡ TG.0K
+    h0 = trans (eval-sub (MQ.toP fd x) (MQ.toP fd y))
+      (trans (cong (λ z → TG._+K_ z (TG.-K PK.eval (BC.mapP (MQ.toP fd y)) α)) h)
+        (KR.-‿inverseʳ (PK.eval (BC.mapP (MQ.toP fd y)) α)))
 
   ----------------------------------------------------------------------
   -- The map on indices: Fin (qⁿ) → Fin (qⁿ) via the enumerations of K_f and K_g.
@@ -207,7 +208,7 @@ module Eval (α : TG.K) (root : PK.eval (BC.mapP f) α ≡ TG.0K) where
     h = trans (cong dec (sym TF.embed-one)) (dec-enc (TF.1ₖ fd))
 
   Ψ-embed : ∀ a → Ψ (TF.embed a) ≡ TG.embed a
-  Ψ-embed a = trans (cong Φ (dec-enc (TF.norm fd (PF.const a)))) (Φ-embed a)
+  Ψ-embed a = trans (cong Φ (dec-enc (MQ.norm fd (PF.const a)))) (Φ-embed a)
 
   Ψ-inj : ∀ {i j} → Ψ i ≡ Ψ j → i ≡ j
   Ψ-inj {i} {j} h = trans (sym (enc-dec i))
