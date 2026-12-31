@@ -362,6 +362,11 @@ import Matrix.Companion
 import Matrix.CompanionExample
 import Matrix.Resultant
 import Matrix.ResultantExample
+import Matrix.ResultantBridge
+import Matrix.ResultantBridgeCriterion
+import Matrix.ResultantBridgeProduct
+import Matrix.CompanionCharPoly
+import Matrix.PowerBasisDiscriminant
 import Algebra.GoldenUnitRoot
 import Algebra.GoldenUnitRootExample
 import Algebra.F4
