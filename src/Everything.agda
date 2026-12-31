@@ -41,6 +41,7 @@ import LinearAlgebra.TensorKernelNullity
 import Matrix.Adjugate
 import Matrix.CauchyBinet
 import Algebra.FiniteFree
+import Algebra.Divisor
 import Algebra.EuclideanDomain
 import Algebra.EuclideanMeasure
 import Algebra.SmithShape

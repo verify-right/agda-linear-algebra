@@ -39,6 +39,7 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | Quadratic algebra θ² = Aθ + B: Tr(u+vθ) = 2u + Av, N = u² + Auv − Bv², z·z̄ = N, N z̄ = N z, disc = A² + 4B | `Algebra.QuadraticAlgebra.trace-quad`, `norm-quad`, `conj-product₀`, `conj-product₁`, `norm-conj`, `disc-quad` |
 | Coprime a, b with a·b = cⁿ⁺¹ ⇒ a = dⁿ⁺¹·η, η a unit (gcd argument, no unique factorization) | `Algebra.CoprimePower.coprime-power` |
 | Coprime integers with product an odd power are odd powers | `Algebra.CoprimePowerInteger.integer-coprime-odd-power` |
+| Divisors on a set of points: free abelian group, degree, coefficientwise order | `Algebra.Divisor.isAbelianGroup`, `pair-cong`, `pair-unique`, `≤-isPartialOrder` |
 | Extended Euclid from division with remainder and a measure: g = s·a + t·b with cofactors | `Algebra.EuclideanDomain.gcd-cert` |
 | x² = 5y² in ℕ forces x = y = 0; u² + uv − v² = 0 forces u = v = 0 | `Integer.SqrtFive.sq5`, `norm-zero` |
 | Balanced division: 2·\|t − q·m\| ≤ m | `Integer.BalancedDivision.balanced`, `balanced-signed` |
@@ -92,6 +93,7 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 
 | Module | Summary | Origin |
 |---|---|---|
+| `Algebra.Divisor` | Finitely supported integer functions on a type with decidable equality, as formal sums up to equal coefficients: abelian group, degree and weighted pairing, universal property, coefficientwise order. | Stichtenoth, GTM 254, Definition 1.4.1 |
 | `Algebra.GoldenUnitRoot` | Fifth roots of units of ℤ[φ] with 5 ∣ im, without classifying units. |  |
 | `Algebra.FiniteFree.Discriminant` | Discriminant of a finite free commutative algebra and change of basis. | Lang, *Algebra* |
 | `Algebra.FiniteFree.TraceForm` | The trace form of a finite free commutative algebra. |  |
