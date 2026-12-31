@@ -130,15 +130,15 @@ module Eval (α : TG.K) (root : PK.eval (BC.mapP f) α ≡ TG.0K) where
   Φ-norm : ∀ p → PK.eval (BC.mapP (MQ.toP fd (MQ.norm fd p))) α ≡ PK.eval (BC.mapP p) α
   Φ-norm p = mod-eval (MQ.toP fd (MQ.norm fd p)) p (norm-diff p)
 
-  Φ-+ : ∀ x y → Φ (TF._+ₖ_ fd x y) ≡ Φ x TG.+K Φ y
+  Φ-+ : ∀ x y → Φ (MQ._+ₖ_ fd x y) ≡ Φ x TG.+K Φ y
   Φ-+ x y = trans (Φ-norm (MQ.toP fd x PF.+ₚ MQ.toP fd y))
     (eval-plus (MQ.toP fd x) (MQ.toP fd y))
 
-  Φ-* : ∀ x y → Φ (TF._*ₖ_ fd x y) ≡ Φ x TG.*K Φ y
+  Φ-* : ∀ x y → Φ (MQ._*ₖ_ fd x y) ≡ Φ x TG.*K Φ y
   Φ-* x y = trans (Φ-norm (MQ.toP fd x PF.*ₚ MQ.toP fd y))
     (eval-times (MQ.toP fd x) (MQ.toP fd y))
 
-  Φ-1 : Φ (TF.1ₖ fd) ≡ TG.1K
+  Φ-1 : Φ (MQ.1ₖ fd) ≡ TG.1K
   Φ-1 = trans (Φ-norm (PF.const 𝟙)) eval-const-one
 
   Φ-embed : ∀ a → Φ (MQ.norm fd (PF.const a)) ≡ TG.embed a
@@ -189,24 +189,24 @@ module Eval (α : TG.K) (root : PK.eval (BC.mapP f) α ≡ TG.0K) where
   Ψ-+ : ∀ i j → Ψ (i TF.+K j) ≡ Ψ i TG.+K Ψ j
   Ψ-+ i j = trans (cong Φ h2) (Φ-+ (dec i) (dec j))
     where
-    h1 : i TF.+K j ≡ TF.encode (TF._+ₖ_ fd (dec i) (dec j))
+    h1 : i TF.+K j ≡ TF.encode (MQ._+ₖ_ fd (dec i) (dec j))
     h1 = trans (sym (cong₂ TF._+K_ (enc-dec i) (enc-dec j))) (sym (TF.encode-+ (dec i) (dec j)))
-    h2 : dec (i TF.+K j) ≡ TF._+ₖ_ fd (dec i) (dec j)
+    h2 : dec (i TF.+K j) ≡ MQ._+ₖ_ fd (dec i) (dec j)
     h2 = trans (cong dec h1) (dec-enc _)
 
   Ψ-* : ∀ i j → Ψ (i TF.*K j) ≡ Ψ i TG.*K Ψ j
   Ψ-* i j = trans (cong Φ h2) (Φ-* (dec i) (dec j))
     where
-    h1 : i TF.*K j ≡ TF.encode (TF._*ₖ_ fd (dec i) (dec j))
+    h1 : i TF.*K j ≡ TF.encode (MQ._*ₖ_ fd (dec i) (dec j))
     h1 = trans (sym (cong₂ TF._*K_ (enc-dec i) (enc-dec j))) (sym (TF.encode-* (dec i) (dec j)))
-    h2 : dec (i TF.*K j) ≡ TF._*ₖ_ fd (dec i) (dec j)
+    h2 : dec (i TF.*K j) ≡ MQ._*ₖ_ fd (dec i) (dec j)
     h2 = trans (cong dec h1) (dec-enc _)
 
   Ψ-1 : Ψ TF.1K ≡ TG.1K
   Ψ-1 = trans (cong Φ h) Φ-1
     where
-    h : dec TF.1K ≡ TF.1ₖ fd
-    h = trans (cong dec (sym TF.embed-one)) (dec-enc (TF.1ₖ fd))
+    h : dec TF.1K ≡ MQ.1ₖ fd
+    h = trans (cong dec (sym TF.embed-one)) (dec-enc (MQ.1ₖ fd))
 
   Ψ-embed : ∀ a → Ψ (TF.embed a) ≡ TG.embed a
   Ψ-embed a = trans (cong Φ (dec-enc (MQ.norm fd (PF.const a)))) (Φ-embed a)
