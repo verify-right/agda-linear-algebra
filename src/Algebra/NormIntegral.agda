@@ -187,3 +187,37 @@ module _ {n : ℕ} (N : MB.Matrix n n) where
       where
       open import Relation.Binary.Reasoning.Setoid B.setoid
       s = ∏ {n} (λ _ → B.- B.1#)
+
+    trace-integral : Integral (TC.tr N)
+    trace-integral = go n N c (proj₁ charpoly-integral) ic
+      where
+      open import Ring.IntegerSolver B using (solve; _:=_; _:+_; _:*_; :-_; con)
+      open import Data.Integer.Base using (+_)
+      go : ∀ n′ (N′ : MB.Matrix n′ n′) (c′ : Vec B.Carrier n′) → Matrix.Determinant.det polyRing (IP.shift N′) ≈ₚ monic c′ →
+        (∀ i → Integral (lookup c′ i)) → Integral (TC.tr N′)
+      go zero N′ c′ _ _ = integral-resp (Algebra.Morphism.Structures.IsRingHomomorphism.0#-homo hom) (integral-φ R.0#)
+      go (suc k) N′ c′ χm h = integral-resp (B.trans (B.-‿cong (B.trans (B.sym (coeff-monic-top c′)) top)) inv)
+          (integral-neg (h (fromℕ k)))
+        where
+        χ′ = Matrix.Determinant.det polyRing (IP.shift N′)
+        t = TC.tr N′
+        tp = TC.det-trace N′
+        E = χ′ +ₚ -ₚ IP.xpow (suc k) +ₚ const t *ₚ IP.xpow k
+        E0 : coeff E k B.≈ B.0#
+        E0 = B.trans (at (proj₂ tp) k) (B.trans (at (value-list (proj₁ tp)) k) (coeff-toList (tabulate (proj₁ tp))))
+        prod : coeff (const t *ₚ IP.xpow k) k B.≈ t
+        prod = B.trans (at (P.*-comm (const t) (IP.xpow k)) k) (B.trans (at (PB.*-const (IP.xpow k) t) k)
+          (B.trans (PB.coeff-· t (IP.xpow k) k) (B.trans (B.*-congˡ (coeff-xpow-top k)) (B.*-identityʳ t))))
+        expand : coeff E k B.≈ coeff χ′ k B.+ B.- B.0# B.+ t
+        expand = B.trans (PB.coeff-+ (χ′ +ₚ -ₚ IP.xpow (suc k)) (const t *ₚ IP.xpow k) k)
+          (B.+-cong (B.trans (PB.coeff-+ χ′ (-ₚ IP.xpow (suc k)) k)
+            (B.+-congˡ (B.trans (PB.coeff-neg (IP.xpow (suc k)) k) (B.-‿cong (coeff-xpow-below k))))) prod)
+        -- coeff χ k = −t.
+        top′ : coeff χ′ k B.≈ B.- t
+        top′ = B.trans (solve 3 (λ u z s → u := (u :+ :- z :+ s) :+ (z :+ :- s)) B.refl (coeff χ′ k) B.0# t)
+          (B.trans (B.+-cong (B.trans (B.sym expand) E0) (B.+-congʳ (B.refl {B.0#}))) (B.trans (B.+-identityˡ _)
+            (solve 1 (λ s → con (+ 0) :+ :- s := :- s) B.refl t)))
+        top : coeff (monic c′) k B.≈ B.- t
+        top = B.trans (at (P.sym χm) k) top′
+        inv : B.- (B.- t) B.≈ t
+        inv = solve 1 (λ s → :- (:- s) := s) B.refl t
