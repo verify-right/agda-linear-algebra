@@ -35,6 +35,7 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | Integral elements are closed under +, ·, −; φ(r) is integral; integrality is transitive | `Algebra.IntegralClosure.integral-+`, `integral-*`, `integral-neg`, `integral-φ`, `integral-trans` |
 | Kronecker: a monic g ∈ B[X] dividing fᵉ, f ∈ R[X] monic, has coefficients integral over R | `Algebra.KroneckerIntegral.kronecker` |
 | F(N) = 0 ⇒ χ_N ∣ Fⁿ; a matrix root of a monic f ∈ R[X] has integral charpoly coefficients, det and trace | `Algebra.NormIntegralCharpoly.divides-power`, `Algebra.NormIntegral.charpoly-integral`, `det-integral`, `trace-integral` |
+| a ∈ A finite free over B, f(a) = 0 for monic f ∈ R[X] ⇒ χ_a coefficients, N(a), Tr(a) integral over R | `Algebra.NormIntegralElement.charpoly-integral`, `norm-integral`, `trace-integral` |
 | CRT for pairwise comaximal ideals: x ≡ rᵢ mod Iᵢ for all i; I ∩ J ⊆ IJ for comaximal I, J | `Algebra.IdealCRT.crt`, `intersection⊆product` |
 | Iⁱ·Iʲ ⊆ Iⁱ⁺ʲ; v_π(N(ab)) = v_π(N a) + v_π(N b) | `Algebra.LocalValuation.pow-mul`, `norm-valuation` |
 | det of a 2 × 2 matrix | `Matrix.Determinant.Two.det-2` |
@@ -577,6 +578,7 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | [`Algebra.NormIntegralCharpoly`](../src/Algebra/NormIntegralCharpoly.agda) | `Horner.shift-horner` (F(W+D) = F(W) + D·Q for commuting W, D), `horner-hom`, `divides-power` (F(N) = 0 ⇒ F(x)ⁿ = q·det(x·I − N)). | TauCeti `Matrix.isIntegral_charpoly_coeff` |
 | [`Algebra.TraceIntegralCharpoly`](../src/Algebra/TraceIntegralCharpoly.agda) | `det-pol-row`, `det-trace` (det(x·I − C) = x^{n+1} − (tr C)xⁿ + lower terms). | Mathlib `Matrix.trace_eq_neg_charpoly_coeff` |
 | [`Algebra.NormIntegral`](../src/Algebra/NormIntegral.agda) | `χ-monic`, `charpoly-integral`, `det-integral`, `trace-integral`. | Mathlib `Algebra.isIntegral_norm`, `Algebra.isIntegral_trace` |
+| [`Algebra.NormIntegralElement`](../src/Algebra/NormIntegralElement.agda) | `matrix-root` (f(a) = 0 ⇒ f(M a) = 0), `charpoly-integral`, `norm-integral`, `trace-integral`. | Mathlib `Algebra.isIntegral_norm`, `Algebra.isIntegral_trace` |
 | [`Algebra.IdealCRT`](../src/Algebra/IdealCRT.agda) | Pairwise comaximal ideals: `basis` eᵢ ≡ 1 mod Iᵢ, eᵢ ∈ Iⱼ (j ≠ i); `crt : crt-solution r ≡ r k mod I k`; `intersection⊆product`. | Atiyah–Macdonald, Prop. 1.10; Mathlib `Ideal.quotientInfRingEquivPiQuotient` |
 | [`Algebra.RationalAMGM`](../src/Algebra/RationalAMGM.agda), [`Matrix.DeterminantBound`](../src/Matrix/DeterminantBound.agda), [`Matrix.FrobeniusTriangle`](../src/Matrix/FrobeniusTriangle.agda) | `amgm-ℚ : s^s·∏x ≤ (∑x)^s` for xᵢ ≥ 0 over ℚ; `det-bound : s^s·det(A)² ≤ (frob A)^s`; `frob-triangle` (no square roots); `det-bound-sum`, `det-bound-diff : s^s·det(M)² ≤ ((a+b)²)^s` for M = P ± Q with `frob P ≤ a²`, `frob Q ≤ b²`, a, b > 0. Step 4 of OpenAI, *Arithmetic tensor geometry*, Theorem 2.1; no SVD. |  |
 
