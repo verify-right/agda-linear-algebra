@@ -115,10 +115,9 @@ diagonal-bil {n} {m} {G} {L} {d} f x y = trans (dot-congʳ x row) (sym (dot-asso
       ≡⟨ dot-congʳ (L i) (λ j → trans (dot-*ˡ (d j) (λ k → L k j) y) (cong (d j *_) (dot-comm (λ k → L k j) y))) ⟩
     dot (L i) (λ j → d j * coord L y j) ∎
 
-private
-  sum-nonpos : ∀ k (f : Fin k → ℚ) → (∀ i → f i ≤ 0ℚ) → sum f ≤ 0ℚ
-  sum-nonpos zero f h = ≤-refl
-  sum-nonpos (suc k) f h = +-mono-≤ (h fzero) (sum-nonpos k (λ i → f (fsuc i)) (λ i → h (fsuc i)))
+sum-nonpos : ∀ k (f : Fin k → ℚ) → (∀ i → f i ≤ 0ℚ) → sum f ≤ 0ℚ
+sum-nonpos zero f h = ≤-refl
+sum-nonpos (suc k) f h = +-mono-≤ (h fzero) (sum-nonpos k (λ i → f (fsuc i)) (λ i → h (fsuc i)))
 
 -- At most one positive weight, at j₀.
 one-positive-reverse : {G : Fin n → Fin n → ℚ} {L : Fin n → Fin m → ℚ} {d : Fin m → ℚ} → Factors G L d →

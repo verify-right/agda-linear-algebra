@@ -139,23 +139,20 @@ module Pivot (G : Mat (suc n)) (G-sym : Symmetric G) (a : ℚ) (l : Fin n → �
     value = trans (form-split (- dot l y) y)
       (solve 3 (λ a t s → a :* ((:- t :+ t) :* (:- t :+ t)) :+ s := s) refl a (dot l y) (form schur y))
 
-  -- L = [1 0; l L′], d = (a, d′).
-  lift-factorization : 0ℚ ≤ a → Factorization schur → Factorization G
-  lift-factorization a≥0 F = record { L = L⁺ ; d = a ∷ d ; d-nonneg = nonneg ; factors = eq }
+  -- L = [1 0; l L′], d = (a, d′).  The sign of a is not used.
+  extend : Mat n → Mat (suc n)
+  extend L fzero = 1ℚ ∷ (λ _ → 0ℚ)
+  extend L (fsuc i) = l i ∷ L i
+
+  extend-factors : (L : Mat n) (d : Fin n → ℚ) → Factors schur L d → Factors G (extend L) (a ∷ d)
+  extend-factors L d factors = eq
     where
-    open Factorization F
-    L⁺ : Mat (suc n)
-    L⁺ fzero = 1ℚ ∷ (λ _ → 0ℚ)
-    L⁺ (fsuc i) = l i ∷ L i
-    nonneg : ∀ j → 0ℚ ≤ (a ∷ d) j
-    nonneg fzero = a≥0
-    nonneg (fsuc j) = d-nonneg j
     vanishing : ∀ (w : Fin n → ℚ) → sum (λ j → 0ℚ * d j * w j) ≡ 0ℚ
     vanishing w = sum-all-zero (λ j → 0ℚ * d j * w j)
       (λ j → trans (cong (_* w j) (*-zeroˡ (d j))) (*-zeroˡ (w j)))
     top : ∀ q (w : Fin n → ℚ) → 1ℚ * a * q + sum (λ j → 0ℚ * d j * w j) ≡ a * q
     top q w = trans (cong₂ _+_ (cong (_* q) (*-identityˡ a)) (vanishing w)) (+-identityʳ (a * q))
-    eq : Factors G L⁺ (a ∷ d)
+    eq : Factors G (extend L) (a ∷ d)
     eq fzero fzero = trans corner (sym (trans (top 1ℚ (λ _ → 0ℚ)) (*-identityʳ a)))
     eq fzero (fsuc k) = trans (row k) (sym (top (l k) (L k)))
     eq (fsuc i) fzero = trans (column i) (sym (trans (cong₂ _+_
@@ -164,6 +161,14 @@ module Pivot (G : Mat (suc n)) (G-sym : Symmetric G) (a : ℚ) (l : Fin n → �
     eq (fsuc i) (fsuc k) = trans
       (solve 4 (λ c a p q → c := p :* a :* q :+ (c :- a :* (p :* q))) refl (G (fsuc i) (fsuc k)) a (l i) (l k))
       (cong (l i * a * l k +_) (factors i k))
+
+  lift-factorization : 0ℚ ≤ a → Factorization schur → Factorization G
+  lift-factorization a≥0 F = record { L = extend L ; d = a ∷ d ; d-nonneg = nonneg ; factors = extend-factors L d factors }
+    where
+    open Factorization F
+    nonneg : ∀ j → 0ℚ ≤ (a ∷ d) j
+    nonneg fzero = a≥0
+    nonneg (fsuc j) = d-nonneg j
 
   lift : 0ℚ ≤ a → Decision schur → Decision G
   lift a≥0 (inj₁ F) = inj₁ (lift-factorization a≥0 F)
