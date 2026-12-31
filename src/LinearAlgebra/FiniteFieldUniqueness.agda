@@ -41,6 +41,7 @@ import LinearAlgebra.FiniteFieldRootInExtension isFieldF inverseF 1≢0F f e I g
 import Algebra.Polynomial.Base isFieldF as PF
 import Algebra.Polynomial.Congruence isFieldF as CF
 import Algebra.Polynomial.MonogenicField isFieldF _≟_ inverseF as MF
+import Algebra.Polynomial.MonogenicQuotient
 module TF = FFT.Tower isFieldF inverseF 1≢0F f e I
 module TG = FFT.Tower isFieldF inverseF 1≢0F g e J
 module MQ = Algebra.Polynomial.MonogenicQuotient isFieldF _≟_ inverseF f {ℕ.suc e}
