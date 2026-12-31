@@ -37,7 +37,7 @@ module LinearAlgebra.FiniteFieldUniqueness {q : ℕ}
   where
 
 import LinearAlgebra.FiniteFieldBaseChange isFieldF inverseF 1≢0F g e J as BC
-import LinearAlgebra.FiniteFieldRootInExtension isFieldF inverseF 1≢0F f e I g J as RIE
+import LinearAlgebra.FiniteFieldRootInExtension isFieldF inverseF 1≢0F f e I g e J as RIE
 import Algebra.Polynomial.Base isFieldF as PF
 import Algebra.Polynomial.Congruence isFieldF as CF
 import Algebra.Polynomial.MonogenicField isFieldF _≟_ inverseF as MF
@@ -238,6 +238,6 @@ iso-of α root = Eval.Ψ α root , record
   ; surjective = Eval.Ψ-surj α root
   }
 
--- Uniqueness: for a root α of mapP f (`RIE.root-in-extension`), Ψ is an isomorphism K_f → K_g.
+-- Uniqueness: for a root α of mapP f (`RIE.root-in-extension`, with m = 1), Ψ is an isomorphism K_f → K_g.
 uniqueness : ∃ λ (Ψ′ : TF.K → TG.K) → IsFieldIso Ψ′
-uniqueness = iso-of (proj₁ RIE.root-in-extension) (proj₂ RIE.root-in-extension)
+uniqueness = iso-of (proj₁ (RIE.root-in-extension 1 (sym (Data.Nat.Properties.*-identityˡ (ℕ.suc e))))) (proj₂ (RIE.root-in-extension 1 (sym (Data.Nat.Properties.*-identityˡ (ℕ.suc e)))))

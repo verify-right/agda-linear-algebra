@@ -15,6 +15,7 @@ open import Algebra.Structures using (IsCommutativeRing)
 open import Algebra.Bundles using (CommutativeRing)
 open import Data.Nat.Base using (ℕ; zero; suc; z≤n; s≤s; _≤_; _<_; _^_)
 import Data.Nat.Properties as ℕP
+import Data.Nat.Base as ℕ
 open import Data.Fin.Base using (Fin)
 import Data.Fin.Base as F
 import Data.Fin.Base
@@ -39,14 +40,14 @@ module LinearAlgebra.FiniteFieldRootInExtension {q : ℕ}
   (isFieldF : IsCommutativeRing _≡_ _⊕_ _⊗_ ⊖_ 𝟘 𝟙)
   (inverseF : ∀ x → x ≢ 𝟘 → ∃ λ y → x ⊗ y ≡ 𝟙)
   (1≢0F : 𝟙 ≢ 𝟘)
-  (f : List (Fin q)) (e : ℕ) (I : FFT.Irreducible isFieldF inverseF 1≢0F f e)
-  (g : List (Fin q)) (J : FFT.Irreducible isFieldF inverseF 1≢0F g e)
+  (f : List (Fin q)) (ef : ℕ) (I : FFT.Irreducible isFieldF inverseF 1≢0F f ef)
+  (g : List (Fin q)) (eg : ℕ) (J : FFT.Irreducible isFieldF inverseF 1≢0F g eg)
   where
 
 open import Algebra.Polynomial.Base isFieldF
-import LinearAlgebra.FiniteFieldBaseChange isFieldF inverseF 1≢0F g e J as BC
-module TF = FFT.Tower isFieldF inverseF 1≢0F f e I
-module TG = FFT.Tower isFieldF inverseF 1≢0F g e J
+import LinearAlgebra.FiniteFieldBaseChange isFieldF inverseF 1≢0F g eg J as BC
+module TF = FFT.Tower isFieldF inverseF 1≢0F f ef I
+module TG = FFT.Tower isFieldF inverseF 1≢0F g eg J
 import Algebra.Polynomial.Base TG.isField as PK
 import LinearAlgebra.FiniteFieldRoots TG.isField _≟_ TG.inverse TG.nontrivial as RT
 import Algebra.Polynomial.Degree TG.isField _≟_ as DK
@@ -102,10 +103,10 @@ fneg-unique {x} {y} {z} h1 h2 = trans (sym (FR.+-identityʳ y))
 fneg-zero : ⊖ 𝟘 ≡ 𝟘
 fneg-zero = fneg-unique (FR.-‿inverseʳ 𝟘) (FR.+-identityʳ 𝟘)
 
-G-degree : 2 ≤ q ^ suc e → DF.Degree BC.G (q ^ suc e)
+G-degree : 2 ≤ q ^ suc eg → DF.Degree BC.G (q ^ suc eg)
 G-degree Q2 = DF.degree-at lead above
   where
-  Q = q ^ suc e
+  Q = q ^ suc eg
   coeffG : ∀ n → PL.coeff BC.G n ≡ PL.coeff (CF.power PL.X Q) n + PL.coeff (-ₚ PL.X) n
   coeffG n = PL.coeff-+ (CF.power PL.X Q) (-ₚ PL.X) n
   coeffG-top : PL.coeff BC.G Q ≡ 1#
@@ -119,20 +120,23 @@ G-degree Q2 = DF.degree-at lead above
                                     (trans (PL.coeff-neg PL.X n) (trans (cong ⊖_ (coeff-X n (ℕP.≤-trans Q2 (ℕP.≤-trans (ℕP.n≤1+n Q) Q<n)))) fneg-zero)))
                                   (RFR.+-identityʳ 0#))
 
--- f divides G in F_q[X]: this is the Frobenius identity of F_q[X]/(f) (Xp = X and G = X^Q + (−X)).
-f-divides-G : f ∣ BC.G
-f-divides-G = TF.X-frobenius-divides
+-- f divides G in F_q[X] when suc eg = m · suc ef: the identity x^(q^(suc eg)) = x holds on F_{q^(suc ef)}
+-- because suc eg is a multiple of suc ef (`TF.X-frobenius-period-divides`).
+f-divides-G : ∀ m → suc eg ≡ m ℕ.* suc ef → f ∣ BC.G
+f-divides-G m eq = subst (λ k → f ∣ (CF.power X k +ₚ (-ₚ X)))
+  (cong (q ^_) (trans (ℕP.*-comm (suc ef) m) (sym eq)))
+  (TF.X-frobenius-period-divides m)
 
 -- The root of mapP f in K, from `FiniteFieldRoots.root-exists` on the list of all elements of K.
-root-in-extension : Σ (Fin (q ^ suc e)) (λ α → PK.eval (BC.mapP f) α ≡ TG.0K)
-root-in-extension = RT.root-exists (allFin Q) (allFin⁺ Q) (λ a → ∈-allFin a) BC.eval-G degg pg degp (s≤s z≤n)
+root-in-extension : ∀ m → suc eg ≡ m ℕ.* suc ef → Σ (Fin (q ^ suc eg)) (λ α → PK.eval (BC.mapP f) α ≡ TG.0K)
+root-in-extension m eq = RT.root-exists (allFin Q) (allFin⁺ Q) (λ a → ∈-allFin a) BC.eval-G degg pg degp (s≤s z≤n)
   where
-  Q = q ^ suc e
+  Q = q ^ suc eg
   Q2 : 2 ≤ Q
   Q2 = two≤ TG.1K TG.0K TG.nontrivial
   degg : DK.Degree (BC.mapP BC.G) (length (allFin Q))
   degg = subst (DK.Degree (BC.mapP BC.G)) (sym (length-tabulate {n = Q} (λ i → i))) (BC.map-degree (G-degree Q2))
   pg : BC.mapP f PK.∣ BC.mapP BC.G
-  pg = BC.map-divides f-divides-G
-  degp : DK.Degree (BC.mapP f) (suc e)
+  pg = BC.map-divides (f-divides-G m eq)
+  degp : DK.Degree (BC.mapP f) (suc ef)
   degp = BC.map-degree (MF.Irreducible.f-degree I)
