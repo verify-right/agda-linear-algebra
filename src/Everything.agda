@@ -574,6 +574,9 @@ import Matrix.IntegerHadamard
 import Matrix.DiagonalForm
 import Matrix.LDLDecision
 import Matrix.LDLDecisionExample
+import Matrix.SignedLDL
+import Matrix.SignedLDLExample
+import Matrix.SignedLDLInertia
 import Matrix.SymmetricForm
 import Matrix.KernelRetention
 import Matrix.KroneckerDeterminantPower

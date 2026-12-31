@@ -625,6 +625,8 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | [`Matrix.SymmetricForm`](../src/Matrix/SymmetricForm.agda) | Symmetric rational bilinear form B, Q x = B x x. `psd-radical`: Q ≥ 0 and Q x = 0 imply B x y = 0; `psd-cauchy-schwarz`: Q ≥ 0 implies (B x y)² ≤ Q x · Q y; `reverse-cauchy-schwarz`: Q ≤ 0 on ker u and Q x > 0 imply Q x · Q y ≤ (B x y)². No basis, eigenvalues or nondegeneracy. | Horn, Johnson, *Matrix Analysis*, §5.1 |
 | [`Matrix.DiagonalForm`](../src/Matrix/DiagonalForm.agda) | `diagonal-bil`: G = L·diag(d)·Lᵀ implies xᵀGy = Σⱼ dⱼ (xᵀL)ⱼ (yᵀL)ⱼ; `one-positive-reverse`: if at most one dⱼ is positive and xᵀGx > 0 then (xᵀGx)(yᵀGy) ≤ (xᵀGy)². |  |
 | [`Matrix.LDLDecision`](../src/Matrix/LDLDecision.agda), [`Matrix.LDLDecisionExample`](../src/Matrix/LDLDecisionExample.agda) | `decide`: a rational symmetric G is L·diag(d)·Lᵀ with d ≥ 0, or has x with xᵀGx < 0; `psd-factorize`: xᵀGx ≥ 0 for all x implies the factorisation. | Golub, Van Loan, *Matrix Computations*, §4.1–4.2 |
+| [`Matrix.SignedLDL`](../src/Matrix/SignedLDL.agda) | `signed`: a rational symmetric G is L·diag(d)·Lᵀ with d of any sign and M = L⁻¹; `diagonalises`: (M G Mᵀ)ᵢₖ = δᵢₖ dₖ; `congruence`: a decomposition of E G Eᵀ with E invertible gives one of G. | Horn, Johnson, *Matrix Analysis*, §4.5 |
+| [`Matrix.SignedLDLInertia`](../src/Matrix/SignedLDLInertia.agda), [`Matrix.SignedLDLExample`](../src/Matrix/SignedLDLExample.agda) | `counts`: n₊ + n₋ + n₀ = n; `positive-bound`, `negative-bound`: n± of a decomposition with L invertible is at most n± of any factorisation G = L′ diag(d′) L′ᵀ; `sylvester`, `inertia-unique`: the inertia does not depend on the decomposition. | Horn, Johnson, *Matrix Analysis*, Theorem 4.5.8 |
 
 ## Linear algebra
 
