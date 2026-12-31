@@ -28,6 +28,7 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | Coordinate vectors of a table form a commutative ring; a commutative unital algebra structure on Rⁿ linear in its first argument comes from a table | `Algebra.FreeAlgebraNormProduct.algebraRing`, `Product.table` |
 | Change of basis with P Q = I = Q P: M′ a = Q·M(P a)·P, N′ a = N(P a), Tr′ a = Tr(P a) | `Algebra.FreeAlgebraNormBasis.M-change`, `norm-change`, `trace-change` |
 | det of the block matrix (φ(Nᵢⱼ)) = det φ(det N) for a homomorphism φ : S → Matₙ(T) of commutative rings (Silvester, Theorem 1) | `Algebra.FreeAlgebraNormBlock.det-blocks` |
+| Tower A/B/R: product-basis table, N_{A/R} = N_{B/R} ∘ N_{A/B}, Tr_{A/R} = Tr_{B/R} ∘ Tr_{A/B} | `Algebra.FreeAlgebraNormTower.tower`, `norm-tower`, `trace-tower` |
 | det of a 2 × 2 matrix | `Matrix.Determinant.Two.det-2` |
 | Quadratic algebra θ² = Aθ + B: Tr(u+vθ) = 2u + Av, N = u² + Auv − Bv², z·z̄ = N, N z̄ = N z, disc = A² + 4B | `Algebra.QuadraticAlgebra.trace-quad`, `norm-quad`, `conj-product₀`, `conj-product₁`, `norm-conj`, `disc-quad` |
 | Coprime a, b with a·b = cⁿ⁺¹ ⇒ a = dⁿ⁺¹·η, η a unit (gcd argument, no unique factorization) | `Algebra.CoprimePower.coprime-power` |
