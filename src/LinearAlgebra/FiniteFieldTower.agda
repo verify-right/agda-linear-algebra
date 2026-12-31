@@ -243,3 +243,29 @@ module Tower (f : List (Fin q)) (e : ℕ) (I : Irreducible f e) where
   -- The irreducible f divides X^(qⁿ) − X in F_q[X].
   X-frobenius-divides : Diff f (power Xp (q ^ n)) Xp
   X-frobenius-divides = _≈[_]_.difference X-frobenius
+
+  -- The identity x^k = x for every x, for an exponent k; then X^k ≈ X modulo f. The case
+  -- k = qⁿ is `X-frobenius`. Here k = qⁿ·m gives the Frobenius identity of F_{q^(n·m)}.
+  X-frobenius-pow : ∀ k → (∀ x → pow k x ≡ x) → power Xp k ≈[ f ] Xp
+  X-frobenius-pow k hk = mod-trans (mod-sym (Relation.Binary.PropositionalEquality.subst
+      (λ z → toP f-degree z ≈[ f ] power Xp k) (frobE-k Xe) (powE-toP k Xe Xp (norm-correct f-degree Xp))))
+    (norm-correct f-degree Xp)
+    where
+    frobE-k : ∀ x → powE k x ≡ x
+    frobE-k x = encode-inj (trans (encode-pow k x) (hk (encode x)))
+
+  pow-one : ∀ x → pow 1 x ≡ x
+  pow-one x = IsCommutativeRing.*-identityʳ isField x
+
+  -- x^(qⁿ·m) = x for every x ∈ K and every m: in K = F_{q^n}, the Frobenius φ^n is the identity
+  -- on F_{q^(n·m)}, so the m-fold iterate of x ↦ x^(qⁿ) is the identity.
+  frob-period : ∀ m x → pow (q ^ (n * m)) x ≡ x
+  frob-period zero x = trans (cong (λ k → pow (q ^ k) x) (ℕP.*-zeroʳ n)) (pow-one x)
+  frob-period (suc m) x = trans (cong (λ k → pow k x) (trans (cong (q ^_) (ℕP.*-suc n m))
+      (ℕP.^-distribˡ-+-* q n (n * m))))
+    (trans (sym (pow-pow (q ^ n) (q ^ (n * m)) x))
+      (trans (frob-period m (pow (q ^ n) x)) (frobenius-qⁿ x)))
+
+  -- X^(qⁿ·m) ≈ X modulo f: f divides X^(qⁿᵐ) − X.
+  X-frobenius-period-divides : ∀ m → Diff f (power Xp (q ^ (n * m))) Xp
+  X-frobenius-period-divides m = _≈[_]_.difference (X-frobenius-pow (q ^ (n * m)) (frob-period m))
