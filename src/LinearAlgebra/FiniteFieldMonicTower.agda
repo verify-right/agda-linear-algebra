@@ -33,4 +33,5 @@ import LinearAlgebra.FiniteFieldTower isFieldF inverseF 1≢0F as FFT
 
 -- The field F_{q^(suc k)} = F_q[X]/(f) for the monic irreducible f of degree suc k found above.
 module Ext (k : ℕ) = FFT.Tower _ k (proj₂ (monic-irreducible-exists k))
-  using (isField; inverse; nontrivial; embed; embed-injective; embed-fixed; frobenius-qⁿ; frob-permutation)
+  using (isField; inverse; nontrivial; embed; embed-injective; embed-fixed; embed-add; embed-mul; embed-one;
+    embed-zero; frobenius-qⁿ; frob-permutation)
