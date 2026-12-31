@@ -667,3 +667,8 @@ import Algebra.FreeAlgebraNormBasis
 import Algebra.FreeAlgebraNormBlock
 import Algebra.FreeAlgebraNormTower
 import Algebra.FreeAlgebraNormCharpoly
+import Algebra.IntegralPolynomial
+import Algebra.IntegralElement
+import Algebra.IntegralClosure
+import Algebra.IdealCRT
+import Algebra.LocalValuation
