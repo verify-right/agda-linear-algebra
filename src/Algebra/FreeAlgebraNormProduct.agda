@@ -1,7 +1,8 @@
 {-# OPTIONS --safe --without-K #-}
 -- The ring of a finite free commutative algebra, and the structure constants of a product.
 --
---   * `algebraRing T`: coordinate vectors with the product `_⊙_` of a `Table` form a commutative ring.
+--   * `algebraRing T`: coordinate vectors with the product `_⊙_` of a `Table` form a commutative ring;
+--     `scalar-isRingHomomorphism`: r ↦ r·1 is a ring homomorphism into it.
 --   * `Product.table`: a commutative, associative, unital product on Rⁿ that is linear in its first argument,
 --     x ∙ y = Σ_i x_i (e_i ∙ y), comes from the table c_ijk = (e_i ∙ e_j)_k, and `_⊙_` of that table is ∙.
 -- Reference: N. Bourbaki, Algèbre, Chap. III, §1.7 (multiplication table of a basis).
@@ -17,6 +18,9 @@ open import Matrix.Base semiring using (Matrix; _·_; I; _≋_; sum; sum-cong-�
 open import Matrix.Identity semiring using (I-sym)
 open import Algebra.Properties.CommutativeMonoid.Sum +-commutativeMonoid using (∑-distrib-+)
 open import Algebra.FiniteFree R
+open import Algebra.FreeAlgebraTrace R using (scalar)
+open import Algebra.Morphism.Structures using (IsRingHomomorphism)
+open import Algebra.Properties.Ring ring using (-‿distribˡ-*)
 open import Ring.IntegerSolver R using (solve; _:=_; _:*_)
 
 module _ {n : ℕ} (T : Table n) where
@@ -95,6 +99,26 @@ module _ {n : ℕ} (T : Table n) where
         ; *-identity = ⊙-identityˡ , ⊙-identityʳ
         ; distrib = ⊙-distribˡ , ⊙-distribʳ }
       ; *-comm = ⊙-comm } }
+
+  -- r ↦ r·1 is a ring homomorphism into the algebra.
+  scalar-isRingHomomorphism : IsRingHomomorphism rawRing (CommutativeRing.rawRing algebraRing) (scalar T)
+  scalar-isRingHomomorphism = record
+    { isSemiringHomomorphism = record
+      { isNearSemiringHomomorphism = record
+        { +-isMonoidHomomorphism = record
+          { isMagmaHomomorphism = record
+            { isRelHomomorphism = record { cong = λ e i → *-congʳ e }
+            ; homo = λ x y i → distribʳ (one i) x y }
+          ; ε-homo = λ i → zeroˡ (one i) }
+        ; *-homo = scalar-* }
+      ; 1#-homo = λ i → *-identityˡ (one i) }
+    ; -‿homo = λ x i → sym (-‿distribˡ-* x (one i)) }
+    where
+    scalar-* : ∀ x y k → scalar T (x * y) k ≈ (scalar T x ∙ scalar T y) k
+    scalar-* x y k = sym (trans
+      (sum-cong-≋ {n} (λ j → trans (*-congʳ (trans (M-scale T x one k j) (*-congˡ (M-one T k j))))
+        (solve 3 (λ x d z → x :* d :* z := d :* (x :* z)) refl x (I k j) (scalar T y j))))
+      (trans (delta-left k (λ j → x * scalar T y j)) (sym (*-assoc x y (one k)))))
 
 module Product {n : ℕ} (_⋆_ : El n → El n → El n) (u : El n)
   (cong : ∀ {a a′ b b′ : El n} → (∀ i → a i ≈ a′ i) → (∀ i → b i ≈ b′ i) → ∀ k → (a ⋆ b) k ≈ (a′ ⋆ b′) k)
