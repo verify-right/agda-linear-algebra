@@ -378,6 +378,7 @@ import NumberTheory.PowerDivides
 import NumberTheory.CoprimeSquare
 import NumberTheory.PythagoreanTriple
 import NumberTheory.DivisorMobius
+import NumberTheory.FrobeniusSet
 import NumberTheory.PythagoreanTripleExample
 import NumberTheory.GaussianDivision
 import NumberTheory.GaussianDivisionExample
