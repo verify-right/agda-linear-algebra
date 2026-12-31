@@ -649,3 +649,4 @@ import Algebra.FreeAlgebraTrace
 import Algebra.FreeAlgebraNorm
 import Algebra.FreeAlgebraNormProduct
 import Algebra.FreeAlgebraNormBasis
+import Algebra.FreeAlgebraNormBlock
