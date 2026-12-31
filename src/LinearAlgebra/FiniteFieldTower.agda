@@ -84,8 +84,8 @@ module Tower (f : List (Fin q)) (e : ℕ) (I : Irreducible f e) where
   private
     module MQ = Algebra.Polynomial.MonogenicQuotient isFieldF _≟_ inverseF f {n}
     module MF = MQ.Field f-degree I
-  open import Algebra.Polynomial.Base isFieldF using (const; _≈ₚ_; ≈-head; ≈-trans; coeffs)
-  open import Algebra.Polynomial.Congruence isFieldF using (_≈[_]_; ≈⇒≈[]; mod-trans; mod-sym; mod-+; mod-*)
+  open import Algebra.Polynomial.Base isFieldF using (Poly; const; _≈ₚ_; _*ₚ_; ≈-head; ≈-trans; coeffs)
+  open import Algebra.Polynomial.Congruence isFieldF using (_≈[_]_; ≈⇒≈[]; mod-trans; mod-sym; mod-+; mod-*; power; Diff)
   open import Algebra.Polynomial.MonogenicField isFieldF _≟_ inverseF using (unique-representative; const-*)
 
   -- The representatives of F[X]/(f) and their field structure.
@@ -195,3 +195,51 @@ module Tower (f : List (Fin q)) (e : ℕ) (I : Irreducible f e) where
   embed-fixed : ∀ a → frob (embed a) ≡ embed a
   embed-fixed a = trans (sym (Powers.pow-hom isField embed embed-one embed-mul q a))
     (cong embed (LinearAlgebra.FiniteFieldFrobenius.frobenius isFieldF inverseF 1≢0F a))
+
+  ------------------------------------------------------------------------
+  -- X^(qⁿ) ≡ X modulo f: the Frobenius identity of K, read in F[X]/(f).
+  --
+  -- Let Xe = X mod f ∈ F[X]/(f), with the representative Xp = X. Powers of Xe are taken in
+  -- Elem; their representatives are the powers of Xp modulo f (`powE-toP`). The map `encode`
+  -- is a bijection that preserves products, so the identity x^(qⁿ) = x in K (`frobenius-qⁿ`)
+  -- gives powE (qⁿ) Xe ≡ Xe in Elem (`frobE`). Hence X^(qⁿ) ≈ X modulo f.
+  -- Reference: Lidl and Niederreiter, Finite Fields, 2nd ed., Theorem 2.14 (x^(qⁿ) = x in F_{qⁿ};
+  -- an irreducible f of degree n divides X^(qⁿ) − X).
+
+  private
+    module PK = Powers isField
+
+    powE : ℕ → Elem → Elem
+    powE k x = foldr (_*ₖ_ f-degree) (1ₖ f-degree) (replicate k x)
+
+    encode-inj : ∀ {a b} → encode a ≡ encode b → a ≡ b
+    encode-inj {a} {b} eq = trans (sym (Inverse.strictlyInverseˡ enumerate a))
+      (trans (cong (Inverse.to enumerate) eq) (Inverse.strictlyInverseˡ enumerate b))
+
+    encode-pow : ∀ k x → encode (powE k x) ≡ pow k (encode x)
+    encode-pow k x = PK.pow-hom encode refl encode-* k x
+
+    frobE : ∀ x → powE (q ^ n) x ≡ x
+    frobE x = encode-inj (trans (encode-pow (q ^ n) x) (frobenius-qⁿ (encode x)))
+
+    -- Representatives of powers of x are the powers of a representative of x.
+    powE-toP : ∀ k x P → toP f-degree x ≈[ f ] P → toP f-degree (powE k x) ≈[ f ] power P k
+    powE-toP zero x P _ = norm-correct f-degree (const 𝟙)
+    powE-toP (suc k) x P h = mod-trans (norm-correct f-degree (toP f-degree x *ₚ toP f-degree (powE k x)))
+      (mod-* h (powE-toP k x P h))
+
+    Xp : Poly
+    Xp = 𝟘 L.∷ 𝟙 L.∷ L.[]
+
+    Xe : Elem
+    Xe = norm f-degree Xp
+
+  -- X^(qⁿ) ≈ X modulo f.
+  X-frobenius : power Xp (q ^ n) ≈[ f ] Xp
+  X-frobenius = mod-trans (mod-sym (Relation.Binary.PropositionalEquality.subst (λ z → toP f-degree z ≈[ f ] power Xp (q ^ n)) (frobE Xe)
+      (powE-toP (q ^ n) Xe Xp (norm-correct f-degree Xp))))
+    (norm-correct f-degree Xp)
+
+  -- The irreducible f divides X^(qⁿ) − X in F_q[X].
+  X-frobenius-divides : Diff f (power Xp (q ^ n)) Xp
+  X-frobenius-divides = _≈[_]_.difference X-frobenius
