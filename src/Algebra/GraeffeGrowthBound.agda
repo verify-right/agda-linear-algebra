@@ -251,3 +251,55 @@ module Convolution (q D Kc : Carrier) (q≥0 : 0# ≤ q) (q≤D : q ≤ D) (K≥
 
     growth : ∀ k → ∣ h k ∣ ≤ Kc * D ^ k
     growth k = upto k k NP.≤-refl
+
+------------------------------------------------------------------------
+-- The two instances.
+
+module Instances (h b : Series) (C q : Carrier) (C>0 : 0# < C) (q>0 : 0# < q)
+  (rec : ∀ m → suc m × h (suc m) ≡ (series (suc m) (λ j → b (suc j)) ⊛ h) m)
+  (hb : ∀ j → ∣ b (suc j) ∣ ≤ C * q ^ suc j)
+  (h0 : h 0 ≡ 1#) where
+
+  private
+    q≥0 : 0# ≤ q
+    q≥0 = <⇒≤ q>0
+    C≥0 : 0# ≤ C
+    C≥0 = <⇒≤ C>0
+    h0≤1 : ∣ h 0 ∣ ≤ 1#
+    h0≤1 = ≤-reflexive (trans (cong ∣_∣ h0) abs-1)
+
+    up : ∀ {x} → 0# ≤ x → q ≤ q + x
+    up {x} x≥0 = subst (_≤ q + x) (+-identityʳ q) (+-monoʳ-≤ q x≥0)
+
+    strict : ∀ {x} → 0# < x → q < q + x
+    strict {x} x>0 le = x>0 (subst₂ _≤_ (solve 2 (λ q x → q :+ x :+ :- q := x) refl q x) (-‿inverseʳ q) (+-monoˡ-≤ (- q) le))
+
+    diff : ∀ x → (q + x) - q ≡ x
+    diff x = solve 2 (λ q x → q :+ x :- q := x) refl q x
+
+  -- |hₖ| ≤ (q + C·q)ᵏ.
+  growth-coarse : ∀ k → ∣ h k ∣ ≤ (q + C * q) ^ k
+  growth-coarse k = subst (∣ h k ∣ ≤_) (*-identityˡ _) (G.growth k)
+    where
+    Cq>0 = *-pos C>0 q>0
+    module G = Convolution.Growth q (q + C * q) 1# q≥0 (up (<⇒≤ Cq>0)) 0≤1 h b C C≥0 1 (strict Cq>0) rec hb
+      (≤-reflexive (sym (trans (cong ((1# + 0#) *_) (diff (C * q))) (trans (cong (_* (C * q)) (+-identityʳ 1#)) (*-identityˡ _)))))
+      h0≤1 (λ { k (s≤s ()) })
+
+  -- |hₖ| ≤ (1 + C)ᵀ·(q + ε)ᵏ when C·q ≤ T·ε.
+  growth-fine : (ε : Carrier) → 0# < ε → (T : ℕ) → C * q ≤ (T × 1#) * ε → ∀ k → ∣ h k ∣ ≤ (1# + C) ^ T * (q + ε) ^ k
+  growth-fine ε ε>0 T CT = G.growth
+    where
+    1+C≥1 : 1# ≤ 1# + C
+    1+C≥1 = subst (_≤ 1# + C) (+-identityʳ 1#) (+-monoʳ-≤ 1# C≥0)
+    Kc≥0 : 0# ≤ (1# + C) ^ T
+    Kc≥0 = pow-nonneg T (≤-trans 0≤1 1+C≥1)
+    base : ∀ k → suc k ℕ.< T → ∣ h (suc k) ∣ ≤ (1# + C) ^ T * (q + ε) ^ suc k
+    base k lt = ≤-trans (growth-coarse (suc k))
+      (subst (_≤ (1# + C) ^ T * (q + ε) ^ suc k)
+        (trans (sym (pow-* (1# + C) q (suc k))) (cong (_^ suc k) (solve 2 (λ c q → (con (ℤ+ 1) :+ c) :* q := q :+ c :* q) refl C q)))
+        (mul-mono (pow-nonneg (suc k) (≤-trans 0≤1 1+C≥1)) (pow-nonneg (suc k) q≥0)
+          (pow-le-exp 1+C≥1 (NP.<⇒≤ lt)) (pow-mono (suc k) q≥0 (up (<⇒≤ ε>0)))))
+      where open import Data.Integer.Base using () renaming (+_ to ℤ+)
+    module G = Convolution.Growth q (q + ε) ((1# + C) ^ T) q≥0 (up (<⇒≤ ε>0)) Kc≥0 h b C C≥0 T (strict ε>0) rec hb
+      (subst (λ t → C * q ≤ (T × 1#) * t) (sym (diff ε)) CT) (≤-trans h0≤1 (pow-ge1 T 1+C≥1)) base
