@@ -193,7 +193,10 @@ module Eval (α : TG.K) (root : PK.eval (BC.mapP f) α ≡ TG.0K) where
     h = trans (cong dec (sym TF.embed-one)) (dec-enc (MQ.1ₖ fd))
 
   Ψ-embed : ∀ a → Ψ (TF.embed a) ≡ TG.embed a
-  Ψ-embed a = trans (cong Φ (dec-enc (MQ.norm fd (PF.const a)))) (Φ-embed a)
+  Ψ-embed a = trans (cong Φ h) (Φ-embed a)
+    where
+    h : dec (TF.embed a) ≡ MQ.norm fd (PF.const a)
+    h = dec-enc (MQ.norm fd (PF.const a))
 
   Ψ-inj : ∀ {i j} → Ψ i ≡ Ψ j → i ≡ j
   Ψ-inj {i} {j} h = trans (sym (enc-dec i))
