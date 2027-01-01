@@ -25,6 +25,14 @@ open import Arithmetic.MatrixFibre Q using (Classes; Fibre)
 open import Arithmetic.FibreComposition Q using (≈-refl; ≈-sym; ≈-trans; ≡⇒≈)
 import Data.Fin.Properties as F
 
+private
+  -- Pairs of indices, read through `remQuot`, stay distinct under an injective map of pairs.
+  uncurry-remQuot-injective : ∀ {a b c} (f : Fin a → Fin b → Fin c) →
+    (∀ p q → uncurry f p ≡ uncurry f q → p ≡ q) →
+    ∀ {i j : Fin (a N.* b)} → uncurry f (remQuot {a} b i) ≡ uncurry f (remQuot {a} b j) → i ≡ j
+  uncurry-remQuot-injective {a} {b} f f-inj {i} {j} h = trans (sym (combine-remQuot {a} b i))
+    (trans (cong (uncurry combine) (f-inj (remQuot {a} b i) (remQuot {a} b j) h)) (combine-remQuot {a} b j))
+
 -- ker A ∩ im B.
 Inter : ∀ {m n l} → Matrix m n → Matrix n l → Matrix n 1 → Set
 Inter {l = l} A B Z = (A · Z ≈ A · O) × (∃ λ (Y : Matrix l 1) → B · Y ≈ Z)
@@ -143,8 +151,7 @@ module Exact {m n l r ri rb} (A : Matrix m n) (B : Matrix n l)
     pair-inj (c , d) (c′ , d′) = inj
 
     g-inj : ∀ {i j} → g i ≡ g j → i ≡ j
-    g-inj {i} {j} h = trans (sym (combine-remQuot {ri} rb i))
-      (trans (cong (uncurry combine) (pair-inj _ _ h)) (combine-remQuot {ri} rb j))
+    g-inj = uncurry-remQuot-injective idx pair-inj
 
   lower : ri N.* rb ≤ r
   lower = injective⇒≤ Lower.g-inj
