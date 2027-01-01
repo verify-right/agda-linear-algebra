@@ -12,10 +12,13 @@
 --     `Algebra.Polynomial.MonicWeightedSum`). Proof: partition K by minimal polynomial
 --     (`FiniteFieldMinimalPolynomialPartition.sum-by-minimal-polynomial`); the roots of π are d in number when
 --     d ∣ r and none otherwise.
--- Hypotheses not proved here (`Conjugates`): for each monic irreducible π with a root x in K,
---   (Vieta)      π = Π_{i<d} (X − x^(qⁱ)),
---   (period)     x^(q^d) = x,
---   (res-embed)  the embedding F → K carries Res_F(π, f) to Res_K(π, f).
+--   * `Count.affine-count≡`: #{(x,y) ∈ K² : y² = f x} = qʳ + Sdiv r, from the fibres of squaring
+--     (`FiniteFieldQuadraticCharacter.fibre`). With the point at infinity, N_r = qʳ + 1 + Sdiv r.
+-- Hypotheses not proved here (module `Conjugates`), for each monic irreducible π with a root x in K:
+--   (norm-res-root)  N_{K/F}(f x) = Res_K(π, f)^(r/d), the conclusion of `FiniteFieldResultantNorm.norm-res`,
+--                    which follows from Vieta, π = Π_{i<d}(X − x^(qⁱ)), and x^(q^d) = x;
+--   (res-embed)      the embedding F → K carries Res_F(π, f) to Res_K(π, f).
+-- The weight w is a parameter with w(π) = χ_F(Res(π, f)) (`w-res`).
 -- Reference: R. Lidl and H. Niederreiter, Finite Fields, 2nd ed., 1997, Theorem 2.14, Theorem 2.23;
 --   S. Kopparty, The Weil bounds, §4.
 open import Algebra.Structures using (IsCommutativeRing)
@@ -24,11 +27,14 @@ open import Data.Nat.Base as ℕ using (ℕ; zero; suc; _+_; _*_; _^_; _≤_)
 open import Data.Nat.Divisibility using (_∣_; _∣?_; divides)
 open import Data.Nat.DivMod using (_/_)
 open import Data.Nat.Primality using (Prime)
-open import Data.Fin.Base using (Fin; toℕ)
+open import Data.Fin.Base as Fin using (Fin; toℕ)
 import Data.Fin.Properties as FinP
 open import Data.Product.Base using (∃; Σ; _,_; proj₁; proj₂)
 open import Data.Sum.Base using (_⊎_; inj₁; inj₂; [_,_]′)
 open import Data.Integer.Base as ℤ using (ℤ)
+import Data.Integer.Solver as ℤS
+module ℤSolver = ℤS.+-*-Solver
+import LinearAlgebra.UniqueListCount as LC
 import Data.Integer.Properties as ℤP
 open import Data.List.Base using (List; length; _∷_; [])
 import Data.List.Relation.Unary.All as All
@@ -306,3 +312,49 @@ module Conjugates
       where
       per-degree : ∀ (e : Fin (suc eg)) → MS.sum (λ (i : Fin (q ^ suc (toℕ e))) → PerPi.term (toℕ e) i) ≡ MS.sum (λ (i : Fin (q ^ suc (toℕ e))) → PerPi.rhs (toℕ e) i)
       per-degree e = MS.sum-cong-≗ (PerPi.term≡rhs (toℕ e))
+
+------------------------------------------------------------------------
+-- Point count of y² = f(x) over K.
+
+private
+  sum-+ℤ : ∀ {n} (a b : Fin n → ℤ) → MS.sum (λ x → a x ℤ.+ b x) ≡ MS.sum a ℤ.+ MS.sum b
+  sum-+ℤ {zero} a b = refl
+  sum-+ℤ {suc n} a b = trans (cong (λ z → (a Fin.zero ℤ.+ b Fin.zero) ℤ.+ z) (sum-+ℤ (λ x → a (Fin.suc x)) (λ x → b (Fin.suc x))))
+    (solve 4 (λ a₀ b₀ sa sb → (a₀ :+ b₀) :+ (sa :+ sb) := (a₀ :+ sa) :+ (b₀ :+ sb)) refl
+      (a Fin.zero) (b Fin.zero) (MS.sum (λ x → a (Fin.suc x))) (MS.sum (λ x → b (Fin.suc x))))
+    where open ℤSolver using (solve; _:+_; _:=_)
+
+  sum-one : ∀ n → MS.sum {n} (λ _ → ℤ.+ 1) ≡ ℤ.+ n
+  sum-one zero = refl
+  sum-one (suc n) = trans (cong (λ z → ℤ.+ 1 ℤ.+ z) (sum-one n)) refl
+
+-- The affine points (x, y) ∈ K × K with y² = f(x), counted by the fibres of squaring over the
+-- elements x ∈ K.
+affine-count : ℤ
+affine-count = MS.sum (λ x → ℤ.+ LC.count (λ y → (y TG.*K y) FinP.≟ PK.eval (BC.mapP f) x) (TG.0K ∷ UK.units))
+
+-- #{(x, y) ∈ K² : y² = f(x)} = |K| + Σ_{x∈K} χ_K(f x)  (all y ∈ K lie in 𝟘 ∷ units).
+affine-count-χ : affine-count ≡ ℤ.+ (suc q₀ ^ suc eg) ℤ.+ MS.sum (λ x → χK (PK.eval (BC.mapP f) x))
+affine-count-χ = trans (MS.sum-cong-≗ (λ x → QK.fibre UK.unitList H H>0 len-K neg-K (PK.eval (BC.mapP f) x)))
+  (trans (sum-+ℤ (λ _ → ℤ.+ 1) (λ x → χK (PK.eval (BC.mapP f) x)))
+    (cong (λ z → z ℤ.+ MS.sum (λ x → χK (PK.eval (BC.mapP f) x))) (sum-one (suc q₀ ^ suc eg))))
+
+-- Point count: the affine count of y² = f(x) over K is q^r + Sdiv r (N_r = affine count + 1 point at infinity,
+-- so Sdiv r = N_r − q^r − 1).
+module Count (w : PF.Poly → ℤ)
+  (norm-res-root : ∀ e i x → MF.Irreducible (monicAt (suc e) i) e → Root e i x → ∀ t →
+    norm q₀ (t * suc e) (PK.eval (BC.mapP f) x) ≡
+      Resultant.res TG.isField e (PK.coeff (BC.mapP (monicAt (suc e) i))) (BC.mapP f) ^K t)
+  (res-embed : ∀ e i → MF.Irreducible (monicAt (suc e) i) e →
+    TG.embed (ResF e i) ≡ Resultant.res TG.isField e (PK.coeff (BC.mapP (monicAt (suc e) i))) (BC.mapP f))
+  (w-cong : ∀ {a b} → a PF.≈ₚ b → w a ≡ w b)
+  (w-one : w (PF.const 𝟙) ≡ ℤ.+ 1)
+  (w-* : ∀ {a b k m} → MonicOf a k → MonicOf b m → w (a PF.*ₚ b) ≡ w a ℤ.* w b)
+  (w-res : ∀ e i → MF.Irreducible (monicAt (suc e) i) e → w (monicAt (suc e) i) ≡ χF (ResF e i))
+  where
+  open Conjugates norm-res-root res-embed
+  open Assembly w w-cong w-one w-* w-res using (character-sum)
+  open Weighted ℤP.+-*-commutativeRing w w-cong w-one w-* using (Sdiv)
+
+  affine-count≡ : affine-count ≡ ℤ.+ (suc q₀ ^ suc eg) ℤ.+ Sdiv (suc eg)
+  affine-count≡ = trans affine-count-χ (cong (λ z → ℤ.+ (suc q₀ ^ suc eg) ℤ.+ z) character-sum)
