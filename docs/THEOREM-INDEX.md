@@ -128,8 +128,6 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 
 ### Asymptotic
 
-| Module | Summary | Origin |
-|---|---|---|
 | `Asymptotic.Cancellation` |  |  |
 | `Asymptotic.Flatten` |  |  |
 | `Asymptotic.Interval` |  |  |
@@ -143,8 +141,6 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 
 ### Counting
 
-| Module | Summary | Origin |
-|---|---|---|
 | `Counting.FilterLemmas` | Occurrences in filtered lists. |  |
 | `Counting.Finite` | Counting on finite types, invariance under bijections. |  |
 | `Counting.FiniteBridge` | From enumerations to agda-probability finite setoids. |  |
@@ -157,8 +153,6 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 
 ### Freyd
 
-| Module | Summary | Origin |
-|---|---|---|
 | `Freyd.Cokernel` | Cokernel of a Freyd map f : A → B is the presentation [ρB ; datum f] (relations of B together with the image of f). |  |
 | `Matrix.VecSystem` | `vec-cong`, `vec-reflects`, `equation⇔`, `solvable⇔` \| The two-sided equation A·X·Bᵀ ≋ C and the one-sided Kronecker system (B ⊗ A)·vec X ≐ vec C have the same solutions (the vec trick; Posur, arXiv:1712.03492v1, Theorem 6.9, with the Kronecker homomorphism structure of his Example 6.5). \| 1.2 s |  |
 | `Freyd.KernelTransfer` | `RowKernel`, `transfer`, `diag`, `Annihilators`, `diagonal` \| Weak row kernels transfer along matrix equivalence U·A·V = D, and a diagonal matrix whose pivots have principal annihilators has the diagonal of annihilator generators as its row kernel. Together with `Algebra.ChainSmith.smith` or `Integer.Smith` this is the common content of `Integer.WeakKernel` and `Freyd.FieldKernel`. \| 1.2 s |  |
@@ -191,8 +185,6 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 
 ### Integer
 
-| Module | Summary | Origin |
-|---|---|---|
 | `Integer.BalancedDivision` | Division with a balanced remainder: for t ∈ ℤ and m > 0 there is q ∈ ℤ |  |
 | `Integer.SqrtFive` | √5 is irrational, constructively: x² = 5y² in ℕ forces x = y = 0. |  |
 | `Integer.BatchMembership` | A single positive multiplier for all columns, with a matrix of lifts. |  |
@@ -219,8 +211,6 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 
 ### LinearAlgebra
 
-| Module | Summary | Origin |
-|---|---|---|
 | `LinearAlgebra.WideKernel` | A system with more unknowns than equations has a nonzero solution. |  |
 | `LinearAlgebra.AdaptedBasis` | Adapted basis of a square-zero matrix (atg_11_2 §2 E). |  |
 | `LinearAlgebra.AdaptedBasisReindex` | The adapted basis in the standard index set (atg_11_2 §2 E). |  |
@@ -397,8 +387,6 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 
 ### Matrix
 
-| Module | Summary | Origin |
-|---|---|---|
 | `Matrix.Resultant` | Resultant with a monic polynomial, as the norm in R[X]/(f). | Lang, *Algebra* |
 | `Matrix.Companion` | The companion matrix of a monic polynomial and f(C) = 0. |  |
 | `Matrix.ResultantBridge` | Coordinates modulo a monic polynomial in the companion matrix. | Lang, *Algebra* |
@@ -464,15 +452,11 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 
 ### Ring
 
-| Module | Summary | Origin |
-|---|---|---|
 | `Ring.FiniteTable` | Commutative rings on Fin n given by operation tables. |  |
 | `Ring.IntegerSolver` | A ring solver for an arbitrary commutative ring R, with integer |  |
 
 ### Tensor
 
-| Module | Summary | Origin |
-|---|---|---|
 | `Tensor.Amplification` |  |  |
 | `Tensor.Cancellation` | Constructive cancellation under explicit good-power closure. |  |
 | `Tensor.CancellationBounds` | Finite witnesses for cancellation. No order closure or spectrum is assumed. |  |
@@ -508,15 +492,11 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 
 ### Certificate
 
-| Module | Summary | Origin |
-|---|---|---|
 | `Certificate.IntervalSum` | Enclosures of signed linear combinations, and a checker. |  |
 
 
 ### Combinatorics
 
-| Module | Summary | Origin |
-|---|---|---|
 | `Combinatorics.InvolutionSum` | Sums over Fin n split by an involution, and diagonal/off-diagonal splits. |  |
 
 | `Algebra.UniformizerValuationPolynomial` | `X-uniformizer`: F[X] at X (X ∣ p ⟺ p(0) = 0), ν = 1 + degree. |
@@ -560,8 +540,6 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 
 ### Number theory
 
-| Module | Summary | Origin |
-|---|---|---|
 | `NumberTheory.EisensteinDivision` (+ examples) | Division with small remainder in the Eisenstein integers ℤ[ω]. ω² = −ω − 1, N(a + bω) = a² − ab + b².  For b with N(b) = n > 0 and any a there are q, r with a = q b + r and 4 N(r) ≤ 3 N(b), hence N(r) < N(b): ℤ[ω] is Euclidean. Construction as for ℤ[i] (NumberTheory.GaussianDivision): write a · conj b = u + v ω and round u/n, v/n to nearest integers, so the errors e₁, e₂ satisfy \|eᵢ\| ≤ n/2.  Then N(r)·n = N(r · … \|  \| Reference: K. Ireland and M. Rosen, "A Classical Introduction to Modern Number Theory", 2nd ed., Chapter 1, §4, Proposition 1.4.2 (ℤ[ω] is Euclidean). \| 1 / `NumberTheory.EisensteinGCD`, `NumberTheory.EisensteinPrimes` |  |
 | `NumberTheory.EisensteinGCD` (+ examples) | Greatest common divisors in the Eisenstein integers. The norm N(a + bω) = a² − ab + b² is nonnegative and vanishes only at 0, because 4N = (2a − b)² + 3b² (`four-norm`).  With the division of NumberTheory.EisensteinDivision (4N(r) ≤ 3N(b), so N(r) < N(b)), Algebra.EuclideanGCD gives extended gcds in ℤ[ω]. \| `four-norm` \| Reference: K. Ireland and M. Rosen, "A Classical Introduction to Modern Number Theory", 2nd ed., Chapter 1, §4 (ℤ[ω] is a principal ideal domain). \| 1 / `NumberTheory.EisensteinPrimes` |  |
 | `NumberTheory.GaussianDivision` (+ examples) | Division with small remainder in the Gaussian integers ℤ[i]. For a, b ∈ ℤ[i] with N(b) = n > 0 there are q, r with a = q b + r and 2 N(r) ≤ N(b).  In particular N(r) < N(b), so ℤ[i] is a Euclidean domain for the norm. Construction: write a · conj b = u + v i and round u/n and v/n to nearest integers q₁, q₂, so that \|u − q₁ n\| ≤ n/2 and \|v − q₂ n\| ≤ n/2. With q = q₁ + q₂ i and r = a − q b, N(r) · n = N(r · conj … \|  \| Reference: K. Ireland and M. Rosen, "A Classical Introduction to Modern Number Theory", 2nd ed., Chapter 1, §4, Proposition 1.4.1 (ℤ[i] is Euclidean).  Mathlib: `GaussianInt.instEuclideanDomain`, … \| 1 / `NumberTheory.EisensteinDivision`, `NumberTheory.GaussianGCD`, `NumberTheory.TwoSquares` | [Lean: Mathlib, `GaussianInt.norm_mod_lt`](https://github.com/leanprover-community/mathlib4/blob/35ec9f9683d3b0b7779e3c3cad1eee404e19498b/Mathlib/NumberTheory/Zsqrtd/GaussianInt.lean#L204) |
@@ -574,7 +552,6 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 ## Rings
 
 | Module | Result | Origin |
-|---|---|---|
 | [`Algebra.IntegralPolynomial`](../src/Algebra/IntegralPolynomial.agda) | `Pol k y`: y = Σ_{i<k} φ(cᵢ)xⁱ; closure under +, ·, φ(r), x; `pol-mul` (degrees add); `det-pol`; `det-monic : Monic n (det (shift C))`, by Laplace expansion. | Lang, *Algebra*, Ch. XIV §3; Mathlib `Matrix.charpoly_monic` |
 | [`Algebra.IntegralElement`](../src/Algebra/IntegralElement.agda) | `Integral z`, `Span m`, `Stable m z`; `determinant-trick : Stable m z → 1# ≈ Σ bⱼ mⱼ → Integral z`, via the adjugate and `det-monic`. | Atiyah–Macdonald, Prop. 2.4, 5.1 |
 | [`Algebra.IntegralClosure`](../src/Algebra/IntegralClosure.agda) | `adjoin` (span of mₖzʲ for a root z with stabilising coefficients), `gather`, `integral-+`, `integral-*`, `integral-neg`, `integral-φ`, `integral-resp`, `integral-trans : Root c z → (∀ i → Integral (c i)) → Integral z`. | Atiyah–Macdonald, Cor. 5.2–5.4; Mathlib `IsIntegral.add`, `isIntegral_trans` |
@@ -589,8 +566,6 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 
 ## Inequalities
 
-| Module | Result | Origin |
-|---|---|---|
 | [`Arithmetic.Majorization`](../src/Arithmetic/Majorization.agda) | Signed types as integer lists: prefix sums `P`, total `T`, majorization `_≼_`; `excess-tail` (for equal totals, prefix excess ⇔ tail excess), `opp` (reverse and negate), `opp-prefix` (P k (opp a) = P j a − T a for j+k = length a), `opp-≼` (opposition preserves majorization). Distinct from the tail-count order of [`Arithmetic.Domination`](https://github.com/verify-right/agda-module-theory/blob/develop/src/Arithmetic/Domination.agda)/[`Arithmetic.DiagonalCriterion`](https://github.com/verify-right/agda-module-theory/blob/develop/src/Arithmetic/DiagonalCriterion.agda). Cornut–Peche Irissarry §1.5 combinatorics; the sorted-concatenation, top-k length and exact-sequence results are not yet proved. |  |
 | [`Arithmetic.SortedConcat`](../src/Arithmetic/SortedConcat.agda) | Sorted concatenation a ⊕ b of decreasing integer lists (standard-library insertion sort for the reversed order): `⊕-decreasing`, `⊕-total`, `⊕-length`, `⊕-↭`, `T-↭` (total invariant under permutation). |  |
 | [`Arithmetic.Legendre`](../src/Arithmetic/Legendre.agda) | `excess t γ = Σ max(γᵢ−t,0)`; `excess-upper` (P k γ − k t ≤ excess t γ, any list); `Cut`, `cut-excess`; for decreasing γ: `legendre-max` (excess = max_k (P k − k t), attained), `legendre-min` (P k = min_t (excess t + k t), attained at an entry of γ: finitely many breakpoints); `P-full`; `≼⇒excess` and `excess⇒≼`: majorization ⇔ excess domination (equal length and total). |  |
@@ -602,35 +577,25 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 
 ## Counting
 
-| Module | Result | Origin |
-|---|---|---|
 | [`Arithmetic.PolyAbsorb`](../src/Arithmetic/PolyAbsorb.agda) | `poly-absorb : 16 * (W * W) ≤ r → (r * r + 1) ^ W ≤ 2 ^ r`; `overhead-absorb : H ≤ r * r → (H + 1) ^ W ≤ 2 ^ r`. |  |
 
 ## Groups
 
-| Module | Result | Origin |
-|---|---|---|
 | [`Group.ExactIndex`](../src/Group/ExactIndex.agda) | `Extension.product` enumerates the middle group from the kernel and quotient. `kernel-order` recovers the kernel by filtering finite representatives. |  |
 | [`Group.ImageQuotient`](../src/Group/ImageQuotient.agda), [`Group.IndexSequence`](../src/Group/IndexSequence.agda) | `source-sequence` and `target-sequence` construct the two [index sequences](ATG-TEXTBOOK.md#why-lattice-indices-need-a-kernel-correction) for composable homomorphisms into abelian groups. |  |
 
 ## Ordered numbers
 
-| Module | Result | Origin |
-|---|---|---|
 | [`Arithmetic.RatioCore`](../src/Arithmetic/RatioCore.agda) | `ratio-core` (exponent arithmetic `DX^B ≤ DH^A` from an upper bound, a lower bound and an absorption), `choose-j`, `natsqrt`. |  |
 
 ## Valuations and localization
 
-| Module | Result | Origin |
-|---|---|---|
 | [`Algebra.LocalValuation`](../src/Algebra/LocalValuation.agda) | `pow-mul : Pow I i x → Pow I j y → Pow I (i + j) (x * y)`; `pow-suc⊆ : Pow I (suc j) x → Pow I j x`; `valuation-resp`; `norm-nonzero`, `norm-valuation`: v(N(a ⊙ b)) = v(N a) + v(N b) for a finite free algebra over a domain with a uniformizer. | Serre, *Local Fields*, Ch. I §1 |
 | [`Arithmetic.CRTBudget`](../src/Arithmetic/CRTBudget.agda) | CRT reconstruction as a resource certificate: `prod`, `recon`, `term-bound`, `recon-bound` (the computed sum is bounded by k·B²·M), `canonical-bound` (the answer is a residue modulo M), `budget-gap` (the explicit factor k·B² between the two). Sizes only; correctness of CRT is [`Algebra.LinearCRT`](https://github.com/verify-right/agda-module-theory/blob/develop/src/Algebra/LinearCRT.agda). |  |
 | [`Arithmetic.MinorExponent`](../src/Arithmetic/MinorExponent.agda) | `minor-exponent-∣`: for `j ≤ R`, `2^(c·(s∸R)) ∣ 2^(c·(s∸j))·x`; `minor-exponent-sum-∣`, the same for a sum of such terms with one shift `j i ≤ R` and multiplier `x i` per index. Instances of `Matrix.DivisibilityBudget`'s `^-∣` and `∣-sum` over ℤ, with `c` taken directly (a caller instantiates `c := q + b`). | [OpenAI, *Arithmetic tensor geometry* (AI paper)](https://github.com/openai/math/blob/25d68c071b4859f800ddbe07a3d51f37830104d2/preprints/Arithmetic-tensor-geometry-December-11-2026/paper.pdf) |
 
 ## Matrices
 
-| Module | Result | Origin |
-|---|---|---|
 | [`Arithmetic.ExteriorSquare`](../src/Arithmetic/ExteriorSquare.agda), [`Arithmetic.ExteriorSquareComposition`](../src/Arithmetic/ExteriorSquareComposition.agda), [`Finite.SumRing`](../src/Finite/SumRing.agda) | `∧²B = I` iff `B = cI`, `c² = 1` (n ≥ 3); `wedge²-mul`: `mn (A·B) i k j l = Σ_{r<s} mn A i k r s · mn B r s j l` over any commutative ring (2×2 Cauchy–Binet); `split-pairs`: double sums of diagonal-vanishing functions reduce to pairs `r < s`. | Lean: [TauCeti](https://github.com/TauCetiProject/TauCeti) |
 | [`Matrix.IntegerHadamard`](../src/Matrix/IntegerHadamard.agda), [`Arithmetic.SmithHadamard`](../src/Arithmetic/SmithHadamard.agda) | `hadamard-ℤ` bounds the squared determinant. `Comparison.Selected.index-bound` and `prime-bound` apply it to a nonzero minor of pivot size. |  |
 | [`Matrix.MinorSelection`](../src/Matrix/MinorSelection.agda) | `rows` and `columns` prove injectivity of selections with nonzero determinant over a commutative ring. |  |
@@ -690,8 +655,6 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 
 ## Linear algebra
 
-| Module | Result | Origin |
-|---|---|---|
 | [`Arithmetic.RationalRank`](../src/Arithmetic/RationalRank.agda) | `smith-rank` and `unique` characterize the pivot count by nonzero minors over ℚ. See Gantmacher, *The Theory of Matrices*, Vol. 1, Chapter I, §3. |  |
 | [`Arithmetic.SparseNullity`](../src/Arithmetic/SparseNullity.agda), `Arithmetic.SparseCorner`, [`Arithmetic.RankInvariance`](../src/Arithmetic/RankInvariance.agda) | `sparse-nullity`: nullity H = z for a matrix with an injective enumeration of z vanishing columns and a pivot row for every other column (rectangular Smith matrices); `rank-left`, `rank-right`, `rank-sandwich`: rank(U·A·V) = rank A for invertible U, V over a field. |  |
 | [`Matrix.SplitIdempotentFiniteField`](../src/Matrix/SplitIdempotentFiniteField.agda) | `split-idempotent`: over 𝔽_q, E∙E ≈ E gives i : n×r, p : r×n with p∙i = Id and i∙p = E (rank factorisation). |  |
@@ -702,8 +665,6 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 
 ## Presentations, arrangements and homology
 
-| Module | Result | Origin |
-|---|---|---|
 | [`Presentation.HeightExample`](../src/Presentation/HeightExample.agda) | Computed certificates: (3·4 + (−5))·(7+2) evaluates to 63 with bound 153; a cancelling sum has value 0 and bound 20, showing the bound is a worst case, not tight. |  |
 | [`Presentation.CRTBudgetExample`](../src/Presentation/CRTBudgetExample.agda) | Moduli 3, 5, 7: M = 105, reconstruction 233 ≡ 23, intermediate certificate 15435 against an answer certificate of 105 (factor 147). |  |
 | [`Presentation.MajorizationExample`](../src/Presentation/MajorizationExample.agda) | Computed example a = (3,1,1,1) ≼ b = (4,2,1,−1): prefix sums, excess at the breakpoints, the Legendre value at t = 2, Σaᵢ² = 12 ≤ 22 = Σbᵢ², and the sorted concatenation b ⊕ a (all by `refl`). |  |
@@ -723,8 +684,6 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 
 ## Smith form and integer matrices
 
-| Module | Result | Origin |
-|---|---|---|
 | [`Arithmetic.TypeSandwich`](../src/Arithmetic/TypeSandwich.agda) | Numerical half of BKF §1.5.3 Lemma 6: `hinge-super` (the hinge is superadditive on nonnegative entries), `excess-sum`, `excess-neg`, `excess-zeros`, `dec-++-zeros`; `sandwich-ordered`: for nonnegative decreasing α, β of equal length, α ⊕ β is majorized by (α + β) ++ 0ⁿ, so the sandwich inv A ∗ inv C ≼ inv B ≼ inv A + inv C is never vacuous. Nonnegativity is needed (the hinge inequality fails at α = β = (0), t = −1). The module statement is not proved. |  |
 | [`Arithmetic.RelativePositionTriangle`](../src/Arithmetic/RelativePositionTriangle.agda) | Type-valued triangle inequality d(L₁,L₃) ≼ d(L₁,L₂) + d(L₂,L₃) (BKF §1.5.4 Lemma 8) from a `Triangle` certificate: equal lengths, additive degrees (multiplicativity of the determinant) and the co-prefix inequality on the k smallest entries ([`Arithmetic.SmithProduct.prefix-mul`](../src/Arithmetic/SmithProduct.agda) in valuations). `coP`, `co⇒prefix` (co-prefix at k is the prefix inequality at n − k), `triangle` (all j, using `P-full` beyond the length). The matrix-to-list bridge and the DVR case are not formalized. |  |
 | [`Arithmetic.PrimeDefect`](../src/Arithmetic/PrimeDefect.agda), [`Arithmetic.PrimeDefectExample`](../src/Arithmetic/PrimeDefectExample.agda) | The p-torsion defect of a Smith diagonal: `gcd-div` (p ∣ m → gcd m p ≡ p), `gcd-ndiv` (¬ p ∣ m → gcd m p ≡ 1, for p prime, from `prime⇒irreducible`), and `defect-order`: the product of the factorwise Tor orders gcd(dᵢ, p) is p^{#{i : p ∣ dᵢ}}. With `Arithmetic.CyclicTor`, which gives \|Tor₁(ℤ/m, ℤ/p)\| = gcd(m, p), this is the order and length of Tor₁(coker D, 𝔽_p). Primality is used only for `gcd-ndiv`. Not proved: that the count equals the drop in rank of D mod p, which needs the 𝔽_p rank theory of agda-linear-algebra. Example: (2,3,4) at p = 2 has defect 2 and order 4. |  |
@@ -770,8 +729,6 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 
 ### Algebra
 
-| Module | Result | Origin |
-|---|---|---|
 | [`Algebra.AMGM`](../src/Algebra/AMGM.agda) | Finite AM–GM over ℕ without division: r^r · ∏ x ≤ (∑ x)^r for x : Fin r → ℕ. `tangent : ∀ n u v → suc n * u * v ^ n ≤ u ^ suc n + n * v ^ suc n` |  |
 | [`Algebra.ConeEulerLength`](../src/Algebra/ConeEulerLength.agda) | The Euler characteristic of homology lengths of a mapping cone. `sequence : ShortExact D cone (shift C)`; `cone-finite : ∀ i → i < suc N → FiniteLength (cone f) i`; `cone-χ : χ (cone f) (suc N) P.≡ χ D N ℤ.- χ C N` |  |
 | [`Algebra.ConnectingLength`](../src/Algebra/ConnectingLength.agda) | One degree of the long exact homology sequence, in lengths. `middle-torsion : Torsion (lower α₊ φ₊ γ₊) (kernel (lower α φ γ))`; `degree : length (lower α₊ φ₊ γ₊) ℕ.+ (length (image α₊ φ₊ γ₊) ℕ.+ length (image α φ γ)) P.≡ length α₊ ℕ.+ length γ₊` | Lang, *Algebra* |
@@ -787,8 +744,6 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 
 ### Arithmetic
 
-| Module | Result | Origin |
-|---|---|---|
 | [`Arithmetic.AdditiveBox`](../src/Arithmetic/AdditiveBox.agda) | Additive maps commute with finite sums and word sums, and a word sum with one nonzero term is that term. `Additive.sum-add`  φ(Σᵢ fᵢ) = Σᵢ φ fᵢ            for any map φ with φ 0 = 0, φ(x+y) = φx + φy; `Additive.box-add`  φ(Σ_{words σ} Fσ) = Σ_σ φ(Fσ)  (`Matrix.Determinant.box`). `box-single : (F : Vec (Fin m) d → Carrier) (σ₀ : Vec (Fin m) d) → (∀ σ → ¬ (σ ≡ σ₀) → F σ ≈ 0#) → box F ≈ F σ₀` |  |
 | [`Arithmetic.BasisCompletion`](../src/Arithmetic/BasisCompletion.agda) | Completion of an independent list to a basis of K^d over a field with decidable equality. `kernel-vector : ∀ k (eqs : List (Vec k)) → length eqs < k → Σ (Vec k) λ a → All (λ r → dot a r ≈ 0#) eqs × Σ (Fin k) λ x → ¬ a x ≈ 0#`; `independent-≤ : ∀ {d} {cs : List (Vec d)} → Indep cs → length cs ≤ d`; `independent-spans : ∀ {d} {cs : List (Vec d)} → Indep cs → length cs ≡ d → ∀ v → Comb cs v`; `outside-coordinate : ∀ {d} (cs : List (Vec d)) → length cs < d → Σ (Fin d) λ x → ¬ Comb cs (I x)` |  |
 | [`Arithmetic.BiorthogonalExtension`](../src/Arithmetic/BiorthogonalExtension.agda) | Biorthogonal systems and their extension by one functional (the Schur step of column flushing). `extend : ∀ {q L} → Lin q → Bio L → LinAll L → ∀ u d → q (res L u) * d ≈ 1# → Bio ((q , d *ₗ res L u) ∷ upd q (d *ₗ res L u) L)` |  |
@@ -863,15 +818,11 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 
 ### Finite
 
-| Module | Result | Origin |
-|---|---|---|
 | [`Finite.BoundedSumFin`](../src/Finite/BoundedSumFin.agda) | Bounded sums over ℕ (`Polynomial.BoundedSum.sumN`) agree with sums over Fin n (`Matrix.Base.sum`). `sumN-fin : ∀ n (f : ℕ → Carrier) → sumN n f ≈ sum {n} (λ i → f (toℕ i))` |  |
 | [`Finite.Enum`](../src/Finite/Enum.agda) | Enumeration of a finite decidable subset by Fin n. `step : ∀ {m} (S : Fin (suc m) → Bool) → Enumeration (λ y → S (fs y)) → ∀ b → S fz ≡ b → Enumeration S`; `enum : ∀ {m} (S : Fin m → Bool) → Enumeration S` |  |
 
 ### Lattice
 
-| Module | Result | Origin |
-|---|---|---|
 | [`Lattice.GramDeterminantProduct`](../src/Lattice/GramDeterminantProduct.agda) | The Gram determinant is the product of the squared Gram–Schmidt lengths. `gram-product : det (gram b) ≈ prod N` |  |
 | [`Lattice.GramExpansion`](../src/Lattice/GramExpansion.agda) | The input vectors in the Gram–Schmidt basis. `expand : ∀ {k} (b : Fin k → V) i w → ⟨ b i , w ⟩ ≈ sum (λ j → L b i j * ⟨ gram-schmidt b j , w ⟩)` |  |
 | [`Lattice.GramSchmidt`](../src/Lattice/GramSchmidt.agda) | Gram–Schmidt orthogonalization for a symmetric bilinear form over a commutative ring in which zero is decidable and nonzero elements have inverses (for example ℚ). No square roots are taken: the vectors b*ᵢ are orthogonal but not normalized. `diagonal : Anisotropic → ∀ {k} (b : Fin k → V) i → ⟨ b i , gram-schmidt b i ⟩ ≈ ⟨ gram-schmidt b i , gram-schmidt b i ⟩`; `dot : ∀ n → Form (Fin n → Carrier)` |  |
@@ -879,8 +830,6 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 
 ### LinearAlgebra
 
-| Module | Result | Origin |
-|---|---|---|
 | [`LinearAlgebra.EffectiveFiniteExtension`](../src/LinearAlgebra/EffectiveFiniteExtension.agda) | Data for a finite field extension with explicit base coordinates. A client supplies the field operations, embedding and inverse coordinate maps. The dimension equation records the intended cardinality of K. `expand-scale : ∀ a v → expand (λ i → a *F v i) ≡ embed a *K expand v`; `basis-coordinate : ∀ i j → coordinates (basis i) j ≡ (if does (i ≟ j) then oneF else zeroF)` |  |
 | [`LinearAlgebra.EulerCriterion`](../src/LinearAlgebra/EulerCriterion.agda) | Euler's criterion in a finite field of odd order q = 2E + 1. `power-dichotomy : ∀ x → x ≢ 0# → pow E x ≡ 1# ⊎ pow E x ≡ - 1#`; `cover : ∀ x → x ≡ 0# ⊎ (pow E x ≡ 1# ⊎ pow E x ≡ - 1#)`; `square-of-power-one : ∀ x → pow E x ≡ 1# → ∃ λ a → a ≢ 0# × a * a ≡ x`; `square-iff-power-one : ∀ x → (∃ λ a → a ≢ 0# × a * a ≡ x) → pow E x ≡ 1#` |  |
 | [`LinearAlgebra.FieldIntegral`](../src/LinearAlgebra/FieldIntegral.agda) | A commutative ring in which every nonzero element has an inverse has no zero divisors. `integral : ∀ {a b} → a ≢ 𝟘 → b ≢ 𝟘 → a ⊗ b ≢ 𝟘` |  |
@@ -897,8 +846,6 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 
 ### Matrix
 
-| Module | Result | Origin |
-|---|---|---|
 | [`Matrix.Category`](../src/Matrix/Category.agda) | Matrices over a commutative semiring as a category, obtained from vectors. `category : Category.IsCategory {Hom = Matrix} _≋_ I _·_`; `natural-row` | [Altenkirch–Chapman–Uustalu, *Monads need not be endofunctors*](https://doi.org/10.2168/LMCS-11(1:3)2015); [math.jhu.edu](http://www.math.jhu.edu/~eriehl/matrices.pdf) |
 | [`Matrix.Determinant.Base`](../src/Matrix/Determinant/Base.agda) | The definition of the determinant, and its alternation. `box : ∀ {d} → (Vec (Fin m) d → Carrier) → Carrier`; `det : ∀ {n} → Matrix n n → Carrier`; `D-alternating : ∀ d → Alternating {X = Row m} {d = d} D`; `weighted-units : ∀ {d} (W : Vec (Fin m) d → Carrier) (v : Vec (Fin m) d) → weighted W (map I v) ≈ W v` | Lang, *Algebra* |
 | [`Matrix.Determinant.BlockTriangular`](../src/Matrix/Determinant/BlockTriangular.agda) | The determinant of a block-upper-triangular matrix over a commutative ring. `det-ut : ∀ {k n} (P : Matrix k k) (C : Matrix k n) (S : Matrix n n) → det (ut P C S) ≈ det P * det S` | [Lean: Mathlib, `Matrix.det_fromBlocks_zero₂₁`](https://github.com/leanprover-community/mathlib4/blob/35ec9f9683d3b0b7779e3c3cad1eee404e19498b/Mathlib/LinearAlgebra/Matrix/Determinant/Basic.lean#L702); Lang, *Algebra* |
@@ -925,8 +872,6 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 
 ### Presentation
 
-| Module | Result | Origin |
-|---|---|---|
 | [`Presentation.Join`](../src/Presentation/Join.agda) | Join of kernel-presented subspaces. `join-elim : ∀ v → Kernel joinC v → Σ (Row n) λ u → Σ (Row n) λ w → Kernel R u × Kernel S w × (∀ i → v i ≡ u i ⊞ w i)`; `join-intro : ∀ u w → Kernel R u → Kernel S w → Kernel joinC (λ i → u i ⊞ w i)`; `join-least : ∀ {c} (C : Matrix c n) → (∀ x → Kernel R x → Kernel C x) → (∀ x → Kernel S x → Kernel C x) → ∀ v → Kernel joinC v → Kernel C v` |  |
 | [`Presentation.JoinDimension`](../src/Presentation/JoinDimension.agda) | The kernel of the column concatenation J = [K_R \| K_S] has the dimension of ker R ∩ ker S. `nullity-cat : Solve.nullity J ≡ Solve.nullity T` |  |
 | [`Presentation.KernelRestriction`](../src/Presentation/KernelRestriction.agda) | Nullity of a stacked system: nullity [R; S] = nullity (S·K_R). `rank-stack : Solve.rank (vcat R S) ≡ Solve.rank R ℕ.+ Solve.rank SK`; `gap-rank : Solve.rank SK ℕ.+ Solve.nullity (vcat R S) ≡ Solve.nullity R` |  |
@@ -937,14 +882,10 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 
 ### Rational
 
-| Module | Result | Origin |
-|---|---|---|
 | [`Rational.SequentialCoupling`](../src/Rational/SequentialCoupling.agda) | Sequential extension of couplings. `J-nonneg : ∀ s t s′ t′ → 0ℚ ≤ J s t s′ t′`; `left-marginal : ∀ s t → sum (λ s′ → sum (λ t′ → J s t s′ t′)) ≡ p s * K s t`; `right-marginal : ∀ s′ t′ → sum (λ s → sum (λ t → J s t s′ t′)) ≡ q s′ * L s′ t′`; `mismatch : mismatch-mass ≡ E₂ (joint C₀) differ + sum (λ s → joint C₀ s s * δ s)` |  |
 
 ### Tensor
 
-| Module | Result | Origin |
-|---|---|---|
 | [`Tensor.Presheaf`](../src/Tensor/Presheaf.agda) | Tensors as a presheaf on families of matrices, and tensor powers of one matrix as a special case. `diagonal : ∀ d → IsFunctorial {Hom = Matrix} {Hom′ = Maps} {F₀ = replicate d} _≋_ I _·_ _≋ᵐ_ (λ {ds} → idMaps ds) _⊙_ (diag d)`; `power-act : ∀ {a b} d (g : Matrix a b) (x : Vec (Fin b) d → Carrier) w → power g x w ≈ act (diag d g) (λ k → x (word d k)) (index w)`; `power-presheaf : ∀ d → IsPresheaf {Hom = Matrix} {X = λ a → Vec (Fin a) d → Carrier} _≋_ I _·_ (λ x y → ∀ w → x w ≈ y w) power` |  |
 | [`Tensor.RestrictionCategory`](../src/Tensor/RestrictionCategory.agda) | Tensors of all shapes and restrictions between them as one category. `presheaf : IsPresheaf {Hom = Maps} {X = Tensor} _≋ᵐ_ (λ {ds} → idMaps ds) _⊙_ _≈ᵗ_ act`; `restrictions : IsCategory {Obj = Σ Shape Tensor} {Hom = λ (_ , T) (_ , S) → Arrow T S} (λ f g → proj₁ f ≋ᵐ proj₁ g) _ _`; `restricts-map` | [math.jhu.edu](https://math.jhu.edu/~eriehl/context.pdf) |
 | Arithmetic.QuadraticRamifiedPrime | `Ramified.ram-even`, `ram-odd` | d = u·p, p ∤ u (p = 2 allowed): pⁱ∣x ∧ pⁱ∣y ⇔ 2i ≤ v_p∣N a∣; pⁱ⁺¹∣x ∧ pⁱ∣y ⇔ 2i+1 ≤ v_p∣N a∣ |
@@ -996,3 +937,8 @@ Origin: the Lean code, paper or textbook cited in the comments of the module. A 
 | `Algebra.Polynomial.LocalAtZero` | The local ring K[t]_(t): fractions a/b with b(0) ≠ 0 (`Loc`), `localRing` (commutative ring under a/b ≈ c/d ⇔ ad = cb), `embed` of K[t] (`embed-+`, `embed-*`), units are the a/b with a(0) ≠ 0 (`unit`, `unit-regular`); with t = 1/x, the valuation ring R∞ of K(x) | Lang, Algebra, Ch. II §4; Stichtenoth 2009, §1.2 |
 | `LinearAlgebra.WeakPopov.Residue` | `rev d p` (coefficients of p read downward from x^d, i.e. x^{−d}p in t = 1/x; `coeff-rev`, `rev-above`, `rev-residue`); `residue-unit`, `residue-inverse`: if the matrix L of x^{ρᵢ}-coefficients of B ∈ K[x]^{n×n} has det L ≠ 0, then R = (rev ρᵢ Bᵢⱼ) has unit determinant and a right inverse over K[t]_(t) (`det-residue`: det R(0) = det L) | Hess 2002, §4 (R∞-basis of a reduced basis) |
 | `LinearAlgebra.WeakPopov.Square` | `square-reduced`: for B ∈ K[x]^{n×n} with det B ≠ 0, every row of its weak Popov form B′ = U·B has a leading position (`pivot`, `degrees`, `leads`), the pivots are distinct (`distinct`), and deg det B = Σᵢ ρᵢ (`form-degree` for B′); `det-zero-row` (private) | Hess 2002, Lemma 4.1 (iv); Mulders–Storjohann 2003, §2 |
+| `NumberTheory.TotientDivisorSum` | Euler: `sumTo`-based `φ d = #{k < d : gcd k d = 1}` and `divisor-sum`: for n > 0, Σ_{d ≤ n, d∣n} φ d = n (`count-divisor`, `fibre-one`, `count-core`, `inner`) | Hardy–Wright §5.5; Mathlib `Nat.sum_totient` (same statement, separate fibre proof) |
+| `LinearAlgebra.FiniteFieldUnits` | `fermat`: for a field with a duplicate-free list U of all nonzero elements, a ≠ 0 gives a^\|U\| = 1 (Fermat's little theorem, via multiplication by a permuting U) | Lidl–Niederreiter, Finite Fields, 2nd ed., 1997 |
+| `LinearAlgebra.FiniteFieldOrder` | `ord-exists`: a nonzero x of a finite field has a multiplicative order d ≤ \|U\|; `ord-unique`; `pow-divides`: x^m = 1 implies d ∣ m; `pow-mult` | Lidl–Niederreiter, Finite Fields, 2nd ed., 1997 |
+| `LinearAlgebra.FiniteFieldRootCount` | `roots-count`: in a field, for d > 0, a duplicate-free list of elements with x^d = 1 has length ≤ d; X^d − 1 has degree d (`xm1-degree`) | Lang, Algebra, rev. 3rd ed., GTM 211, 2002, Ch. IV §1; Lidl–Niederreiter, 1997 |
+| `LinearAlgebra.FiniteFieldCyclic` | `cyclic`: a field with a unit list U has a nonzero g such that every nonzero x is a power of g; `exists-order` (an element of order \|U\|), `count-order` (exactly φ(d) elements have order d when one does), `count-le`, `total` | Lidl–Niederreiter, Finite Fields, 2nd ed., 1997, Ch. 2; Σ_{d∣n} φ(d) = n from `NumberTheory.TotientDivisorSum` |
