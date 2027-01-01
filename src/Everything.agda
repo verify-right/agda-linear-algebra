@@ -698,3 +698,5 @@ import Matrix.PivotDeterminant
 import LinearAlgebra.WeakPopov.Determinant
 import LinearAlgebra.WeakPopov.ShiftedDeterminant
 import Algebra.Polynomial.LocalAtZero
+import Algebra.Polynomial.LocalQuotientCoordinates
+import Algebra.ModuloElement
