@@ -6,7 +6,7 @@
 -- a^|U| = 1 (`fermat`). This is the finite-field instance of
 -- `Prime.Domain.fermat-from-permutation` (agda-number-theory).
 -- Reference: R. Lidl and H. Niederreiter, Finite Fields, 2nd ed., Cambridge University Press,
---   1997, Theorem 2.3 (a^(q−1) = 1 for a ≠ 0 in F_q).
+--   1997, Chapter 2 (a^(q−1) = 1 for a ≠ 0 in F_q). Theorem number not checked.
 open import Algebra.Structures using (IsCommutativeRing)
 open import Relation.Binary.PropositionalEquality using (_≡_; _≢_)
 open import Relation.Binary.Definitions using (DecidableEquality)

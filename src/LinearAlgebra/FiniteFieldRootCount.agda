@@ -8,7 +8,7 @@
 --
 -- Reference: S. Lang, Algebra, rev. 3rd ed., GTM 211, Springer, 2002, Chapter IV, §1 (a polynomial
 --   of degree d over a field has at most d roots); R. Lidl and H. Niederreiter, Finite Fields,
---   2nd ed., 1997, Theorem 2.4 (the number of roots of X^d − 1 in a field is at most d).
+--   2nd ed., 1997, Chapter 2 (X^d − 1 has at most d roots in a field). Theorem number not checked.
 open import Algebra.Structures using (IsCommutativeRing)
 open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl; sym; trans; cong)
 open import Relation.Binary.Definitions using (DecidableEquality)
