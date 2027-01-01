@@ -15,7 +15,8 @@
 -- Proof: evaluation at t = 0 is a ring homomorphism K[t] → K, so it commutes with det
 -- (`Matrix.Determinant.Hom.det-hom`) and sends R to L. Hence det R has nonzero constant term and is
 -- a unit of O (`unit`); embedding K[t] → O also commutes with det; a matrix with a unit determinant
--- has a right inverse (`LinearAlgebra.UnitTriangularInverse.det-unit-inverse`).
+-- has a right inverse (`LinearAlgebra.UnitTriangularInverse.det-unit-inverse`), which is two-sided
+-- (`residue-invertible`).
 --
 -- Reference: F. Hess, Computing Riemann–Roch spaces in algebraic function fields and related
 --   topics, J. Symbolic Comput. 33 (2002) 425–445, doi:10.1006/jsco.2001.0513, §4.
@@ -68,36 +69,36 @@ rev-above (suc d) p (suc i) (s≤s lt) = rev-above d p i lt
 ------------------------------------------------------------------------
 -- Evaluation at t = 0 and the embedding K[t] → O are ring homomorphisms.
 
+ev0 : Poly → A
+ev0 p = eval p 0#
+
+ev0-hom : IsRingHomomorphism (CommutativeRing.rawRing polyRing) (CommutativeRing.rawRing Ring) ev0
+ev0-hom = record
+  { isSemiringHomomorphism = record
+    { isNearSemiringHomomorphism = record
+      { +-isMonoidHomomorphism = record
+        { isMagmaHomomorphism = record
+          { isRelHomomorphism = record { cong = eval-cong 0# }
+          ; homo = λ p q → eval-+ p q 0# }
+        ; ε-homo = P.refl }
+      ; *-homo = λ p q → eval-* p q 0# }
+    ; 1#-homo = eval-const 1# 0# }
+  ; -‿homo = λ p → eval-neg p 0# }
+
+embed-hom : IsRingHomomorphism (CommutativeRing.rawRing polyRing) (CommutativeRing.rawRing localRing) embed
+embed-hom = record
+  { isSemiringHomomorphism = record
+    { isNearSemiringHomomorphism = record
+      { +-isMonoidHomomorphism = record
+        { isMagmaHomomorphism = record
+          { isRelHomomorphism = record { cong = embed-cong }
+          ; homo = embed-+ }
+        ; ε-homo = ≈-refl }
+      ; *-homo = embed-* }
+    ; 1#-homo = ≈-refl }
+  ; -‿homo = λ p → ≈-refl }
+
 private
-  ev0 : Poly → A
-  ev0 p = eval p 0#
-
-  ev0-hom : IsRingHomomorphism (CommutativeRing.rawRing polyRing) (CommutativeRing.rawRing Ring) ev0
-  ev0-hom = record
-    { isSemiringHomomorphism = record
-      { isNearSemiringHomomorphism = record
-        { +-isMonoidHomomorphism = record
-          { isMagmaHomomorphism = record
-            { isRelHomomorphism = record { cong = eval-cong 0# }
-            ; homo = λ p q → eval-+ p q 0# }
-          ; ε-homo = P.refl }
-        ; *-homo = λ p q → eval-* p q 0# }
-      ; 1#-homo = eval-const 1# 0# }
-    ; -‿homo = λ p → eval-neg p 0# }
-
-  embed-hom : IsRingHomomorphism (CommutativeRing.rawRing polyRing) (CommutativeRing.rawRing localRing) embed
-  embed-hom = record
-    { isSemiringHomomorphism = record
-      { isNearSemiringHomomorphism = record
-        { +-isMonoidHomomorphism = record
-          { isMagmaHomomorphism = record
-            { isRelHomomorphism = record { cong = embed-cong }
-            ; homo = embed-+ }
-          ; ε-homo = ≈-refl }
-        ; *-homo = embed-* }
-      ; 1#-homo = ≈-refl }
-    ; -‿homo = λ p → ≈-refl }
-
   module HE = Matrix.Determinant.Hom polyRing Ring ev0 ev0-hom
   module HL = Matrix.Determinant.Hom polyRing localRing embed embed-hom
   module DK = Matrix.Determinant Ring
@@ -106,6 +107,8 @@ private
 
 open Matrix.Base (CommutativeRing.semiring localRing) using () renaming (Matrix to MatrixO; _·_ to _·ᴼ_; _≋_ to _≋ᴼ_; I to Iᴼ)
 open import LinearAlgebra.UnitTriangularInverse localRing using (det-unit-inverse)
+open import LinearAlgebra.SquareInverse localRing using (left⇒right)
+open import Matrix.Equivalence localRing using (Invertible)
 
 -- The constant term of rev d p is the coefficient of x^d.
 rev-residue : ∀ d p → ev0 (rev d p) ≡ coeff p d
@@ -154,3 +157,10 @@ module _ {n : ℕ} (B : Fin n → Fin n → Poly) (ρ : Fin n → ℕ) where
     -- R has a right inverse over O.
     residue-inverse : ∃ λ S → (reversedᴼ ·ᴼ S) ≋ᴼ Iᴼ
     residue-inverse = det-unit-inverse reversedᴼ u residue-unit
+
+    -- R is invertible over O: its right inverse is also a left inverse (`LinearAlgebra.SquareInverse.left⇒right`).
+    residue-invertible : Invertible reversedᴼ
+    residue-invertible = record
+      { inverse = proj₁ residue-inverse
+      ; left = left⇒right (proj₁ residue-inverse) reversedᴼ (proj₂ residue-inverse)
+      ; right = proj₂ residue-inverse }
