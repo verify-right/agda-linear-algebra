@@ -4,7 +4,8 @@
 -- Write t = 1/x. For p ∈ K[x] and d ∈ ℕ the reversal rev d p ∈ K[t] has coefficients
 -- coeff (rev d p) i = coeff p (d − i) for i ≤ d and 0 above d (`coeff-rev`, `rev-above`);
 -- when deg p ≤ d it is x^{−d}·p written in t, i.e. p(x) = x^d·(rev d p)(1/x).
--- Its constant term is the coefficient of x^d (`rev-residue`).
+-- Its constant term is the coefficient of x^d (`rev-residue`). On degree ≤ d it is an involution
+-- (`rev-involutive`), so a matrix with row degrees ≤ ρᵢ is recovered from R (`rows-recovered`).
 --
 -- `residue-unit`: let B be an n×n matrix over K[x] and ρᵢ ∈ ℕ, and let Lᵢⱼ be the coefficient of
 -- x^{ρᵢ} in Bᵢⱼ. If det L ≠ 0 then the matrix R with Rᵢⱼ = rev ρᵢ Bᵢⱼ, viewed over the local ring
@@ -41,6 +42,9 @@ open import Data.Fin.Base using (Fin)
 open import Data.List.Base using ([]; _∷_)
 open import Data.Product.Base using (Σ; _,_; proj₁; proj₂)
 import Relation.Binary.PropositionalEquality as P
+import Data.Nat.Properties as NP
+open import Relation.Nullary using (yes; no)
+open import Polynomial.UnitNodeVanishing Ring using (Lt)
 import Matrix.Determinant.Hom
 import Matrix.Determinant
 import Matrix.Base
@@ -109,11 +113,27 @@ open Matrix.Base (CommutativeRing.semiring localRing) using () renaming (Matrix 
 open import LinearAlgebra.UnitTriangularInverse localRing using (det-unit-inverse)
 open import LinearAlgebra.SquareInverse localRing using (left⇒right)
 open import Matrix.Equivalence localRing using (Invertible)
+import Matrix.InvertibleBasis
 
 -- The constant term of rev d p is the coefficient of x^d.
 rev-residue : ∀ d p → ev0 (rev d p) ≡ coeff p d
 rev-residue zero p = P.trans (F.+-congˡ (F.zeroˡ _)) (F.+-identityʳ _)
 rev-residue (suc d) p = P.trans (F.+-congˡ (F.zeroˡ _)) (F.+-identityʳ _)
+
+-- Reversal is an involution on polynomials of degree ≤ d: p(x) = x^d·(rev d p)(1/x) and back.
+rev-involutive : ∀ d p → Lt (suc d) p → rev d (rev d p) ≈ₚ p
+rev-involutive d p lt = coeffs go
+  where
+  go : ∀ i → coeff (rev d (rev d p)) i ≡ coeff p i
+  go i with i NP.≤? d
+  ... | yes i≤d = P.trans (coeff-rev d (rev d p) i i≤d) (P.trans (coeff-rev d p (d ∸ i) (NP.m∸n≤m d i))
+        (P.cong (coeff p) (NP.m∸[m∸n]≡n i≤d)))
+  ... | no i≰d = P.trans (rev-above d (rev d p) i (NP.≰⇒> i≰d)) (P.sym (lt i (NP.≰⇒> i≰d)))
+
+-- Rows of degree ≤ ρᵢ are recovered from their reversals: Bᵢⱼ = rev ρᵢ Rᵢⱼ, i.e. B = diag(x^{ρᵢ})·R(1/x).
+rows-recovered : ∀ {n} (B : Fin n → Fin n → Poly) (ρ : Fin n → ℕ) → (∀ i j → Lt (suc (ρ i)) (B i j)) →
+  ∀ i j → rev (ρ i) (rev (ρ i) (B i j)) ≈ₚ B i j
+rows-recovered B ρ lt i j = rev-involutive (ρ i) (B i j) (lt i j)
 
 ------------------------------------------------------------------------
 -- The residue criterion.
@@ -164,3 +184,11 @@ module _ {n : ℕ} (B : Fin n → Fin n → Poly) (ρ : Fin n → ℕ) where
       { inverse = proj₁ residue-inverse
       ; left = left⇒right (proj₁ residue-inverse) reversedᴼ (proj₂ residue-inverse)
       ; right = proj₂ residue-inverse }
+
+    -- The rows of R are an O-basis of O^n: every row vector over O is a unique O-combination of them.
+    -- When row i of B has degree ≤ ρᵢ these rows are x^{−ρᵢ}·Bᵢ in t = 1/x (`rows-recovered`).
+    residue-spans : (w : MatrixO 1 n) → ∃ λ a → (a ·ᴼ reversedᴼ) ≋ᴼ w
+    residue-spans w = w ·ᴼ Invertible.inverse residue-invertible , Matrix.InvertibleBasis.spans localRing residue-invertible w
+
+    residue-unique : (a b : MatrixO 1 n) → (a ·ᴼ reversedᴼ) ≋ᴼ (b ·ᴼ reversedᴼ) → a ≋ᴼ b
+    residue-unique = Matrix.InvertibleBasis.unique localRing residue-invertible
