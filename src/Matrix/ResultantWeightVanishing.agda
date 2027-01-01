@@ -184,16 +184,16 @@ decompose {suc d′} (x V.∷ low) high = ≈-trans (cons-cong refl (decompose l
     (+-cong {x ∷ toList low} {x ∷ toList low} ≈-refl (≈-sym (shift-* (Xpow d′) (monicPoly high)))))
 
 weight-low : ∀ {k} (high : Vec R k) → vecΣ FS n (λ low → W (n ℕ.+ k) (monicPoly (low V.++ high))) ≡ ℤ.+ 0
-weight-low {k} high = trans (vecΣ-cong FS n (λ low → trans (W-cong (n ℕ.+ k) (step low)) (W-reduce (n ℕ.+ k) (toList low +ₚ E) w))) (sum-low-shift (n ℕ.+ k) E short)
+weight-low {k} high = trans (vecΣ-cong FS n (λ low → trans (W-cong (n ℕ.+ k) (step low)) (W-reduce (n ℕ.+ k) (toList low +ₚ E) quo))) (sum-low-shift (n ℕ.+ k) E short)
   where
   R₀ = reduction (Xpow n *ₚ monicPoly high)
   E = Reduction.remainder R₀
-  w = Reduction.quotient R₀
+  quo = Reduction.quotient R₀
   short = Reduction.short R₀
-  step : ∀ low → monicPoly (low V.++ high) ≈ₚ (toList low +ₚ E) +ₚ w *ₚ monic
+  step : ∀ low → monicPoly (low V.++ high) ≈ₚ (toList low +ₚ E) +ₚ quo *ₚ monic
   step low = ≈-trans (decompose low high)
-    (≈-trans (+-cong {toList low} {toList low} ≈-refl (≈-trans (Reduction.equation R₀) (+-cong {E} {E} ≈-refl (Q.*-comm monic w))))
-      (≈-sym (Q.+-assoc (toList low) E (w *ₚ monic))))
+    (≈-trans (+-cong {toList low} {toList low} ≈-refl (≈-trans (Reduction.equation R₀) (+-cong {E} {E} ≈-refl (Q.*-comm monic quo))))
+      (≈-sym (Q.+-assoc (toList low) E (quo *ₚ monic))))
 
 ------------------------------------------------------------------------
 -- The coefficients of L(T).
