@@ -75,6 +75,7 @@ import Algebra.CoordinateSystem
 import Algebra.CoordinateDimension
 import Algebra.Polynomial.QuotientCoordinates
 import Algebra.Polynomial.DiagonalQuotientCoordinates
+import Algebra.DiagonalCoordinates
 import Algebra.DiagonalSys
 import Algebra.TruncatedSeriesLayerLength
 import Algebra.UniformizerValuationPolynomial
