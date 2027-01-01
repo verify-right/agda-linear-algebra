@@ -19,6 +19,7 @@
 -- Lang, Algebra, rev. 3rd ed., GTM 211, Chapter IV, §2 (extension of a homomorphism to polynomial rings).
 open import Algebra.Structures using (IsCommutativeRing)
 open import Algebra.Bundles using (CommutativeRing)
+import Algebra.Properties.Ring
 open import Algebra.Morphism.Structures using (IsRingHomomorphism)
 open import Data.Nat.Base using (ℕ; zero; suc; _<_; _^_)
 open import Data.Fin.Base using (Fin)
@@ -126,13 +127,7 @@ private
 
   -- (−1)·a = −a in K.
   neg-one-mul : ∀ a → (-K 1K) *K a ≡ -K a
-  neg-one-mul a = neg-unique h1 (KR.-‿inverseʳ a)
-    where
-    h1 : a +K ((-K 1K) *K a) ≡ 0K
-    h1 = trans (cong (_+K ((-K 1K) *K a)) (sym (KR.*-identityˡ a)))
-           (trans (sym (KR.distribʳ a 1K (-K 1K)))
-           (trans (cong (_*K a) (KR.-‿inverseʳ 1K))
-                  (SKR.zeroˡ a)))
+  neg-one-mul = Algebra.Properties.Ring.-1*x≈-x SKR.ring
 
   eval-X : ∀ a → PK.eval (mapP PF.X) a ≡ a
   eval-X a = trans (PK.eval-cong a mapX-cong)
