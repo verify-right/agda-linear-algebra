@@ -20,7 +20,7 @@ import Level
 open import Data.List.Base as L using (List; []; _∷_)
 open import Algebra.Morphism.Structures using (IsRingHomomorphism)
 import Algebra.Morphism.Construct.Composition as Comp
-open import Data.Vec.Relation.Binary.Pointwise.Inductive using (_∷_)
+import Data.Vec.Relation.Binary.Pointwise.Inductive as Pointwise
 private
   module B = CommutativeRing B
 open import Polynomial.ListRing B as PB using (Poly; _≈ₚ_; _*ₚ_; _+ₚ_; const; X; coeffs; at; polyRing)
@@ -62,9 +62,8 @@ private
   padded a = PB.cons-cong B.refl (PB.≈-sym (zeros≈[] k))
 
 ι-injective : ∀ {a a′} → ι a Q.≈ ι a′ → a B.≈ a′
-ι-injective {a} {a′} e with Mono.unique (a ∷ replicate k B.0#) (a′ ∷ replicate k B.0#)
-  (MI.trans′ (MI.lift (PB.≈-sym (padded a))) (MI.trans′ e (MI.lift (padded a′))))
-... | h ∷ _ = h
+ι-injective {a} {a′} e = Pointwise.head (Mono.unique (a ∷ replicate k B.0#) (a′ ∷ replicate k B.0#)
+  (MI.trans′ (MI.lift (PB.≈-sym (padded a))) (MI.trans′ e (MI.lift (padded a′)))))
 
 module Map′ = Map ι ι-hom
 open Map′ using (mapP) public
