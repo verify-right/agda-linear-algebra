@@ -68,36 +68,36 @@ rev-above (suc d) p (suc i) (s≤s lt) = rev-above d p i lt
 ------------------------------------------------------------------------
 -- Evaluation at t = 0 and the embedding K[t] → O are ring homomorphisms.
 
+ev0 : Poly → A
+ev0 p = eval p 0#
+
+ev0-hom : IsRingHomomorphism (CommutativeRing.rawRing polyRing) (CommutativeRing.rawRing Ring) ev0
+ev0-hom = record
+  { isSemiringHomomorphism = record
+    { isNearSemiringHomomorphism = record
+      { +-isMonoidHomomorphism = record
+        { isMagmaHomomorphism = record
+          { isRelHomomorphism = record { cong = eval-cong 0# }
+          ; homo = λ p q → eval-+ p q 0# }
+        ; ε-homo = P.refl }
+      ; *-homo = λ p q → eval-* p q 0# }
+    ; 1#-homo = eval-const 1# 0# }
+  ; -‿homo = λ p → eval-neg p 0# }
+
+embed-hom : IsRingHomomorphism (CommutativeRing.rawRing polyRing) (CommutativeRing.rawRing localRing) embed
+embed-hom = record
+  { isSemiringHomomorphism = record
+    { isNearSemiringHomomorphism = record
+      { +-isMonoidHomomorphism = record
+        { isMagmaHomomorphism = record
+          { isRelHomomorphism = record { cong = embed-cong }
+          ; homo = embed-+ }
+        ; ε-homo = ≈-refl }
+      ; *-homo = embed-* }
+    ; 1#-homo = ≈-refl }
+  ; -‿homo = λ p → ≈-refl }
+
 private
-  ev0 : Poly → A
-  ev0 p = eval p 0#
-
-  ev0-hom : IsRingHomomorphism (CommutativeRing.rawRing polyRing) (CommutativeRing.rawRing Ring) ev0
-  ev0-hom = record
-    { isSemiringHomomorphism = record
-      { isNearSemiringHomomorphism = record
-        { +-isMonoidHomomorphism = record
-          { isMagmaHomomorphism = record
-            { isRelHomomorphism = record { cong = eval-cong 0# }
-            ; homo = λ p q → eval-+ p q 0# }
-          ; ε-homo = P.refl }
-        ; *-homo = λ p q → eval-* p q 0# }
-      ; 1#-homo = eval-const 1# 0# }
-    ; -‿homo = λ p → eval-neg p 0# }
-
-  embed-hom : IsRingHomomorphism (CommutativeRing.rawRing polyRing) (CommutativeRing.rawRing localRing) embed
-  embed-hom = record
-    { isSemiringHomomorphism = record
-      { isNearSemiringHomomorphism = record
-        { +-isMonoidHomomorphism = record
-          { isMagmaHomomorphism = record
-            { isRelHomomorphism = record { cong = embed-cong }
-            ; homo = embed-+ }
-          ; ε-homo = ≈-refl }
-        ; *-homo = embed-* }
-      ; 1#-homo = ≈-refl }
-    ; -‿homo = λ p → ≈-refl }
-
   module HE = Matrix.Determinant.Hom polyRing Ring ev0 ev0-hom
   module HL = Matrix.Determinant.Hom polyRing localRing embed embed-hom
   module DK = Matrix.Determinant Ring
