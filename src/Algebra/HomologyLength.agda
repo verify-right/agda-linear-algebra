@@ -72,8 +72,9 @@ torsion-rank {A = A} {K} (d , nz , t) =
   torsion-full-rank U (S.smith (relations A K)) nz (Relative.lift wk A K (scalar d) t)
 
 rank-torsion : {A : Matrix a n} {K : Matrix k n} → rank (S.smith (relations A K)) P.≡ k → Torsion A K
-rank-torsion {A = A} {K} full with full-rank-torsion U (S.smith (relations A K)) full
-... | d , nz , t = d , nz , Relative.realize wk A K (scalar d) t
+rank-torsion {A = A} {K} full =
+  let d , nz , t = full-rank-torsion U (S.smith (relations A K)) full
+  in d , nz , Relative.realize wk A K (scalar d) t
 
 torsion-sub : {A : Matrix a n} {K : Matrix k n} {L : Matrix p n} → Through K L → Torsion A K → Torsion A L
 torsion-sub {A = A} {K} {L} (V , e) (d , nz , t) = d , nz ,
