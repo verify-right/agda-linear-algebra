@@ -393,6 +393,7 @@ import Matrix.ResultantBridgeCriterion
 import Matrix.ResultantBridgeProduct
 import Matrix.ResultantRoot
 import Matrix.ResultantFactors
+import LinearAlgebra.FiniteFieldResultantNorm
 import Matrix.CompanionCharPoly
 import Matrix.PowerBasisDiscriminant
 import Algebra.GoldenUnitRoot
