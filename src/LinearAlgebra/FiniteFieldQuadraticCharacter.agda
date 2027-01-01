@@ -42,6 +42,7 @@ import Data.List.Relation.Unary.All as All
 import Data.List.Relation.Unary.AllPairs as AllPairs
 open import Data.List.Relation.Unary.Any using (here; there)
 open import Data.List.Membership.Propositional using (_∈_)
+open import Data.List.Relation.Unary.Unique.Propositional using (Unique)
 
 open import Algebra.Bundles using (CommutativeRing)
 open CommutativeRing (record { isCommutativeRing = isField })
@@ -218,3 +219,66 @@ module _ {U : List A} (units : UnitList U) (h : ℕ) (h>0 : 0 < h) (len : length
         (sym (cong₂ ℤ._*_ (χ-nonsquare a≢0 (nsq ea)) (χ-square b≢0 eb)))
       both (inj₂ ea) (inj₂ eb) = trans (χ-square ab≢0 (ab-h (trans (cong₂ _⊗_ ea eb) ε²)))
         (sym (cong₂ ℤ._*_ (χ-nonsquare a≢0 (nsq ea)) (χ-nonsquare b≢0 (nsq eb))))
+
+  ------------------------------------------------------------------------
+  -- Fibres of squaring: #{y ∈ {0} ∪ U : y² = a} = 1 + χ a.
+
+  private
+    U₀ : List A
+    U₀ = 𝟘 ∷ U
+
+    unique₀ : Unique U₀
+    unique₀ = All.map (λ {x} x≢0 e → x≢0 (sym e)) nonzero AllPairs.∷ unique
+
+    half-ring : (⊖ 𝟙) ≢ 𝟙 → ∀ {y} → y ≢ 𝟘 → y ≢ (⊖ y)
+    half-ring neg {y} y≢0 e = neg (sym (cancel-add two))
+      where
+      two : 𝟙 ⊕ 𝟙 ≡ 𝟘
+      two with domain (𝟙 ⊕ 𝟙) y (trans (solve 1 (λ y → (con (+ 1) :+ con (+ 1)) :* y := y :+ y) refl y)
+                                   (trans (cong (y ⊕_) e) (solve 1 (λ y → y :+ :- y := con (+ 0)) refl y)))
+      ... | inj₁ t = t
+      ... | inj₂ t = ⊥-elim (y≢0 t)
+
+    neg-nonzero : ∀ {y} → y ≢ 𝟘 → (⊖ y) ≢ 𝟘
+    neg-nonzero {y} y≢0 e = y≢0 (trans (solve 1 (λ y → y := :- (:- y)) refl y)
+      (trans (cong ⊖_ e) (solve 0 (:- con (+ 0) := con (+ 0)) refl)))
+
+  fibre : ∀ a → + count (λ y → (y ⊗ y) ≟ a) U₀ ≡ (+ 1) ℤ.+ χ a
+  fibre a = go (a ≟ 𝟘)
+    where
+    P? = λ y → (y ⊗ y) ≟ a
+
+    go : Dec (a ≡ 𝟘) → + count P? U₀ ≡ (+ 1) ℤ.+ χ a
+    go (yes a0) = trans (cong +_ (count-one P? unique₀ (here refl) (trans (zeroˡ 𝟘) (sym a0)) sol))
+                        (sym (cong (ℤ._+_ (+ 1)) (χ-zero a0)))
+      where
+      sol : ∀ {x} → x ∈ U₀ → x ⊗ x ≡ a → x ≡ 𝟘
+      sol {x} _ e with domain x x (trans e a0)
+      ... | inj₁ t = t
+      ... | inj₂ t = t
+    go (no a≢0) = cases (euler-dichotomy a≢0)
+      where
+      cases : (a ^ h ≡ 𝟙) ⊎ (a ^ h ≡ (⊖ 𝟙)) → + count P? U₀ ≡ (+ 1) ℤ.+ χ a
+      cases (inj₁ ah) with proj₁ (euler a≢0) ah
+      ... | y , refl = trans (cong +_ (count-two P? unique₀ (there (complete y≢0)) (there (complete (neg-nonzero y≢0)))
+                                        (half-ring neg y≢0) refl ⊖y² sol))
+                             (sym (cong (ℤ._+_ (+ 1)) (χ-square a≢0 ah)))
+        where
+        y≢0 : y ≢ 𝟘
+        y≢0 e = a≢0 (trans (cong₂ _⊗_ e e) (zeroˡ 𝟘))
+        ⊖y² : ((⊖ y) ⊗ (⊖ y)) ≡ y ⊗ y
+        ⊖y² = solve 1 (λ y → :- y :* :- y := y :* y) refl y
+        sol : ∀ {x} → x ∈ U₀ → x ⊗ x ≡ y ⊗ y → (x ≡ y) ⊎ (x ≡ (⊖ y))
+        sol {x} _ E with domain (x ⊕ (⊖ y)) (x ⊕ y) fact
+          where
+          fact : (x ⊕ (⊖ y)) ⊗ (x ⊕ y) ≡ 𝟘
+          fact = trans (solve 2 (λ x y → (x :+ :- y) :* (x :+ y) := x :* x :+ :- (y :* y)) refl x y)
+                       (trans (cong (_⊕ (⊖ (y ⊗ y))) E) (solve 1 (λ z → z :+ :- z := con (+ 0)) refl (y ⊗ y)))
+        ... | inj₁ t = inj₁ (cancel-sub t)
+        ... | inj₂ t = inj₂ (cancel-add t)
+      cases (inj₂ ah) = trans (cong +_ (count-zero P? none))
+                              (sym (cong (ℤ._+_ (+ 1)) (χ-nonsquare a≢0 (λ e → neg (trans (sym ah) e)))))
+        where
+        none : ∀ {x} → x ∈ U₀ → ¬ (x ⊗ x ≡ a)
+        none (here refl) e = a≢0 (trans (sym e) (zeroˡ 𝟘))
+        none {x} (there _) e = neg (trans (sym ah) (proj₂ (euler a≢0) (x , e)))
