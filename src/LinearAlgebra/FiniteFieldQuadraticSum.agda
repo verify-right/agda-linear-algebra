@@ -27,12 +27,13 @@ open import Data.Nat.Primality using (Prime)
 open import Data.Fin.Base using (Fin; toℕ)
 import Data.Fin.Properties as FinP
 open import Data.Product.Base using (∃; Σ; _,_; proj₁; proj₂)
-open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
+open import Data.Sum.Base using (_⊎_; inj₁; inj₂; [_,_]′)
 open import Data.Integer.Base as ℤ using (ℤ)
 import Data.Integer.Properties as ℤP
 open import Data.List.Base using (List; length; _∷_; [])
 import Data.List.Relation.Unary.All as All
 open import Relation.Nullary using (Dec; yes; no; ¬_)
+open import Data.Empty using (⊥-elim)
 open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl; sym; trans; cong; cong₂; subst)
 import Data.Nat.Properties as ℕP
 import LinearAlgebra.FiniteFieldTower as FFT
@@ -131,7 +132,7 @@ import Algebra.Polynomial.MonogenicField isFieldF FinP._≟_ inverseF as MF
 import Algebra.Polynomial.MonicFactor isFieldF FinP._≟_ inverseF 1≢0F as MFac
 open MFac.Search (λ x → x) (λ x → x) (λ _ → refl) using (monicAt)
 open import Algebra.Polynomial.MonicMultiples isFieldF FinP._≟_ inverseF 1≢0F (λ x → x) (λ x → x) (λ _ → refl) (λ _ → refl)
-  using (ind-yes; ind-no) renaming (ind to indPA)
+  using () renaming (ind to indPA)
 open import Algebra.Polynomial.MonicIrreducible isFieldF FinP._≟_ inverseF 1≢0F (λ x → x) (λ x → x) (λ _ → refl) (λ _ → refl)
   using (irrInd-irr)
 open import Algebra.Polynomial.MonicDivisorSum isFieldF FinP._≟_ inverseF 1≢0F (λ x → x) (λ x → x) (λ _ → refl) (λ _ → refl)
@@ -178,6 +179,28 @@ private
 -- Residual hypotheses, for a monic irreducible π = monicAt (suc e) i with a root x.
 -- norm-res is the conclusion of RN.norm-res, which follows from Vieta (Res_K(π) = ∏ (X - x^(q^j)))
 -- and the period x^(q^(e+1)) = x; applying RN.norm-res inside this module exceeded 6 GB.
+private
+  ×≡ : ∀ {m n : ℕ} {a b : ℤ} → m ≡ n → a ≡ b → m × a ≡ n × b
+  ×≡ refl refl = refl
+
+  ×≡ˡ : ∀ {m n : ℕ} {a : ℤ} → m ≡ n → m × a ≡ n × a
+  ×≡ˡ refl = refl
+
+  ×≡ʳ : ∀ {m : ℕ} {a b : ℤ} → a ≡ b → m × a ≡ m × b
+  ×≡ʳ refl = refl
+
+  ×-0 : ∀ n → n × (ℤ.+ 0) ≡ ℤ.+ 0
+  ×-0 zero = refl
+  ×-0 (suc n) = trans (ℤP.+-identityˡ _) (×-0 n)
+
+  indPA-yes′ : ∀ {Q : Set} (d : Dec Q) → Q → indPA d ≡ 1
+  indPA-yes′ (yes _) _ = refl
+  indPA-yes′ (no ¬q) q = ⊥-elim (¬q q)
+
+  indPA-no′ : ∀ {Q : Set} (d : Dec Q) → ¬ Q → indPA d ≡ 0
+  indPA-no′ (yes q) ¬q = ⊥-elim (¬q q)
+  indPA-no′ (no _) _ = refl
+
 module Conjugates
   (norm-res-root : ∀ e i x → MF.Irreducible (monicAt (suc e) i) e → Root e i x → ∀ t →
     norm q₀ (t * suc e) (PK.eval (BC.mapP f) x) ≡
@@ -195,3 +218,91 @@ module Conjugates
     ea : TG.embed (ResF e i ^F t) ≡ norm q₀ (suc eg) (PK.eval (BC.mapP f) x)
     ea = trans (embed-^ t (ResF e i)) (trans (cong (_^K t) (res-embed e i I))
       (trans (sym (norm-res-root e i x I rt t)) (cong (λ n → norm q₀ n (PK.eval (BC.mapP f) x)) (sym eq))))
+
+
+  ----------------------------------------------------------------------
+  -- The sum over K, for a multiplicative weight w with w(π) = χ_F(Res(π, f)).
+
+  module Assembly (w : PF.Poly → ℤ)
+    (w-cong : ∀ {a b} → a PF.≈ₚ b → w a ≡ w b)
+    (w-one : w (PF.const 𝟙) ≡ ℤ.+ 1)
+    (w-* : ∀ {a b k m} → MonicOf a k → MonicOf b m → w (a PF.*ₚ b) ≡ w a ℤ.* w b)
+    (w-res : ∀ e i → MF.Irreducible (monicAt (suc e) i) e → w (monicAt (suc e) i) ≡ χF (ResF e i))
+    where
+
+    open Weighted ℤP.+-*-commutativeRing w w-cong w-one w-* using (Sdiv; pw)
+    module PM = Partition ℤP.+-0-commutativeMonoid
+
+    pw-zpow : ∀ x t → pw x t ≡ zpow x t
+    pw-zpow x zero = refl
+    pw-zpow x (suc t) = cong (x ℤ.*_) (pw-zpow x t)
+
+    φ : TG.K → ℤ
+    φ x = χK (PK.eval (BC.mapP f) x)
+
+    module PerPi (e : ℕ) (i : Fin (q ^ suc e)) where
+      π = monicAt (suc e) i
+
+      -- The summand of the partition.
+      term : ℤ
+      term = PM.∑ (λ x → weight e i x PM.• φ x)
+
+      -- The summand of `Sdiv`.
+      rhs : ℤ
+      rhs = (irrI e i * suc e) × (indPA (suc e ∣? suc eg) × pw (w π) (suc eg / suc e))
+
+      zero-case : irrI e i ≡ 0 → term ≡ rhs
+      zero-case z = trans (sum-zeros (λ x → weight e i x PM.• φ x) (λ x → ×≡ (wz x) refl))
+        (sym (×≡ (cong (_* suc e) z) refl))
+        where wz : ∀ x → weight e i x ≡ 0
+              wz x = cong (_* indFS (root? e i x)) z
+
+      one-case : irrI e i ≡ 1 → term ≡ rhs
+      one-case o = go (suc e ∣? suc eg)
+        where
+        I : MF.Irreducible π e
+        I = irrInd-irr e i o
+
+        wt : ∀ x → weight e i x ≡ indFS (root? e i x)
+        wt x = trans (cong (_* indFS (root? e i x)) o) (ℕP.*-identityˡ _)
+
+        coef : irrI e i * suc e ≡ suc e
+        coef = trans (cong (_* suc e) o) (ℕP.*-identityˡ _)
+
+        go : Dec (suc e ∣ suc eg) → term ≡ rhs
+        go (yes (divides t eq)) = trans by-weights (sym rhs≡)
+          where
+          c : ℤ
+          c = pw (w π) (suc eg / suc e)
+          ct : suc eg / suc e ≡ t
+          ct = subst (λ n → n / suc e ≡ t) (sym eq) (ℕDM.m*n/n≡m t (suc e))
+          d1 : indPA (suc e ∣? suc eg) ≡ 1
+          d1 = indPA-yes′ (suc e ∣? suc eg) (divides t eq)
+          φ≡c : ∀ x → Root e i x → φ x ≡ c
+          φ≡c x rt = trans (root-character e i I x rt t eq)
+            (sym (trans (cong (pw (w π)) ct) (trans (pw-zpow (w π) t) (cong (λ z → zpow z t) (w-res e i I)))))
+          rhs≡ : rhs ≡ suc e PM.• c
+          rhs≡ = trans (×≡ˡ {a = indPA (suc e ∣? suc eg) × c} coef)
+            (×≡ʳ {m = suc e} (trans (×≡ˡ {a = c} d1) (PM.×-homo-1 c)))
+          pointwise : ∀ x → weight e i x PM.• φ x ≡ indFS (root? e i x) PM.• c
+          pointwise x = trans (×≡ˡ {a = φ x} (wt x)) (by (root? e i x))
+            where by : (d : Dec (Root e i x)) → indFS d PM.• φ x ≡ indFS d PM.• c
+                  by (yes rt) = ×≡ʳ {m = indFS (yes rt)} (φ≡c x rt)
+                  by (no _) = refl
+          by-weights : term ≡ suc e PM.• c
+          by-weights = trans (MS.sum-cong-≗ pointwise)
+            (trans (sym (PM.sum-• (λ x → indFS (root? e i x)) c))
+              (×≡ˡ {a = c} (MP.PerPi.count-yes char-F e i I (divides t eq))))
+        go (no ¬d) = trans (sum-zeros (λ x → weight e i x PM.• φ x) (λ x → ×≡ˡ {a = φ x} (trans (wt x) (indFS-no (root? e i x) (IR.no-roots char-F ¬d x)))))
+          (sym (trans (×≡ʳ {m = irrI e i * suc e} (×≡ˡ {a = pw (w π) (suc eg / suc e)} (indPA-no′ (suc e ∣? suc eg) ¬d))) (×-0 (irrI e i * suc e))))
+          where import LinearAlgebra.FiniteFieldIrreducibleRoots isFieldF inverseF 1≢0F π e I g eg J p r prime card-F as IR
+
+      term≡rhs : term ≡ rhs
+      term≡rhs = [ zero-case , one-case ]′ (irrI-01 e i)
+
+    -- Σ_{x ∈ K} χ_K(f x) = Σ_{deg π ∣ r} deg π · w(π)^(r/deg π).
+    character-sum : MS.sum φ ≡ Sdiv (suc eg)
+    character-sum = trans (MP.sum-by-minimal-polynomial char-F ℤP.+-0-commutativeMonoid φ) (MS.sum-cong-≗ per-degree)
+      where
+      per-degree : ∀ (e : Fin (suc eg)) → MS.sum (λ (i : Fin (q ^ suc (toℕ e))) → PerPi.term (toℕ e) i) ≡ MS.sum (λ (i : Fin (q ^ suc (toℕ e))) → PerPi.rhs (toℕ e) i)
+      per-degree e = MS.sum-cong-≗ (PerPi.term≡rhs (toℕ e))
