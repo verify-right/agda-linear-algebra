@@ -147,8 +147,11 @@ module Inert {d : ℤ} {q : ℕ} (pp : Prime (base q)) (nr : ∀ x → ¬ (+ bas
       h1 : pw q (suc (j ℕ.+ j)) ∣ norm a
       h1 = ∣-trans (pw-mono {suc (j ℕ.+ j)} {suc (suc (j ℕ.+ j))} (NP.n≤1+n _)) h2
       step : pw q j ∣ x × pw q j ∣ y → pw q (suc j) ∣ x × pw q (suc j) ∣ y
-      step (divides x′ ex , divides y′ ey) with descent₁ j x′ y′ ex ey h1
-      ... | dx , dy = lift j x′ y′ ex ey dx dy
+      step (divides x′ ex , divides y′ ey) =
+        go (descent₁ j x′ y′ ex ey h1)
+        where
+        go : P₀ ∣ x′ × P₀ ∣ y′ → pw q (suc j) ∣ x × pw q (suc j) ∣ y
+        go (dx , dy) = lift j x′ y′ ex ey dx dy
 
     -- p²ʲ⁺¹ ∣ N a ⟹ p²ʲ⁺² ∣ N a.
     odd-even : ∀ j → pw q (suc (j ℕ.+ j)) ∣ norm a → pw q (suc j ℕ.+ suc j) ∣ norm a
