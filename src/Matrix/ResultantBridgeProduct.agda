@@ -319,3 +319,13 @@ private
     (trans (det-cong {M = E.ev h ∙ P} {N = P ∙ T h} (product h))
     (trans (det-mul P (T h)) (trans (cong (_* det (T h)) det-P) (trans (K.*-identityˡ _)
     (trans (det-cong {M = T h} {N = triangle h} (T-blocks h)) (det-lt (E₁.ev h) (S h) (E₂.ev h)))))))))
+
+-- Public statements.
+-- The monic polynomial with the coefficients g of f₁f₂ is f₁f₂.
+monic-product : Resultant.monic isRing (m ℕ.+ b) g ≈ₚ f₁ *ₚ f₂
+monic-product = F≈
+
+-- Res(f₁f₂, h) = Res(f₁, h)·Res(f₂, h).
+res-mul-first : ∀ h → Resultant.res isRing (m ℕ.+ b) g h ≡
+  Resultant.res isRing m g₁ h * Resultant.res isRing k g₂ h
+res-mul-first = res-mul-left

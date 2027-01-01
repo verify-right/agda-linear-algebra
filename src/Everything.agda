@@ -391,6 +391,7 @@ import Matrix.ResultantExample
 import Matrix.ResultantBridge
 import Matrix.ResultantBridgeCriterion
 import Matrix.ResultantBridgeProduct
+import Matrix.ResultantRoot
 import Matrix.CompanionCharPoly
 import Matrix.PowerBasisDiscriminant
 import Algebra.GoldenUnitRoot
