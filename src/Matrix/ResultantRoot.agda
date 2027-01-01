@@ -26,7 +26,7 @@ module Matrix.ResultantRoot {R : Set}
 
 open import Algebra.Bundles using (CommutativeRing)
 open import Algebra.Polynomial.Base isRing
-open import Data.List.Base using ([]; _∷_)
+open import Data.List.Base using (List; []; _∷_; _++_)
 open import Data.Fin.Base as F using (Fin)
 open import Relation.Binary.PropositionalEquality as P using (refl; sym; trans; cong; cong₂)
 import Matrix.Resultant as Resultant
@@ -42,6 +42,7 @@ import Matrix.Base (CommutativeRing.semiring polyRing) as PM
 private
   module K = CommutativeRing Ring
   module EV = Evaluation Ring
+  module Q = CommutativeRing polyRing
 open import Algebra.Properties.Ring K.ring using (-‿involutive)
 
 module Linear (g : ℕ → R) where
@@ -123,23 +124,42 @@ import Matrix.ResultantBridgeProduct as BP
 import Matrix.ResultantBridge as Bridge
 import Data.Nat.Properties as ℕP
 
--- `Split m g`: the monic polynomial of degree m + 1 with lower coefficients g
--- is a product of linear factors X − α (the roots are not stored; they are
--- recovered by `rootEval`).
-data Split : ℕ → (ℕ → R) → Set where
-  lin : ∀ g → Split 0 g
-  prod : ∀ {m k g₁ g₂} → Split m g₁ → Split k g₂ → Split (m ℕ.+ suc k) (BP.g isRing m k g₁ g₂)
+-- The polynomial Π (X − αᵢ) and the product of the values p(αᵢ).
+linProd : List R → Poly
+linProd [] = const 1#
+linProd (α ∷ as) = (- α ∷ 1# ∷ []) *ₚ linProd as
 
--- p at all roots, multiplied.
-rootEval : ∀ {m g} → Split m g → Poly → R
-rootEval (lin g) p = eval p (- g 0)
-rootEval (prod s t) p = rootEval s p * rootEval t p
+prodEval : List R → Poly → R
+prodEval [] p = 1#
+prodEval (α ∷ as) p = eval p α * prodEval as p
+
+-- `Split as m g`: the monic polynomial of degree m + 1 with lower coefficients g
+-- is built from the linear factors X − α, α ∈ as, by products.
+data Split : List R → ℕ → (ℕ → R) → Set where
+  lin : ∀ α → Split (α ∷ []) 0 (λ _ → - α)
+  prod : ∀ {as bs m k g₁ g₂} → Split as m g₁ → Split bs k g₂ → Split (as ++ bs) (m ℕ.+ suc k) (BP.g isRing m k g₁ g₂)
+
+prodEval-++ : ∀ as bs p → prodEval (as ++ bs) p ≡ prodEval as p * prodEval bs p
+prodEval-++ [] bs p = sym (K.*-identityˡ _)
+prodEval-++ (α ∷ as) bs p = trans (cong (eval p α *_) (prodEval-++ as bs p)) (sym (K.*-assoc _ _ _))
 
 -- Res(b, p) = Π p(αᵢ) over the roots αᵢ of b.
-res-split : ∀ {m g} (s : Split m g) p → Resultant.res isRing m g p ≡ rootEval s p
-res-split {g = g} (lin g) p = Linear.res-linear g p
-res-split (prod {m} {k} {g₁} {g₂} s t) p =
-  trans (BP.res-mul-first isRing m k g₁ g₂ p) (cong₂ _*_ (res-split s p) (res-split t p))
+res-split : ∀ {as m g} (s : Split as m g) p → Resultant.res isRing m g p ≡ prodEval as p
+res-split (lin α) p = trans (Linear.res-linear (λ _ → - α) p)
+  (trans (cong (eval p) (-‿involutive α)) (sym (trans (cong (eval p α *_) refl) (K.*-identityʳ _))))
+res-split (prod {as} {bs} {m} {k} {g₁} {g₂} s t) p =
+  trans (BP.res-mul-first isRing m k g₁ g₂ p)
+    (trans (cong₂ _*_ (res-split s p) (res-split t p)) (sym (prodEval-++ as bs p)))
+
+-- The monic polynomial of a split is Π (X − αᵢ).
+split-monic : ∀ {as m g} → Split as m g → Resultant.monic isRing m g ≈ₚ linProd as
+split-monic (lin α) = ≈-sym (Q.*-identityʳ _)
+split-monic (prod {as} {bs} {m} {k} {g₁} {g₂} s t) = ≈-trans (BP.monic-product isRing m k g₁ g₂)
+  (≈-trans (Q.*-cong (split-monic s) (split-monic t)) (≈-sym (linProd-++ as bs)))
+  where
+  linProd-++ : ∀ as bs → linProd (as ++ bs) ≈ₚ linProd as *ₚ linProd bs
+  linProd-++ [] bs = ≈-sym (Q.*-identityˡ _)
+  linProd-++ (α ∷ as) bs = ≈-trans (Q.*-congˡ { - α ∷ 1# ∷ [] } (linProd-++ as bs)) (≈-sym (Q.*-assoc (- α ∷ 1# ∷ []) (linProd as) (linProd bs)))
 
 private
   pow-+ : ∀ x a b → x ^ (a ℕ.+ b) ≡ x ^ a * x ^ b
@@ -156,12 +176,11 @@ module Symmetry (m₀ : ℕ) (g₀ : ℕ → R) where
   open Shifted m₀ g₀ using (res-root)
 
   -- Res(f₀, b) = (−1)^(d·deg b) · Res(b, f₀) when b is a product of linear factors.
-  res-symmetry : ∀ {m g} (s : Split m g) →
+  res-symmetry : ∀ {as m g} (s : Split as m g) →
     Resultant.res isRing m₀ g₀ (Resultant.monic isRing m g) ≡ ((- 1#) ^ (d ℕ.* suc m)) * Resultant.res isRing m g f₀
-  res-symmetry (lin g) =
-    trans (trans (cong (λ x → Resultant.res isRing m₀ g₀ (x ∷ 1# ∷ [])) (sym (-‿involutive (g 0)))) (res-root (- g 0)))
-    (cong₂ _*_ (cong ((- 1#) ^_) (sym (ℕP.*-identityʳ d))) (sym (Linear.res-linear g f₀)))
-  res-symmetry (prod {m} {k} {g₁} {g₂} s t) =
+  res-symmetry (lin α) = trans (res-root α)
+    (cong₂ _*_ (cong ((- 1#) ^_) (sym (ℕP.*-identityʳ d))) (sym (trans (Linear.res-linear (λ _ → - α) f₀) (cong (eval f₀) (-‿involutive α)))))
+  res-symmetry (prod {m = m} {k = k} {g₁ = g₁} {g₂ = g₂} s t) =
     trans (res-cong (BP.monic-product isRing m k g₁ g₂))
     (trans (Resultant.res-mul isRing m₀ g₀ (Resultant.monic isRing m g₁) (Resultant.monic isRing k g₂))
     (trans (cong₂ _*_ (res-symmetry s) (res-symmetry t))
