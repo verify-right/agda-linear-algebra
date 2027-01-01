@@ -701,3 +701,4 @@ import LinearAlgebra.WeakPopov.ShiftedDeterminant
 import Algebra.Polynomial.LocalAtZero
 import Algebra.Polynomial.LocalQuotientCoordinates
 import Algebra.ModuloElement
+import Algebra.Polynomial.LocalLatticeIndex
