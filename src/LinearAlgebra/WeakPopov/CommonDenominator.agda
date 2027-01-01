@@ -29,7 +29,10 @@ open import Algebra.Polynomial.Degree isField _≟_ using (Degree; Zero)
 open import LinearAlgebra.WeakPopov.Square isField _≟_ inverse 1≢0 {n} using (degrees; square-reduced)
 open import Matrix.DeterminantTopCoefficient isField using (total)
 open import Matrix.Base (CommutativeRing.semiring polyRing) using (Matrix)
-open import Matrix.Determinant polyRing using (det)
+open import Matrix.Determinant polyRing using (det; det-row-scale; ∏)
+open import Algebra.Polynomial.Degree isField _≟_ using (degree-at; degree-cong; degree-nonzero; degree-unique; module Domain)
+import LinearAlgebra.FieldIntegral
+import Data.Nat.Properties as NP
 open import Data.Nat.Base as ℕ using (zero; suc)
 open import Data.Fin.Base as Fin using (Fin)
 open import Data.Vec.Base using (tabulate)
@@ -85,3 +88,42 @@ private
 -- Σ dᵢ = −deg det (B/h).
 invariant-sum : ∀ F → sumℤ (invariants F) ≡ ℤ.- det-degree F
 invariant-sum F = diff-sum n (den-degree F) (ρ F)
+
+------------------------------------------------------------------------
+-- Independence of the representation: B/h = (c·B)/(c·h).
+
+private
+  open Domain (LinearAlgebra.FieldIntegral.integral isField inverse) using (degree-*)
+
+  power-degree : ∀ k {c e} → Degree c e → Degree (∏ {k} (λ _ → c)) (k ℕ.* e)
+  power-degree zero D = degree-at 1≢0 λ { (suc i) _ → P.refl }
+  power-degree (suc k) D = degree-* D (power-degree k D)
+
+-- c·B, entrywise.
+scale : Poly → Matrix n n → Matrix n n
+scale c B i j = c *ₚ B i j
+
+-- deg det (c·B) = n·deg c + deg det B.
+scale-det-degree : ∀ {c ec eb} (B : Matrix n n) → Degree c ec → Degree (det B) eb → Degree (det (scale c B)) (n ℕ.* ec ℕ.+ eb)
+scale-det-degree {c} B Dc Db = degree-cong (≈-sym (det-row-scale (λ _ → c) B)) (degree-* (power-degree n Dc) Db)
+
+-- (c·B)/(c·h).
+rescale : (F : Fraction) → ∀ {c ec} → Degree c ec → Fraction
+rescale F {c} {ec} Dc = record
+  { num = scale c (num F)
+  ; num-nz = degree-nonzero (scale-det-degree (num F) Dc (num-degree F))
+  ; den = c *ₚ den F
+  ; den-degree = ec ℕ.+ den-degree F
+  ; den-deg = degree-* Dc (den-deg F) }
+
+-- deg det M does not depend on the common denominator.
+rescale-invariant : ∀ F {c ec} (Dc : Degree c ec) → det-degree (rescale F Dc) ≡ det-degree F
+rescale-invariant F {c} {ec} Dc = P.trans
+  (P.cong₂ (λ u v → + u ℤ.- + v) T≡ (NP.*-distribˡ-+ n ec (den-degree F)))
+  (P.trans (P.cong₂ (λ u v → u ℤ.- v) (ℤP.pos-+ (n ℕ.* ec) T) (ℤP.pos-+ (n ℕ.* ec) (n ℕ.* den-degree F)))
+    (solve 3 (λ a t b → (a :+ t) :- (a :+ b) := t :- b) P.refl (+ (n ℕ.* ec)) (+ T) (+ (n ℕ.* den-degree F))))
+  where
+  open +-*-Solver using (solve; _:=_; _:+_; _:-_)
+  T = total (tabulate (ρ F))
+  T≡ : total (tabulate (ρ (rescale F Dc))) ≡ n ℕ.* ec ℕ.+ T
+  T≡ = degree-unique (num-degree (rescale F Dc)) (scale-det-degree (num F) Dc (num-degree F))
