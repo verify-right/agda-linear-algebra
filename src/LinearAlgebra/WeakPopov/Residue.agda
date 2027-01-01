@@ -113,6 +113,7 @@ open Matrix.Base (CommutativeRing.semiring localRing) using () renaming (Matrix 
 open import LinearAlgebra.UnitTriangularInverse localRing using (det-unit-inverse)
 open import LinearAlgebra.SquareInverse localRing using (left⇒right)
 open import Matrix.Equivalence localRing using (Invertible)
+import Matrix.InvertibleBasis
 
 -- The constant term of rev d p is the coefficient of x^d.
 rev-residue : ∀ d p → ev0 (rev d p) ≡ coeff p d
@@ -183,3 +184,11 @@ module _ {n : ℕ} (B : Fin n → Fin n → Poly) (ρ : Fin n → ℕ) where
       { inverse = proj₁ residue-inverse
       ; left = left⇒right (proj₁ residue-inverse) reversedᴼ (proj₂ residue-inverse)
       ; right = proj₂ residue-inverse }
+
+    -- The rows of R are an O-basis of O^n: every row vector over O is a unique O-combination of them.
+    -- When row i of B has degree ≤ ρᵢ these rows are x^{−ρᵢ}·Bᵢ in t = 1/x (`rows-recovered`).
+    residue-spans : (w : MatrixO 1 n) → ∃ λ a → (a ·ᴼ reversedᴼ) ≋ᴼ w
+    residue-spans w = w ·ᴼ Invertible.inverse residue-invertible , Matrix.InvertibleBasis.spans localRing residue-invertible w
+
+    residue-unique : (a b : MatrixO 1 n) → (a ·ᴼ reversedᴼ) ≋ᴼ (b ·ᴼ reversedᴼ) → a ≋ᴼ b
+    residue-unique = Matrix.InvertibleBasis.unique localRing residue-invertible

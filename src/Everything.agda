@@ -705,3 +705,4 @@ import Algebra.Polynomial.LocalLatticeIndex
 import Algebra.Polynomial.LocalLatticeOrder
 import LinearAlgebra.WeakPopov.CommonDenominator
 import Algebra.Polynomial.BoundedDimension
+import Matrix.InvertibleBasis
