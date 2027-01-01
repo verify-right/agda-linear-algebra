@@ -72,3 +72,26 @@ W-mul n k p q = trans (cong ψ (trans (cong₂ _⊗_ (pow-+ c n k) (res-mul p q)
 
 W-reduce : ∀ n p h → W n (p +ₚ h *ₚ monic) ≡ W n p
 W-reduce n p h = cong (λ r → ψ (pow c n ⊗ r)) (res-reduce p h)
+
+------------------------------------------------------------------------
+-- Weights of monic polynomials given by coefficient vectors.
+
+open import Data.Vec.Base as V using (Vec)
+open import Matrix.PolynomialMonic isRing using (Monic; monic-mul; monicPoly; monic-monicPoly; monic-vector)
+
+-- w(b) for the monic b = monicPoly v of degree n.
+w : ∀ {n} → Vec R n → ℤ
+w {n} v = W n (monicPoly v)
+
+-- Coefficient vector of the product of two monic polynomials.
+mulV : ∀ {n k} → Vec R n → Vec R k → Vec R (n ℕ.+ k)
+mulV {n} {k} v u = V.tabulate (λ i → coeff (monicPoly v *ₚ monicPoly u) (Data.Fin.Base.toℕ i))
+  where import Data.Fin.Base
+
+w-one : w V.[] ≡ ℤ.+ 1
+w-one = W-one
+
+-- w(bc) = w(b)·w(c) for monic b, c.
+w-mul : ∀ {n k} (v : Vec R n) (u : Vec R k) → w (mulV v u) ≡ w v ℤ.* w u
+w-mul {n} {k} v u = trans (W-cong (n ℕ.+ k) (monic-vector (monic-mul n (monic-monicPoly v) (monic-monicPoly u))))
+  (W-mul n k (monicPoly v) (monicPoly u))
