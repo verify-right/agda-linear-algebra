@@ -32,6 +32,7 @@ open import Function.Base using (_∘_)
 import Data.Nat.Properties as ℕP
 open import Algebra.Properties.Monoid.Sum ℕP.+-0-monoid using (sum)
 open import Algebra.Properties.CommutativeMonoid.Sum ℕP.+-0-commutativeMonoid using (sum-cong-≗; ∑-distrib-+)
+open import Algebra.Properties.Semiring.Sum ℕP.+-*-semiring using (*-distribˡ-sum)
 open import Algebra.FinSumSupport ℕP.+-0-monoid using (sum-single; sum-zeros)
 
 module LinearAlgebra.FiniteSumPartition where
@@ -103,11 +104,6 @@ squeeze {suc n} t b s (F.suc i) = squeeze (t ∘ F.suc) (b ∘ F.suc) rest i
 AtMostOne : ∀ {n} → (Fin n → ℕ) → Set
 AtMostOne t = ∀ i j → t i ≡ 1 → t j ≡ 1 → i ≡ j
 
-≤1-cases : ∀ a → a ≤ 1 → a ≡ 0 ⊎ a ≡ 1
-≤1-cases zero _ = inj₁ refl
-≤1-cases (suc zero) _ = inj₂ refl
-≤1-cases (suc (suc _)) (s≤s ())
-
 Classified : ∀ {n} → (Fin n → ℕ) → Set
 Classified t = sum t ≡ 0 ⊎ Σ _ (λ i → t i ≡ 1 × sum t ≡ 1)
 
@@ -120,7 +116,7 @@ private
   step-one t b u t0 = inj₂ (F.zero , t0 , trans (cong₂ _+_ t0 tails) refl)
     where
     off : ∀ j → t (F.suc j) ≡ 0
-    off j = pick (≤1-cases (t (F.suc j)) (b (F.suc j)))
+    off j = pick (ℕP.n≤1⇒n≡0∨n≡1 (b (F.suc j)))
       where
       pick : t (F.suc j) ≡ 0 ⊎ t (F.suc j) ≡ 1 → t (F.suc j) ≡ 0
       pick (inj₁ z) = z
@@ -141,7 +137,7 @@ private
 classify : ∀ {n} (t : Fin n → ℕ) → (∀ i → t i ≤ 1) → AtMostOne t → Classified t
 classify {zero} t b u = inj₁ refl
 classify {suc n} t b u =
-  step t b u (classify (t ∘ F.suc) (b ∘ F.suc) (tail-amo t u)) (≤1-cases (t F.zero) (b F.zero))
+  step t b u (classify (t ∘ F.suc) (b ∘ F.suc) (tail-amo t u)) (ℕP.n≤1⇒n≡0∨n≡1 (b F.zero))
 
 -- If at most one term is 1, the sum is at most 1.
 sum≤1 : ∀ {n} (t : Fin n → ℕ) → (∀ i → t i ≤ 1) → AtMostOne t → sum t ≤ 1
@@ -212,9 +208,7 @@ module _ {m : ℕ} where
 
 -- A constant factor moves out of a sum of naturals.
 sum-mul : ∀ {n} (c : ℕ) (t : Fin n → ℕ) → sum (λ i → c ℕ.* t i) ≡ c ℕ.* sum t
-sum-mul {zero} c t = sym (ℕP.*-zeroʳ c)
-sum-mul {suc n} c t = trans (cong (c ℕ.* t F.zero +_) (sum-mul c (t ∘ F.suc)))
-  (sym (ℕP.*-distribˡ-+ c (t F.zero) (sum (t ∘ F.suc))))
+sum-mul c t = sym (*-distribˡ-sum c t)
 
 ------------------------------------------------------------------------
 -- Partition of a sum.
@@ -225,13 +219,12 @@ module Partition {c ℓ} (M : CommutativeMonoid c ℓ) where
   open S public using () renaming (sum to ∑)
   open import Algebra.Properties.Monoid.Mult monoid public using (×-homo-+; ×-homo-1; ×-cong)
     renaming (_×_ to _•_)
+  open import Algebra.ScaledSum M using (sum-×)
   open import Relation.Binary.Reasoning.Setoid setoid
 
   -- Summing weights before scaling: (Σ w) · a = Σ (w · a).
   sum-• : ∀ {n} (w : Fin n → ℕ) a → sum w • a ≈ S.sum (λ i → w i • a)
-  sum-• {zero} w a = ≈refl
-  sum-• {suc n} w a = ≈trans (×-homo-+ a (w F.zero) (sum (w ∘ F.suc)))
-    (∙-congˡ (sum-• (w ∘ F.suc) a))
+  sum-• = sum-×
 
   -- Exchange of a triple sum, for a double index (e, i) whose second range depends on e.
   sum-swap : ∀ {N} {S : Fin N → ℕ} {m} (g : (e : Fin N) → Fin (S e) → Fin m → Carrier) →

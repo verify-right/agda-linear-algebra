@@ -33,10 +33,9 @@ import Data.Fin.Properties as FinP
 open import Data.Product.Base using (∃; Σ; _,_; proj₁; proj₂)
 open import Data.Sum.Base using (_⊎_; inj₁; inj₂; [_,_]′)
 open import Data.Integer.Base as ℤ using (ℤ)
-import Data.Integer.Solver as ℤS
-module ℤSolver = ℤS.+-*-Solver
 import LinearAlgebra.UniqueListCount as LC
 import Data.Integer.Properties as ℤP
+open import Algebra.Properties.CommutativeMonoid.Sum ℤP.+-0-commutativeMonoid using (∑-distrib-+)
 open import Data.List.Base using (List; length; _∷_; [])
 open import Relation.Nullary using (Dec; yes; no; ¬_)
 open import Data.Empty using (⊥-elim)
@@ -296,13 +295,6 @@ module Conjugates (RK : ∀ e i → MF.Irreducible (monicAt (suc e) i) e → TG.
 -- Point count of y² = f(x) over K.
 
 private
-  sum-+ℤ : ∀ {n} (a b : Fin n → ℤ) → MS.sum (λ x → a x ℤ.+ b x) ≡ MS.sum a ℤ.+ MS.sum b
-  sum-+ℤ {zero} a b = refl
-  sum-+ℤ {suc n} a b = trans (cong (λ z → (a Fin.zero ℤ.+ b Fin.zero) ℤ.+ z) (sum-+ℤ (λ x → a (Fin.suc x)) (λ x → b (Fin.suc x))))
-    (solve 4 (λ a₀ b₀ sa sb → (a₀ :+ b₀) :+ (sa :+ sb) := (a₀ :+ sa) :+ (b₀ :+ sb)) refl
-      (a Fin.zero) (b Fin.zero) (MS.sum (λ x → a (Fin.suc x))) (MS.sum (λ x → b (Fin.suc x))))
-    where open ℤSolver using (solve; _:+_; _:=_)
-
   sum-one : ∀ n → MS.sum {n} (λ _ → ℤ.+ 1) ≡ ℤ.+ n
   sum-one zero = refl
   sum-one (suc n) = trans (cong (λ z → ℤ.+ 1 ℤ.+ z) (sum-one n)) refl
@@ -315,7 +307,7 @@ affine-count = MS.sum (λ x → ℤ.+ LC.count (λ y → (y TG.*K y) FinP.≟ PK
 -- #{(x, y) ∈ K² : y² = f(x)} = |K| + Σ_{x∈K} χ_K(f x)  (all y ∈ K lie in 𝟘 ∷ units).
 affine-count-χ : affine-count ≡ ℤ.+ (suc q₀ ^ suc eg) ℤ.+ MS.sum (λ x → χK (PK.eval (BC.mapP f) x))
 affine-count-χ = trans (MS.sum-cong-≗ (λ x → QK.fibre UK.unitList H H>0 len-K neg-K (PK.eval (BC.mapP f) x)))
-  (trans (sum-+ℤ (λ _ → ℤ.+ 1) (λ x → χK (PK.eval (BC.mapP f) x)))
+  (trans (∑-distrib-+ (λ _ → ℤ.+ 1) (λ x → χK (PK.eval (BC.mapP f) x)))
     (cong (λ z → z ℤ.+ MS.sum (λ x → χK (PK.eval (BC.mapP f) x))) (sum-one (suc q₀ ^ suc eg))))
 
 -- Point count: the affine count of y² = f(x) over K is q^r + Sdiv r (N_r = affine count + 1 point at infinity,

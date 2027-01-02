@@ -43,7 +43,8 @@ import Algebra.Polynomial.MonogenicField isFieldF FinP._≟_ inverseF as MF
 import Algebra.Polynomial.MonicFactor isFieldF FinP._≟_ inverseF 1≢0F as MFac
 open MFac.Search (λ x → x) (λ x → x) (λ _ → refl) using (monicAt)
 import Algebra.Polynomial.Base (FFT.Tower.isField isFieldF inverseF 1≢0F g eg J) as PK
-import Algebra.Properties.Monoid.Sum ℤP.+-0-monoid as MS
+open import Algebra.FinSum using (hom)
+open import Algebra.Properties.Monoid.Sum ℕP.+-0-monoid using (sum)
 import LinearAlgebra.UniqueListCount as LC
 import LinearAlgebra.FiniteFieldBaseChange isFieldF inverseF 1≢0F g eg J as BC
 import LinearAlgebra.FiniteFieldUnitsFin {suc q₀ ^ suc eg} (FFT.Tower.isField isFieldF inverseF 1≢0F g eg J)
@@ -71,18 +72,8 @@ import LinearAlgebra.FiniteFieldQuadraticSumSeries isFieldF inverseF 1≢0F h h>
 ------------------------------------------------------------------------
 -- The count as a natural number.
 
-Σℕ : ∀ n → (Fin n → ℕ) → ℕ
-Σℕ ℕ.zero a = 0
-Σℕ (suc n) a = a Fin.zero + Σℕ n (λ x → a (Fin.suc x))
-  where import Data.Fin.Base as Fin
-
-cast : ∀ n (a : Fin n → ℕ) → MS.sum (λ x → ℤ.+ a x) ≡ ℤ.+ Σℕ n a
-cast ℕ.zero a = refl
-cast (suc n) a = cong (λ z → ℤ.+ a Fin.zero ℤ.+ z) (cast n (λ x → a (Fin.suc x)))
-  where import Data.Fin.Base as Fin
-
 AA : ℕ
-AA = Σℕ (suc q₀ ^ suc eg) (λ x → LC.count (λ y → (y TG.*K y) FinP.≟ PK.eval (BC.mapP f₀) x) (TG.0K ∷ UK.units))
+AA = sum {suc q₀ ^ suc eg} (λ x → LC.count (λ y → (y TG.*K y) FinP.≟ PK.eval (BC.mapP f₀) x) (TG.0K ∷ UK.units))
 
 import LinearAlgebra.QuadraticFibreSum TG.isField TG.inverse TG.nontrivial as F
 import LinearAlgebra.FiniteFieldTowerFibreSum isFieldF inverseF 1≢0F as TF
@@ -91,7 +82,7 @@ raw : PF.Poly → ℤ
 raw p = TF.sum g eg J p
 
 AA≡ : QS.affine-count ≡ ℤ.+ AA
-AA≡ = cast (suc q₀ ^ suc eg) (λ x → LC.count (λ y → (y TG.*K y) FinP.≟ PK.eval (BC.mapP f₀) x) (TG.0K ∷ UK.units))
+AA≡ = sym (hom ℤP.+-0-monoid ℤ.+_ ℤP.pos-+ refl {suc q₀ ^ suc eg} (λ x → LC.count (λ y → (y TG.*K y) FinP.≟ PK.eval (BC.mapP f₀) x) (TG.0K ∷ UK.units)))
 
 AA-via : ∀ p → f₀ PF.≈ₚ p → ℤ.+ AA ≡ raw p
 AA-via p e = trans (sym (trans (F.computation (BC.mapP f₀)) AA≡)) (trans (F.S-cong (BC.mapP f₀) (map TG.embed p) (λ x → PK.eval-cong x (BC.map-cong e)))
