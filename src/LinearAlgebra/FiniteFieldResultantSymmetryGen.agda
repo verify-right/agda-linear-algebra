@@ -17,7 +17,7 @@ module LinearAlgebra.FiniteFieldResultantSymmetryGen
   where
 
 open import Algebra.Bundles using (CommutativeRing)
-open import Algebra.Properties.Semiring.Exp (CommutativeRing.semiring (record { isCommutativeRing = isR })) using () renaming (_^_ to _^R_)
+open import Algebra.Properties.Semiring.Exp (CommutativeRing.semiring (record { isCommutativeRing = isR })) using () renaming (_^_ to _^R_) public
 open import Algebra.Properties.Semiring.Exp (CommutativeRing.semiring (record { isCommutativeRing = isS })) using () renaming (_^_ to _^S_)
 
 h-^ : ∀ t a → h (a ^R t) ≡ h a ^S t
