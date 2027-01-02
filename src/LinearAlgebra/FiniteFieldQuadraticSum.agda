@@ -14,7 +14,8 @@
 --     d ∣ r and none otherwise.
 --   * `Count.affine-count≡`: #{(x,y) ∈ K² : y² = f x} = qʳ + Sdiv r, from the fibres of squaring
 --     (`FiniteFieldQuadraticCharacter.fibre`). With the point at infinity, N_r = qʳ + 1 + Sdiv r.
--- Hypotheses not proved here (module `Conjugates`), for each monic irreducible π with a root x in K:
+-- Hypotheses not proved here (module `Conjugates`, with RK e i = Res_K(π, f) as an abstract element of K),
+-- for each monic irreducible π with a root x in K:
 --   (norm-res-root)  N_{K/F}(f x) = Res_K(π, f)^(r/d), the conclusion of `FiniteFieldResultantNorm.norm-res`,
 --                    which follows from Vieta, π = Π_{i<d}(X − x^(qⁱ)), and x^(q^d) = x;
 --   (res-embed)      the embedding F → K carries Res_F(π, f) to Res_K(π, f).
@@ -207,12 +208,10 @@ private
   indPA-no′ (yes q) ¬q = ⊥-elim (¬q q)
   indPA-no′ (no _) _ = refl
 
-module Conjugates
-  (norm-res-root : ∀ e i x → MF.Irreducible (monicAt (suc e) i) e → Root e i x → ∀ t →
-    norm q₀ (t * suc e) (PK.eval (BC.mapP f) x) ≡
-      Resultant.res TG.isField e (PK.coeff (BC.mapP (monicAt (suc e) i))) (BC.mapP f) ^K t)
-  (res-embed : ∀ e i → MF.Irreducible (monicAt (suc e) i) e →
-    TG.embed (ResF e i) ≡ Resultant.res TG.isField e (PK.coeff (BC.mapP (monicAt (suc e) i))) (BC.mapP f))
+module Conjugates (RK : ∀ e i → MF.Irreducible (monicAt (suc e) i) e → TG.K)
+  (norm-res-root : ∀ e i x I → Root e i x → ∀ t →
+    norm q₀ (t * suc e) (PK.eval (BC.mapP f) x) ≡ RK e i I ^K t)
+  (res-embed : ∀ e i I → TG.embed (ResF e i) ≡ RK e i I)
   where
 
   -- χ_K(f x) = χ_F(Res(π, f))^t for a root x of π when r = t·d.
@@ -233,7 +232,7 @@ module Conjugates
     (w-cong : ∀ {a b} → a PF.≈ₚ b → w a ≡ w b)
     (w-one : w (PF.const 𝟙) ≡ ℤ.+ 1)
     (w-* : ∀ {a b k m} → MonicOf a k → MonicOf b m → w (a PF.*ₚ b) ≡ w a ℤ.* w b)
-    (w-res : ∀ e i → MF.Irreducible (monicAt (suc e) i) e → w (monicAt (suc e) i) ≡ χF (ResF e i))
+    (w-res : ∀ e i → MF.Irreducible (monicAt (suc e) i) e → suc e ∣ suc eg → w (monicAt (suc e) i) ≡ χF (ResF e i))
     where
 
     open Weighted ℤP.+-*-commutativeRing w w-cong w-one w-* using (Sdiv; pw)
@@ -286,7 +285,7 @@ module Conjugates
           d1 = indPA-yes′ (suc e ∣? suc eg) (divides t eq)
           φ≡c : ∀ x → Root e i x → φ x ≡ c
           φ≡c x rt = trans (root-character e i I x rt t eq)
-            (sym (trans (cong (pw (w π)) ct) (trans (pw-zpow (w π) t) (cong (λ z → zpow z t) (w-res e i I)))))
+            (sym (trans (cong (pw (w π)) ct) (trans (pw-zpow (w π) t) (cong (λ z → zpow z t) (w-res e i I (divides t eq))))))
           rhs≡ : rhs ≡ suc e PM.• c
           rhs≡ = trans (×≡ˡ {a = indPA (suc e ∣? suc eg) × c} coef)
             (×≡ʳ {m = suc e} (trans (×≡ˡ {a = c} d1) (PM.×-homo-1 c)))
@@ -341,18 +340,16 @@ affine-count-χ = trans (MS.sum-cong-≗ (λ x → QK.fibre UK.unitList H H>0 le
 
 -- Point count: the affine count of y² = f(x) over K is q^r + Sdiv r (N_r = affine count + 1 point at infinity,
 -- so Sdiv r = N_r − q^r − 1).
-module Count (w : PF.Poly → ℤ)
-  (norm-res-root : ∀ e i x → MF.Irreducible (monicAt (suc e) i) e → Root e i x → ∀ t →
-    norm q₀ (t * suc e) (PK.eval (BC.mapP f) x) ≡
-      Resultant.res TG.isField e (PK.coeff (BC.mapP (monicAt (suc e) i))) (BC.mapP f) ^K t)
-  (res-embed : ∀ e i → MF.Irreducible (monicAt (suc e) i) e →
-    TG.embed (ResF e i) ≡ Resultant.res TG.isField e (PK.coeff (BC.mapP (monicAt (suc e) i))) (BC.mapP f))
+module Count (w : PF.Poly → ℤ) (RK : ∀ e i → MF.Irreducible (monicAt (suc e) i) e → TG.K)
+  (norm-res-root : ∀ e i x I → Root e i x → ∀ t →
+    norm q₀ (t * suc e) (PK.eval (BC.mapP f) x) ≡ RK e i I ^K t)
+  (res-embed : ∀ e i I → TG.embed (ResF e i) ≡ RK e i I)
   (w-cong : ∀ {a b} → a PF.≈ₚ b → w a ≡ w b)
   (w-one : w (PF.const 𝟙) ≡ ℤ.+ 1)
   (w-* : ∀ {a b k m} → MonicOf a k → MonicOf b m → w (a PF.*ₚ b) ≡ w a ℤ.* w b)
-  (w-res : ∀ e i → MF.Irreducible (monicAt (suc e) i) e → w (monicAt (suc e) i) ≡ χF (ResF e i))
+  (w-res : ∀ e i → MF.Irreducible (monicAt (suc e) i) e → suc e ∣ suc eg → w (monicAt (suc e) i) ≡ χF (ResF e i))
   where
-  open Conjugates norm-res-root res-embed
+  open Conjugates RK norm-res-root res-embed
   open Assembly w w-cong w-one w-* w-res using (character-sum)
   open Weighted ℤP.+-*-commutativeRing w w-cong w-one w-* using (Sdiv)
 

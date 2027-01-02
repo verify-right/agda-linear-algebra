@@ -17,7 +17,7 @@ open import Data.Product.Base using (∃)
 open import Data.List.Base using (List)
 open import Data.Empty using (⊥-elim)
 open import Relation.Nullary using (Dec; yes; no)
-open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl)
+open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl; sym; trans)
 import LinearAlgebra.FiniteFieldTower as FFT
 open import LinearAlgebra.FiniteFieldTowerExtension using (module TowerExtension)
 
@@ -41,6 +41,11 @@ open import Algebra.Polynomial.MonicMultiples isFieldF FinP._≟_ inverseF 1≢0
 open import Algebra.Polynomial.MonicCount isFieldF FinP._≟_ inverseF using (MonicOf)
 import LinearAlgebra.FiniteFieldMinimalPolynomialPartition isFieldF inverseF 1≢0F g eg J p r prime card-F as MP
 import LinearAlgebra.FiniteFieldResultantEmbed isFieldF inverseF 1≢0F g eg J as E
+import LinearAlgebra.FiniteFieldBaseChange isFieldF inverseF 1≢0F g eg J as BC
+import Matrix.Resultant as Resultant
+module TG = FFT.Tower isFieldF inverseF 1≢0F g eg J
+import Algebra.Polynomial.Base TG.isField as PK
+import Matrix.ResultantFactors TG.isField as RFC
 
 private
   module PerPi (e : ℕ) (i : Fin (suc q₀ ^ suc e)) (I : MF.Irreducible (monicAt (suc e) i) e) where
@@ -59,11 +64,28 @@ private
       go (yes d) = d
       go (no ¬d) = ⊥-elim (IR.no-roots char-F ¬d x rt)
 
+    import LinearAlgebra.FiniteFieldIrreducibleVieta isFieldF inverseF 1≢0F π e I g eg J p r prime card-F as V
+
+    -- Res_K(π, f) with the coefficients V.coeffπ = PK.coeff (mapP π), the form produced by `norm-res-map`.
+    cπ : ℕ → TG.K
+    cπ = V.coeffπ
+
+    RKπ : TG.K
+    RKπ = Resultant.res TG.isField e cπ (BC.mapP f)
+
     nrr : _
     nrr = λ x rt → RM.ForRoot.norm-res-map char-F (d∣n x rt) monic-π x rt f
+
+RK : ∀ e i → MF.Irreducible (monicAt (suc e) i) e → TG.K
+RK e i I = PerPi.RKπ e i I
 
 norm-res-root : _
 norm-res-root = λ e i x I rt → PerPi.nrr e i I x rt
 
-res-embed : ∀ e i → MF.Irreducible (monicAt (suc e) i) e → _
-res-embed e i I = E.embed-res e (monicAt (suc e) i) f
+-- embed (Res_F(π, f)) = Res_K(π, f): `embed-res-gen` (coefficients embed ∘ coeff π) followed by
+-- `res-coeff-cong`, which avoids comparing `PK.coeff (mapP π)` with `embed ∘ coeff π` inside the tower ring.
+res-embed : ∀ e i (I : MF.Irreducible (monicAt (suc e) i) e) →
+  TG.embed (Resultant.res isFieldF e (PF.coeff (monicAt (suc e) i)) f) ≡ RK e i I
+res-embed e i I = trans (E.embed-res-gen e (PF.coeff (monicAt (suc e) i)) f)
+  (RFC.res-coeff-cong e {λ k → TG.embed (PF.coeff (monicAt (suc e) i) k)} {PerPi.cπ e i I}
+    (λ k _ → sym (BC.map-coeff (monicAt (suc e) i) k)) (BC.mapP f))
