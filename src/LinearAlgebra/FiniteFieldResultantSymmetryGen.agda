@@ -19,10 +19,11 @@ module LinearAlgebra.FiniteFieldResultantSymmetryGen
 open import Algebra.Bundles using (CommutativeRing)
 open import Algebra.Properties.Semiring.Exp (CommutativeRing.semiring (record { isCommutativeRing = isR })) using () renaming (_^_ to _^R_) public
 open import Algebra.Properties.Semiring.Exp (CommutativeRing.semiring (record { isCommutativeRing = isS })) using () renaming (_^_ to _^S_)
+open import Algebra.MultipleHomomorphism (CommutativeRing.*-monoid (record { isCommutativeRing = isR }))
+  (CommutativeRing.*-monoid (record { isCommutativeRing = isS })) h h-mul h-one using (×-hom)
 
 h-^ : ∀ t a → h (a ^R t) ≡ h a ^S t
-h-^ ℕ.zero a = h-one
-h-^ (suc t) a = trans (h-mul a (a ^R t)) (cong (h a ⊗ˢ_) (h-^ t a))
+h-^ = ×-hom
 
 h-neg-^ : ∀ t → h ((⊖ 𝟙) ^R t) ≡ (⊖ˢ 𝟙ˢ) ^S t
 h-neg-^ t = trans (h-^ t (⊖ 𝟙)) (cong (_^S t) (trans (h-neg 𝟙) (cong ⊖ˢ_ h-one)))

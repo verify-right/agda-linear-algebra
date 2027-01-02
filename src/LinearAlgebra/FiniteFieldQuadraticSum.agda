@@ -35,6 +35,7 @@ open import Data.Sum.Base using (_⊎_; inj₁; inj₂; [_,_]′)
 open import Data.Integer.Base as ℤ using (ℤ)
 import LinearAlgebra.UniqueListCount as LC
 import Data.Integer.Properties as ℤP
+import Algebra.MultipleHomomorphism as MH
 open import Algebra.Properties.CommutativeMonoid.Sum ℤP.+-0-commutativeMonoid using (∑-distrib-+)
 open import Data.List.Base using (List; length; _∷_; [])
 open import Relation.Nullary using (Dec; yes; no; ¬_)
@@ -105,8 +106,8 @@ open import Algebra.Properties.CommutativeSemiring.Exp KR.commutativeSemiring us
 
 -- Powers in ℤ: zpow x t = x^t.
 zpow : ℤ → ℕ → ℤ
-zpow x zero = ℤ.+ 1
-zpow x (suc t) = x ℤ.* zpow x t
+zpow x t = t ×* x
+  where open import Algebra.Properties.Monoid.Mult ℤP.*-1-monoid using () renaming (_×_ to _×*_)
 
 one-^F : ∀ n → 𝟙 ^F n ≡ 𝟙
 one-^F zero = refl
@@ -120,13 +121,11 @@ one-^F (suc n) = trans (FR.*-identityˡ (𝟙 ^F n)) (one-^F n)
 
 -- χ(a^t) = χ(a)^t.
 χF-pow : ∀ t a → χF (a ^F t) ≡ zpow (χF a) t
-χF-pow zero a = χF-one
-χF-pow (suc t) a = trans (χF-mul a (a ^F t)) (cong (χF a ℤ.*_) (χF-pow t a))
+χF-pow = MH.×-hom FR.*-monoid ℤP.*-1-monoid χF χF-mul χF-one
 
 -- The embedding F → K commutes with powers.
 embed-^ : ∀ t a → TG.embed (a ^F t) ≡ TG.embed a ^K t
-embed-^ zero a = TG.embed-one
-embed-^ (suc t) a = trans (TG.embed-mul a (a ^F t)) (cong (TG.embed a TG.*K_) (embed-^ t a))
+embed-^ = MH.×-hom FR.*-monoid KR.*-monoid TG.embed TG.embed-mul TG.embed-one
 
 ------------------------------------------------------------------------
 -- The norm of f(x) through the resultant.

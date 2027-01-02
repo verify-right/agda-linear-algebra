@@ -24,12 +24,12 @@ module S′ = CommutativeRing S
 open IsRingHomomorphism hom using (*-homo; +-homo; 0#-homo; -‿homo; ⟦⟧-cong)
 open import Algebra.Properties.Monoid.Mult R′.+-monoid using () renaming (_×_ to _×R_)
 open import Algebra.Properties.Monoid.Mult S′.+-monoid using () renaming (_×_ to _×S_)
+open import Algebra.MultipleHomomorphism R′.+-monoid S′.+-monoid f +-homo 0#-homo using (×-hom)
 open import Relation.Binary.Reasoning.Setoid S′.setoid
 open S′ using (_≈_; refl; sym; trans)
 
 ×-map : ∀ n x → (n ×S f x) ≈ f (n ×R x)
-×-map zero x = sym 0#-homo
-×-map (suc n) x = trans (S′.+-cong refl (×-map n x)) (sym (+-homo x (n ×R x)))
+×-map n x = sym (×-hom n x)
 
 delay-map : ∀ g n → PS.delay (λ m → f (g m)) n ≈ f (PR.delay g n)
 delay-map g zero = sym 0#-homo
