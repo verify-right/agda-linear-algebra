@@ -5,10 +5,11 @@
 open import Algebra.Structures using (IsCommutativeRing)
 open import Data.Nat.Base as ℕ using (ℕ; suc; _*_)
 open import Data.List.Base using (List)
-open import Relation.Binary.PropositionalEquality using (_≡_)
+open import Relation.Binary.PropositionalEquality using (_≡_; trans)
 import Matrix.Resultant as Resultant
 import Matrix.ResultantBridge as Bridge
 import Matrix.ResultantSymmetryFactors as SymF
+import Matrix.ResultantFactors as ResultantFactors
 module LinearAlgebra.FiniteFieldResultantSymmetryCore
   {R S : Set} {_⊕_ _⊗_ : R → R → R} {⊖_ : R → R} {𝟘 𝟙 : R}
   {_⊕ˢ_ _⊗ˢ_ : S → S → S} {⊖ˢ_ : S → S} {𝟘ˢ 𝟙ˢ : S}
@@ -24,21 +25,23 @@ import LinearAlgebra.FiniteFieldResultantSymmetryGen isR isS h h-mul h-one h-neg
 open import Algebra.Bundles using (CommutativeRing)
 open import Algebra.Properties.Semiring.Exp (CommutativeRing.semiring (record { isCommutativeRing = isS })) using () renaming (_^_ to _^S_)
 
-module _ (m₀ d : ℕ) (g₀ : ℕ → R) (cR : ℕ → R) (cS : ℕ → S) (P f : List R) (Q mf : List S)
-  {as : List S} (sp : Split as d cS)
-  (vi : Resultant.monic isS d cS PS.≈ₚ linProd as)
+module _ (m₀ d : ℕ) (g₀ : ℕ → R) (cR : ℕ → R) (cS cV : ℕ → S) (P f : List R) (Q mf : List S)
+  {as : List S} {gs : ℕ → S} (sp : Split as d gs)
+  (vi : Resultant.monic isS d cV PS.≈ₚ linProd as)
   (s1 : h (Resultant.res isR m₀ g₀ P) ≡ Resultant.res isS m₀ (λ k → h (g₀ k)) Q)
-  (q≈ : Q PS.≈ₚ Resultant.monic isS d cS)
+  (q≈ : Q PS.≈ₚ Resultant.monic isS d cV)
+  (agree : ∀ i → i ℕ.≤ d → cS i ≡ cV i)
   (mf≈ : Resultant.monic isS m₀ (λ k → h (g₀ k)) PS.≈ₚ mf)
   (s5 : h (Resultant.res isR d cR f) ≡ Resultant.res isS d cS mf)
   where
   private
     module SF = SymF isS
+    module RFC = ResultantFactors isS
     module SFs = SF.Sym m₀ (λ k → h (g₀ k))
     module BB = Bridge isS m₀ (λ k → h (g₀ k))
 
   res-symmetry-core : Resultant.res isR m₀ g₀ P ≡ ((⊖ 𝟙) Gen.^R (suc m₀ * suc d)) ⊗ Resultant.res isR d cR f
-  res-symmetry-core = Gen.res-symmetry-transfer m₀ d g₀ cR cS P f Q mf
-    (Resultant.monic isS m₀ (λ k → h (g₀ k))) (Resultant.monic isS d cS) _
-    s1 (BB.res-cong q≈) (SFs.res-symmetry-factors sp {cS} vi)
-    (Bridge.res-cong isS d cS mf≈) s5 (Gen.h-neg-^ (suc m₀ * suc d))
+  res-symmetry-core = Gen.res-symmetry-transfer m₀ d g₀ cR cV P f Q mf
+    (Resultant.monic isS m₀ (λ k → h (g₀ k))) (Resultant.monic isS d cV) _
+    s1 (BB.res-cong q≈) (SFs.res-symmetry-factors sp {cV} vi)
+    (Bridge.res-cong isS d cV mf≈) (trans s5 (RFC.res-coeff-cong d agree mf)) (Gen.h-neg-^ (suc m₀ * suc d))
