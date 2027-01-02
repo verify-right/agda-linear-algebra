@@ -1,5 +1,4 @@
 {-# OPTIONS --safe --without-K #-}
--- STATUS: the last line (R.norm-res-root as argument) had not finished checking after 1600 s / 7 GB (MEM=16G); res-embed alone checks in 10 s. See SLOWNESS.md.
 -- `FiniteFieldQuadraticSum.Conjugates` with its hypotheses discharged:
 --   * `norm-res-root`, `res-embed` from `FiniteFieldQuadraticSumRoots`;
 --   * `neg-F`, `h`, `H` from `FiniteFieldOddFacts` for a field of odd characteristic p = 2k + 1.
