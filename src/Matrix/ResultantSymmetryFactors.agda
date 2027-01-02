@@ -5,7 +5,7 @@
 -- prescribed coefficients of a `Split`. Here b is any monic polynomial (m, g′) with
 -- b ≈ Π (X − αᵢ), the form produced by Vieta's formulas for the conjugates of a root:
 --   * `coeff-monic-below/top/above`: the coefficients of `Resultant.monic m g`;
---   * `monic-≈`: a monic polynomial of degree m + 1 equals `monic m (coeff P)`;
+--   * `monic-≈`: a monic polynomial P of degree m + 1 equals `monic m g` when g agrees with coeff P up to m;
 --   * `res-symmetry-factors`: Res(f₀, monic m g′) = (−1)^(d·(m+1)) Res(monic m g′, f₀), d = deg f₀.
 -- Reference: S. Lang, Algebra, rev. 3rd ed., GTM 211, Springer, 2002, Chapter IV, §8 (resultant).
 open import Algebra.Structures using (IsCommutativeRing)
@@ -44,16 +44,16 @@ module _ (m : ℕ) (g : ℕ → R) where
   coeff-monic-above : ∀ i → suc m < i → coeff (Resultant.monic isRing m g) i ≡ 0#
   coeff-monic-above = tail-above m g (suc m) 0
 
--- A monic polynomial of degree m + 1 is `monic m` of its coefficients.
-monic-≈ : ∀ {P m} → coeff P (suc m) ≡ 1# → (∀ k → suc m < k → coeff P k ≡ 0#) →
-  Resultant.monic isRing m (coeff P) ≈ₚ P
-monic-≈ {P} {m} top above = coeffs go
+-- A monic polynomial of degree m + 1 is `monic m g` for any g agreeing with its coefficients up to m.
+monic-≈ : ∀ {P m} {g : ℕ → R} → (∀ i → i ≤ m → g i ≡ coeff P i) → coeff P (suc m) ≡ 1# →
+  (∀ k → suc m < k → coeff P k ≡ 0#) → Resultant.monic isRing m g ≈ₚ P
+monic-≈ {P} {m} {g} agree top above = coeffs go
   where
-  go : ∀ n → coeff (Resultant.monic isRing m (coeff P)) n ≡ coeff P n
+  go : ∀ n → coeff (Resultant.monic isRing m g) n ≡ coeff P n
   go n with <-cmp n (suc m)
-  ... | tri< lt _ _ = coeff-monic-below m (coeff P) n (≤-pred lt)
-  ... | tri≈ _ refl _ = trans (coeff-monic-top m (coeff P)) (sym top)
-  ... | tri> _ _ gt = trans (coeff-monic-above m (coeff P) n gt) (sym (above n gt))
+  ... | tri< lt _ _ = trans (coeff-monic-below m g n (≤-pred lt)) (agree n (≤-pred lt))
+  ... | tri≈ _ refl _ = trans (coeff-monic-top m g) (sym top)
+  ... | tri> _ _ gt = trans (coeff-monic-above m g n gt) (sym (above n gt))
 
 module Sym (m₀ : ℕ) (g₀ : ℕ → R) where
   open Bridge isRing m₀ g₀ using (res-cong)
