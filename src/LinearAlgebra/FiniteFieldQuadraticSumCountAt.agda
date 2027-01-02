@@ -71,16 +71,15 @@ import LinearAlgebra.FiniteFieldQuadraticSumSeries isFieldF inverseF 1≢0F h h>
 ------------------------------------------------------------------------
 -- The count as a natural number.
 
-private
-  Σℕ : ∀ n → (Fin n → ℕ) → ℕ
-  Σℕ ℕ.zero a = 0
-  Σℕ (suc n) a = a Fin.zero + Σℕ n (λ x → a (Fin.suc x))
-    where import Data.Fin.Base as Fin
+Σℕ : ∀ n → (Fin n → ℕ) → ℕ
+Σℕ ℕ.zero a = 0
+Σℕ (suc n) a = a Fin.zero + Σℕ n (λ x → a (Fin.suc x))
+  where import Data.Fin.Base as Fin
 
-  cast : ∀ n (a : Fin n → ℕ) → MS.sum (λ x → ℤ.+ a x) ≡ ℤ.+ Σℕ n a
-  cast ℕ.zero a = refl
-  cast (suc n) a = cong (λ z → ℤ.+ a Fin.zero ℤ.+ z) (cast n (λ x → a (Fin.suc x)))
-    where import Data.Fin.Base as Fin
+cast : ∀ n (a : Fin n → ℕ) → MS.sum (λ x → ℤ.+ a x) ≡ ℤ.+ Σℕ n a
+cast ℕ.zero a = refl
+cast (suc n) a = cong (λ z → ℤ.+ a Fin.zero ℤ.+ z) (cast n (λ x → a (Fin.suc x)))
+  where import Data.Fin.Base as Fin
 
 AA : ℕ
 AA = Σℕ (suc q₀ ^ suc eg) (λ x → LC.count (λ y → (y TG.*K y) FinP.≟ PK.eval (BC.mapP f₀) x) (TG.0K ∷ UK.units))
