@@ -65,9 +65,10 @@ import Matrix.Resultant as Resultant
 open import Matrix.ResultantRoot TG.isField using (linProd)
 import LinearAlgebra.MonicRootFactorization TG.isField FP._≟_ TG.inverse TG.nontrivial as MRF
 
-K-ring : CommutativeRing _ _
-K-ring = record { isCommutativeRing = TG.isField }
-open import Algebra.Properties.CommutativeSemiring.Exp (CommutativeRing.commutativeSemiring K-ring) public using () renaming (_^_ to _^ᴬ_)
+-- The ring record is written out, as in `FiniteFieldResultantNorm`, so that the two copies of `_^_` agree
+-- syntactically. With a named ring Agda unfolds them in the tower field: 88 s instead of 19 s.
+open import Algebra.Properties.CommutativeSemiring.Exp
+  (CommutativeRing.commutativeSemiring (record { isCommutativeRing = TG.isField })) public using () renaming (_^_ to _^ᴬ_)
 open Powers TG.isField using (pow≡^)
 
 IsRoot : TG.K → Set
