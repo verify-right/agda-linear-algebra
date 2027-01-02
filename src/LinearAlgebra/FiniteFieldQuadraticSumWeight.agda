@@ -29,8 +29,9 @@ module LinearAlgebra.FiniteFieldQuadraticSumWeight {q₀ : ℕ}
   (inverseF : ∀ x → x ≢ 𝟘 → ∃ λ y → x ⊗ y ≡ 𝟙)
   (1≢0F : 𝟙 ≢ 𝟘)
   (g : List (Fin (suc q₀))) (eg : ℕ) (J : FFT.Irreducible isFieldF inverseF 1≢0F g eg)
-  (p k r : ℕ) (prime : Prime p) (p≡ : p ≡ suc (k + k)) (card-F : suc q₀ ≡ p ^ r)
+  (p r : ℕ) (prime : Prime p) (card-F : suc q₀ ≡ p ^ r)
   (char-F : TowerExtension.multF isFieldF inverseF 1≢0F g eg J p 𝟙 ≡ 𝟘)
+  (h : ℕ) (h>0 : 0 ℕ.< h) (odd-F : h + h ≡ q₀) (neg-F : (⊖ 𝟙) ≢ 𝟙)
   (m₀ : ℕ) (g₀ : ℕ → Fin (suc q₀)) (j : ℕ) (m₀≡ : m₀ ≡ j + j)
   where
 
@@ -43,12 +44,10 @@ open import Algebra.Polynomial.MonicMultiples isFieldF FinP._≟_ inverseF 1≢0
 import Matrix.Resultant as Resultant
 open import Ring.IntegerSolver (record { isCommutativeRing = isFieldF }) using (solve; _:=_; _:*_)
 open import Algebra.Polynomial.MonicCount isFieldF FinP._≟_ inverseF using (MonicOf)
-import LinearAlgebra.FiniteFieldOddFacts as OF
 import LinearAlgebra.FiniteFieldUnitsFin {suc q₀} isFieldF inverseF 1≢0F as UF
 import LinearAlgebra.FiniteFieldQuadraticCharacter isFieldF FinP._≟_ inverseF 1≢0F as QF
 
 private
-  module Odd = OF.Facts isFieldF inverseF 1≢0F g eg J p k r p≡ card-F char-F
   module AR = Algebra.Properties.Ring (CommutativeRing.ring (record { isCommutativeRing = isFieldF }))
   module FR = CommutativeRing (record { isCommutativeRing = isFieldF })
 
@@ -62,16 +61,12 @@ c : Fin (suc q₀)
 c = (⊖ 𝟙) ^F suc m₀
 
 private
-  h-data = Odd.half-F
-  h = proj₁ h-data
-  h>0 = proj₁ (proj₂ h-data)
-  odd-F = proj₂ (proj₂ h-data)
   len-F = UF.length-units-odd {h} (cong suc (sym odd-F))
 
 import Matrix.QuadraticLSeries isFieldF FinP._≟_ inverseF 1≢0F {suc q₀} (λ x → x) (λ x → x) (λ _ → refl) (λ _ → refl)
-  {UF.units} UF.unitList h h>0 len-F Odd.neg-F m₀ g₀ c j m₀≡ as QLS
-open import Matrix.ResultantWeight isFieldF m₀ g₀ c (QF.χ UF.unitList h h>0 len-F Odd.neg-F)
-  (QF.χ-mul UF.unitList h h>0 len-F Odd.neg-F) (QLS.ψ-one) using (pow)
+  {UF.units} UF.unitList h h>0 len-F neg-F m₀ g₀ c j m₀≡ as QLS
+open import Matrix.ResultantWeight isFieldF m₀ g₀ c (QF.χ UF.unitList h h>0 len-F neg-F)
+  (QF.χ-mul UF.unitList h h>0 len-F neg-F) (QLS.ψ-one) using (pow)
 
 ------------------------------------------------------------------------
 -- (−1)^(2N) = 1 and c^n = (−1)^((m₀+1) n).
@@ -111,8 +106,8 @@ module _ (e : ℕ) (i : Fin (suc q₀ ^ suc e)) (I : MF.Irreducible (monicAt (su
   import LinearAlgebra.FiniteFieldResultantSymmetry isFieldF inverseF 1≢0F g eg J p r prime card-F char-F m₀ g₀ e π I d∣n (MonicOf.top M) as S
 
   -- QLS.w π = χ(c^(e+1) · Res(f₀, π)) = χ((−1)^N · (−1)^N · Res(π, f₀)) = χ(Res_F(π, f₀)).
-  w-res : QLS.w π ≡ QF.χ UF.unitList h h>0 len-F Odd.neg-F (Resultant.res isFieldF e (PF.coeff π) f₀)
-  w-res = trans (QLS.w-monic M) (cong (QF.χ UF.unitList h h>0 len-F Odd.neg-F) (trans
+  w-res : QLS.w π ≡ QF.χ UF.unitList h h>0 len-F neg-F (Resultant.res isFieldF e (PF.coeff π) f₀)
+  w-res = trans (QLS.w-monic M) (cong (QF.χ UF.unitList h h>0 len-F neg-F) (trans
     (cong (_⊗ Resultant.res isFieldF m₀ g₀ π) (c^ (suc e)))
     (trans (cong ((u ^F (suc m₀ * suc e)) ⊗_) S.res-symmetry) (trans (sym (FR.*-assoc _ _ _))
     (trans (cong (_⊗ Resultant.res isFieldF e (PF.coeff π) f₀) (sq (suc m₀ * suc e))) (FR.*-identityˡ _))))))
