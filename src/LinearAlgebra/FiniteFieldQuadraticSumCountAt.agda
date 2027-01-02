@@ -19,7 +19,7 @@ open import Data.Product.Base using (∃; Σ; _×_; proj₁; proj₂)
 open import Data.Integer.Base as ℤ using (ℤ)
 import Data.Integer.Properties as ℤP
 import Data.Nat.Properties as ℕP
-open import Data.List.Base using (List; _∷_)
+open import Data.List.Base using (List; _∷_; map)
 open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl; sym; trans; cong)
 import LinearAlgebra.FiniteFieldTower as FFT
 import Matrix.Resultant as Resultant
@@ -83,6 +83,27 @@ cast (suc n) a = cong (λ z → ℤ.+ a Fin.zero ℤ.+ z) (cast n (λ x → a (F
 
 AA : ℕ
 AA = Σℕ (suc q₀ ^ suc eg) (λ x → LC.count (λ y → (y TG.*K y) FinP.≟ PK.eval (BC.mapP f₀) x) (TG.0K ∷ UK.units))
+
+-- The sum of the fibre counts of y ↦ y² over a function u : K → K; AA is S at x ↦ f₀(x).
+S : (TG.K → TG.K) → ℤ
+S u = MS.sum (λ x → ℤ.+ LC.count (λ y → (y TG.*K y) FinP.≟ u x) (TG.0K ∷ UK.units))
+
+S-cong : ∀ u v → (∀ x → u x ≡ v x) → S u ≡ S v
+S-cong u v e = MS.sum-cong-≗ (λ x → cong (λ w → ℤ.+ LC.count (λ y → (y TG.*K y) FinP.≟ w) (TG.0K ∷ UK.units)) (e x))
+
+S≡AA : S (PK.eval (BC.mapP f₀)) ≡ ℤ.+ AA
+S≡AA = cast (suc q₀ ^ suc eg) (λ x → LC.count (λ y → (y TG.*K y) FinP.≟ PK.eval (BC.mapP f₀) x) (TG.0K ∷ UK.units))
+
+-- f₀ (x) depends only on the class of f₀ modulo coefficientwise equality, and the map on coefficients is `TG.embed`.
+ev-cong : ∀ p → f₀ PF.≈ₚ p → ∀ x → PK.eval (BC.mapP f₀) x ≡ PK.eval (map TG.embed p) x
+ev-cong p e x = PK.eval-cong x (BC.map-cong e)
+
+-- AA is the fibre sum for any polynomial p coefficientwise equal to f₀.
+evP : List (Fin (suc q₀)) → TG.K → TG.K
+evP p x = PK.eval (map TG.embed p) x
+
+AA-via : ∀ p → f₀ PF.≈ₚ p → ℤ.+ AA ≡ S (evP p)
+AA-via p e = trans (sym S≡AA) (S-cong _ _ (ev-cong p e))
 
 AA≡ : QS.affine-count ≡ ℤ.+ AA
 AA≡ = cast (suc q₀ ^ suc eg) (λ x → LC.count (λ y → (y TG.*K y) FinP.≟ PK.eval (BC.mapP f₀) x) (TG.0K ∷ UK.units))
