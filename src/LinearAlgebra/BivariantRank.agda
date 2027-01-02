@@ -89,13 +89,13 @@ mapRank : ∀ {X Y} → Map X Y → ℕ
 mapRank {Y = Y} f = relativeRank (datum f) (ρ Y)
 
 mapRank-cong : ∀ {X Y} {f g : Map X Y} → f ≈P g → mapRank f ≡ mapRank g
-mapRank-cong {Y = Y} {f} {g} equal = rank-cong {X = datum f ∙ N} {Y = datum g ∙ N}
+mapRank-cong {Y = Y} {f} {g} f≈g = rank-cong {X = datum f ∙ N} {Y = datum g ∙ N}
   λ i j → trans (∙-congˡ N (_≈¹_.eq one-sided) i j)
     (trans (·-distribʳ-⊞ (datum g) (_≈¹_.H one-sided ∙ ρ Y) N i j)
       (trans (CommutativeRing.+-cong Field refl (vanishes i j)) (+-identityʳ _)))
   where
   N = K (ρ Y)
-  one-sided = ≈P⇒≈¹ equal
+  one-sided = ≈P⇒≈¹ f≈g
   W = _≈¹_.H one-sided
   vanishes : ∀ i j → ((W ∙ ρ Y) ∙ N) i j ≡ 0#
   vanishes i j = trans (∙-assoc W (ρ Y) N i j)

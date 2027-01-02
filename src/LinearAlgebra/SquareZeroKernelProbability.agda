@@ -31,7 +31,7 @@ open import LinearAlgebra.NonzeroVectors isField inverse nontrivial using (Z)
 random-kernel-probability : ∀ m L t s z →
   sizeS m L ≡ suc s → length (Z (suc m)) ≡ suc z →
   mkℚᵘ (+ badCount m L (ball t)) s ≤ mkℚᵘ (+ (ballSum (suc m) t * kappa m L)) z
-random-kernel-probability m L t s z hS hZ = *≤* (subst₂ ℤ._≤_ (sym (ZP.pos-distrib-* (badCount m L (ball t)) (suc z))) (sym (ZP.pos-distrib-* (ballSum (suc m) t * kappa m L) (suc s))) (ℤ.+≤+ goal))
+random-kernel-probability m L t s z hS hZ = *≤* (subst₂ ℤ._≤_ (ZP.pos-* (badCount m L (ball t)) (suc z)) (ZP.pos-* (ballSum (suc m) t * kappa m L) (suc s)) (ℤ.+≤+ goal))
   where
   subst₂ : ∀ {A : Set} (R : A → A → Set) {a a′ b b′} → a ≡ a′ → b ≡ b′ → R a b → R a′ b′
   subst₂ R refl refl r = r

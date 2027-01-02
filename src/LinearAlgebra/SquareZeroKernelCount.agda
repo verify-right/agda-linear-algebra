@@ -21,7 +21,7 @@ open import Data.Vec.Base using (lookup; replicate)
 open import Data.Vec.Properties using (lookup-replicate)
 open import Data.Fin.Properties using (_≟_)
 open import Relation.Nullary using (Dec; yes; no; does)
-open import Relation.Nullary.Product using (_×-dec_)
+open import Relation.Nullary.Decidable using (_×?_)
 open import Relation.Binary.PropositionalEquality using (refl; sym; trans; cong; cong₂)
 open import Algebra.Bundles using (CommutativeRing)
 open import Data.Empty using (⊥-elim)
@@ -39,7 +39,7 @@ open import Algebra.Properties.CommutativeMonoid.Sum (CommutativeRing.+-commutat
   using (sum-cong-≋) renaming (sum-replicate-zero to sum-zero)
 
 private
-  ind-× : ∀ {A B : Set} (a : Dec A) (b : Dec B) → indicator (does (a ×-dec b)) ≡ indicator (does a) * indicator (does b)
+  ind-× : ∀ {A B : Set} (a : Dec A) (b : Dec B) → indicator (does (a ×? b)) ≡ indicator (does a) * indicator (does b)
   ind-× (yes _) (yes _) = refl
   ind-× (yes _) (no _) = refl
   ind-× (no _) b = refl

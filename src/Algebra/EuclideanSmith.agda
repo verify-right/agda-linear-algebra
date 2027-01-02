@@ -74,7 +74,7 @@ div? a b a≢0 = on-div (divmod b a a≢0)
       -- If a divided b then r = b − a·q = a·(y − q) would be a nonzero multiple
       -- of a with ν r < ν a, contradicting ν-mul.
       not-div : ¬ (a ∥ b)
-      not-div (y , b≈ay) = NP.<-irrefl P.refl (NP.<-transˡ νr<νa bound)
+      not-div (y , b≈ay) = NP.<-irrefl P.refl (NP.<-≤-trans νr<νa bound)
         where
         x = y + - q
         r≈ax : r ≈ a * x

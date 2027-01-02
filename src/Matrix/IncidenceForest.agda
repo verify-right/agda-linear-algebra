@@ -71,9 +71,9 @@ private
   leaf? : ∀ a e v → Dec (Leaf a e v)
   leaf? a e v = (lookup a e ≟ᵇ true) ×? (¬? (src e ≟ dst e) ×?
     ((v ≟ src e ⊎? v ≟ dst e) ×?
-    all? (λ e′ → (lookup a e′ ≟ᵇ true) →-dec (¬? (e′ ≟ e) →-dec ¬? ((v ≟ src e′) ⊎? (v ≟ dst e′))))))
+    all? (λ e′ → (lookup a e′ ≟ᵇ true) →? (¬? (e′ ≟ e) →? ¬? ((v ≟ src e′) ⊎? (v ≟ dst e′))))))
     where
-    open import Relation.Nullary.Decidable.Core using (_→-dec_)
+    open import Relation.Nullary.Decidable.Core using (_→?_)
 
   not-true : ∀ b → b ≢ true → b ≡ false
   not-true true ne = ⊥-elim (ne refl)

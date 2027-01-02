@@ -30,7 +30,7 @@ ann : Annihilators d a
 ann zero = refl , λ x e → + 0 , sym (two-divides x e)
   where
   two-divides : ∀ x → (x Data.Integer.Base.* (+ 2)) ≡ + 0 → x ≡ + 0
-  two-divides x e = [ (λ h → h) , (λ ()) ] (ZP.m*n≡0⇒m≡0∨n≡0 x e)
+  two-divides x e = [ (λ h → h) , (λ ()) ] (ZP.i*j≡0⇒i≡0∨j≡0 x e)
     where open import Data.Integer.Base using (_*_)
 ann (suc _) = refl , λ x e → x , ZP.*-identityʳ x
 

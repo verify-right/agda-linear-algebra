@@ -9,7 +9,7 @@ open import Data.Bool.Base using (Bool; true; false; _∧_; if_then_else_)
 open import Data.List.Base using (List; cartesianProduct)
 open import Data.Product.Base using (_×_; _,_; proj₁; proj₂)
 open import Relation.Nullary using (Dec; does; yes; no)
-open import Relation.Nullary.Product using (_×-dec_)
+open import Relation.Nullary.Decidable using (_×?_)
 open import Relation.Nullary.Decidable using (map′)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans; cong; cong₂)
 open import Probability.FixedWeight using (count; count-total; total; total-cong)
@@ -17,7 +17,7 @@ open import Probability.ListTotals using (total-cartesian; total-scale)
 
 infix 4 _≟P_
 _≟P_ : DecidableEquality (A × B)
-(a , b) ≟P (a′ , b′) = map′ (λ { (refl , refl) → refl }) (λ e → cong proj₁ e , cong proj₂ e) (a ≟A a′ ×-dec b ≟B b′)
+(a , b) ≟P (a′ , b′) = map′ (λ { (refl , refl) → refl }) (λ e → cong proj₁ e , cong proj₂ e) (a ≟A a′ ×? b ≟B b′)
 
 private
   ind : Bool → ℕ

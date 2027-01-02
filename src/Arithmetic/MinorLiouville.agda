@@ -60,7 +60,7 @@ private
 pow-prime-power : ∀ p k j → pow (+ (p ^ k)) j ≡ + (p ^ (k ℕ.* j))
 pow-prime-power p k zero = P.cong (λ e → + (p ^ e)) (P.sym (NP.*-zeroʳ k))
 pow-prime-power p k (suc j) = P.trans (P.cong (+ (p ^ k) *_) (pow-prime-power p k j))
-  (P.trans (Z.pos-distrib-* (p ^ k) (p ^ (k ℕ.* j)))
+  (P.trans (P.sym (Z.pos-* (p ^ k) (p ^ (k ℕ.* j))))
     (P.cong (λ e → + e) (P.trans (P.sym (NP.^-distribˡ-+-* p k (k ℕ.* j))) (P.cong (p ^_) (P.sym (NP.*-suc k j))))))
 
 module _ {m n} (A B : Matrix m n) (q : ℤ) {r} (rk : Rank (λ i j → ι (A i j)) r) j

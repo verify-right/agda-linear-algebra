@@ -25,7 +25,7 @@ module Arithmetic.RankSeparation {ℓ} (R : CommutativeRing 0ℓ ℓ)
 open CommutativeRing R hiding (zero)
 open import Data.Nat.Base using (ℕ)
 open import Data.Fin.Base using (Fin)
-open import Data.Fin.Properties using (all?; ¬∀⟶∃¬)
+open import Data.Fin.Properties using (all?; ¬∀⇒∃¬)
 open import Data.List.Base using (List; []; _∷_)
 open import Data.List.Relation.Unary.All using (All; []; _∷_)
 open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
@@ -175,7 +175,7 @@ private
 separate : ∀ {d} (cs : List (Vec d)) (v : Vec d) → Comb cs v ⊎ Sep cs v
 separate {d} [] v with all? {n = d} (λ x → v x ≟ 0#)
 ... | yes z = inj₁ (nil z)
-... | no nz with ¬∀⟶∃¬ d (λ x → v x ≈ 0#) (λ x → v x ≟ 0#) nz
+... | no nz with ¬∀⇒∃¬ d (λ x → v x ≈ 0#) (λ x → v x ≟ 0#) nz
 ...   | x , nx = inj₂ (I x , [] , λ e → nx (trans (sym (coord v x)) e))
 separate (c ∷ cs) v with separate cs c
 ... | inj₁ cc = in-span c v cc (separate cs v)

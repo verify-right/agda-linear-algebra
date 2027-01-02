@@ -15,7 +15,7 @@ module LinearAlgebra.TraceSurjective {q d Q : ℕ}
 
 open import Data.Nat.Base using (zero; suc; _^_; _<_; _≤_; s≤s)
 open import Data.Fin.Base using (Fin)
-open import Data.Fin.Properties using (_≟_; all?; ¬∀⟶∃¬)
+open import Data.Fin.Properties using (_≟_; all?; ¬∀⇒∃¬)
 open import Data.List.Base using (tabulate; length)
 open import Data.List.Properties using (length-tabulate)
 import Data.List.Relation.Unary.All.Properties as AllP
@@ -59,7 +59,7 @@ private
 nonzero-trace : Σ (Fin Q) λ x → Tr d x ≢ zeroK
 nonzero-trace with all? (λ x → Tr d x ≟ zeroK)
 ... | yes zeros = ⊥-elim (not-all-zero d card-K zeros)
-... | no ¬zeros with ¬∀⟶∃¬ Q _ (λ x → Tr d x ≟ zeroK) ¬zeros
+... | no ¬zeros with ¬∀⇒∃¬ Q _ (λ x → Tr d x ≟ zeroK) ¬zeros
 ...   | x , nz = x , nz
 
 -- The trace with values in F.

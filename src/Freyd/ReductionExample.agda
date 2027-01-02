@@ -18,7 +18,7 @@ ring = +-*-commutativeRing
 
 open CommutativeRing ring using (semiring)
 open import Matrix.Base semiring using (Matrix; I)
-open import Freyd.Presentation semiring using (Obj; obj; Map; map; Map)
+open import Freyd.Presentation semiring using (Obj; obj; Map; map)
 open import Freyd.Cokernel semiring using (coker)
 open import Freyd.Reduction ring using (reduce; reduce-map; to; from)
 open Obj

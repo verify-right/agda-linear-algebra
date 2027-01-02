@@ -25,7 +25,7 @@ open import Data.Sum.Base using (inj₁; inj₂; [_,_])
 open import Data.Product.Base using (_,_; proj₁; proj₂; ∃)
 open import Data.Empty using (⊥-elim)
 open import Relation.Nullary using (yes; no; ¬_)
-open import Relation.Nullary.Decidable using (_→-dec_)
+open import Relation.Nullary.Decidable using (_→?_)
 import Relation.Binary.PropositionalEquality as P
 import Relation.Binary
 open import Relation.Binary.Reasoning.Setoid setoid
@@ -58,10 +58,10 @@ module _ {N n : ℕ} (M : Matrix N n) {X : Carrier}
     rowsA r s = M r (j s)
 
   all-selections : (f : Fin n → Fin N) (j : Fin n → Fin n) → Dvd X (det (λ u v → M (f u) (j v)))
-  all-selections f j with FP.all? (λ u → FP.all? (λ v → (f u FP.≟ f v) →-dec (u FP.≟ v)))
+  all-selections f j with FP.all? (λ u → FP.all? (λ v → (f u FP.≟ f v) →? (u FP.≟ v)))
   ... | yes inj = h f j (λ u v → inj u v)
-  ... | no ¬inj with FP.¬∀⟶∃¬ n _ (λ u → FP.all? (λ v → (f u FP.≟ f v) →-dec (u FP.≟ v))) ¬inj
-  ...   | u , ¬u with FP.¬∀⟶∃¬ n _ (λ v → (f u FP.≟ f v) →-dec (u FP.≟ v)) ¬u
+  ... | no ¬inj with FP.¬∀⇒∃¬ n _ (λ u → FP.all? (λ v → (f u FP.≟ f v) →? (u FP.≟ v))) ¬inj
+  ...   | u , ¬u with FP.¬∀⇒∃¬ n _ (λ v → (f u FP.≟ f v) →? (u FP.≟ v)) ¬u
   ...     | v , ¬v with f u FP.≟ f v
   ...       | no ne = ⊥-elim (¬v (λ eq → ⊥-elim (ne eq)))
   ...       | yes eq with FP.<-cmp u v

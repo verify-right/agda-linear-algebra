@@ -51,7 +51,7 @@ private
   sum-bound : ∀ n (f : Fin n → ℤ) E → (∀ i → f i ≤ᶻ + E) → sum f ≤ᶻ + (n ℕ.* E)
   sum-bound zero f E h = Z.≤-refl
   sum-bound (suc n) f E h = Z.≤-trans (Z.+-mono-≤ (h zero) (sum-bound n (λ i → f (suc i)) E (λ i → h (suc i))))
-    (Z.≤-reflexive (P.sym (Z.pos-+-commute E (n ℕ.* E))))
+    (Z.≤-reflexive (P.sym (Z.pos-+ E (n ℕ.* E))))
 
 -- If every squared row norm is ≤ B, the product of the d squared row norms is ≤ B^d.
 norms-rows : ∀ {k d} (M : Fin d → Row k) B → (∀ i → HZ.dot (M i) (M i) ≤ᶻ + B) → HZ.norms (tabulate M) ≤ᶻ + (B ^ d)

@@ -23,7 +23,7 @@ open import Data.Vec.Base using (Vec; lookup; tabulate)
 open import Data.Vec.Properties using (lookup∘tabulate; tabulate∘lookup; tabulate-cong)
 open import Data.Fin.Properties using (_≟_; all?)
 open import Relation.Nullary using (Dec; yes; no)
-open import Relation.Nullary.Product using (_×-dec_)
+open import Relation.Nullary.Decidable using (_×?_)
 open import Relation.Binary.PropositionalEquality using (refl; sym; trans; cong; subst)
 open import Algebra.Bundles using (CommutativeRing)
 open import LinearAlgebra.Elimination isField _≟_ inverse using (Matrix; Row; Field; Kernel; dot; dot-cong; module Solve)
@@ -47,15 +47,15 @@ lookup-acts : ∀ {n} (g : Matrix n n) (v : V n) a → lookup (acts g v) a ≡ a
 lookup-acts g v a = lookup∘tabulate (λ a → act g (lookup v) a) a
 
 SZ? : ∀ {n} L (X : Mat n) → Dec (SZ L X)
-SZ? {n} L X = all? (λ i → all? (λ j → (mat X ∙ mat X) i j ≟ 0#)) ×-dec (Solve.rank (mat X) NP.≟ L)
+SZ? {n} L X = all? (λ i → all? (λ j → (mat X ∙ mat X) i j ≟ 0#)) ×? (Solve.rank (mat X) NP.≟ L)
   where
-  _×-dec′_ = _×-dec_
+  _×?′_ = _×?_
 
 Q : ∀ {n} → ℕ → Mat n → V n → Set
 Q L X v = SZ L X × Kernel (mat X) (lookup v)
 
 Q? : ∀ {n} L (X : Mat n) (v : V n) → Dec (Q L X v)
-Q? L X v = SZ? L X ×-dec kernel? (mat X) (lookup v)
+Q? L X v = SZ? L X ×? kernel? (mat X) (lookup v)
 
 private
   dot-congˡ : ∀ {n} (r s x : Row n) → (∀ i → r i ≡ s i) → dot r x ≡ dot s x

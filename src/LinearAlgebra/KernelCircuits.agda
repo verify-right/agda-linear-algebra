@@ -21,7 +21,7 @@ open import Data.Sum.Base using (_⊎_; inj₁; inj₂; [_,_])
 open import Data.Bool.Base using (Bool; true; false; _∨_; if_then_else_)
 open import Data.Empty using (⊥-elim)
 open import Relation.Nullary using (Dec; yes; no; does; ¬_)
-open import Relation.Nullary.Decidable using (map′; dec-true; _×-dec_)
+open import Relation.Nullary.Decidable using (map′; dec-true; _×?_)
 open import Relation.Binary.Definitions using (Decidable)
 open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl; sym; trans; cong; cong₂; subst)
 module LinearAlgebra.KernelCircuits {F : Set}

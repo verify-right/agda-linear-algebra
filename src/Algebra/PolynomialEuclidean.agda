@@ -157,8 +157,8 @@ measure = record { ν-cong = ν-respects ; ν-mul = mul ; strict = smaller }
   ...   | e , Eg | zero , Xd = ⊥-elim (nd (unit-divides a b (coeff x 0) lead
             (≈-trans a≈bx (*-cong (≈-refl {b}) (degree-0 Xd)))))
     where lead = leading Xd
-  ...   | e , Eg | suc k , Xd = ℕP.<-transʳ (ℕP.≤-reflexive (ν-degree Eg))
-          (ℕP.<-transˡ step (ℕP.≤-reflexive (P.sym (ν-degree (degree-cong (≈-sym a≈bx) (degree-* Eg Xd))))))
+  ...   | e , Eg | suc k , Xd = ℕP.≤-<-trans (ℕP.≤-reflexive (ν-degree Eg))
+          (ℕP.<-≤-trans step (ℕP.≤-reflexive (P.sym (ν-degree (degree-cong (≈-sym a≈bx) (degree-* Eg Xd))))))
     where
     -- deg b = e < e + (1 + k) = deg a.
     step : suc e < suc (e ℕ.+ suc k)

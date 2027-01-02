@@ -14,7 +14,7 @@ open import Data.Integer.Base as ℤ using (ℤ; +_; _+_; _-_; _*_; -_)
 open import Data.Integer.Tactic.RingSolver using (solve-∀)
 open import Data.Product.Base using (Σ; _,_; _×_)
 open import Relation.Binary.PropositionalEquality as P using (_≡_; refl)
-open import Arithmetic.QuadraticIntegerNorm using (Z[√_]; _+√_; re; im; _⊗_)
+open import Arithmetic.QuadraticIntegerNorm using (Z[√_]; _+√_; _⊗_)
 
 module _ (d : ℤ) where
   infixl 6 _⊕_

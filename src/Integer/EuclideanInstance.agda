@@ -16,7 +16,7 @@ open import Data.Nat.Base as ℕ using (ℕ; zero; suc; _<_; _≤_; s≤s; z≤n
 import Data.Nat.Properties as NP
 open import Data.Integer.Base as ℤ using (ℤ; +_; -[1+_]; -_; ∣_∣; _*_; _+_; NonZero)
 import Data.Integer.Properties as ZP
-open import Data.Integer.DivMod using (_/_; _%_; a≡a%n+[a/n]*n; n%d<d; 0≤n%d)
+open import Data.Integer.DivMod using (_/_; _%_; a≡a%n+[a/n]*n; n%d<d)
 open import Data.Product.Base using (Σ; ∃; _,_; proj₁; proj₂)
 open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
 open import Data.Empty using (⊥-elim)

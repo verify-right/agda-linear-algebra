@@ -157,7 +157,7 @@ zeroQ : Q
 zeroQ = embed 0#
 
 open import Algebra.Structures _≋_
-  using (IsEquivalence; IsMagma; IsSemigroup; IsMonoid; IsGroup;
+  using (IsMagma; IsSemigroup; IsMonoid; IsGroup;
          IsAbelianGroup; IsRing; IsCommutativeRing)
 import Relation.Binary.Structures as RS
 

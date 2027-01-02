@@ -21,7 +21,7 @@ open import Data.Fin.Base using (Fin)
 import Data.Fin.Base as Fin
 open import Data.Empty using (⊥; ⊥-elim)
 open import Relation.Nullary using (Dec; yes; no)
-open import Relation.Nullary.Product using (_×-dec_)
+open import Relation.Nullary.Decidable using (_×?_)
 open import Data.Product.Base using (_×_; _,_; proj₁; proj₂)
 open import Function.Base using (case_of_)
 open import Relation.Binary.Definitions using (tri<; tri≈; tri>)
@@ -69,14 +69,14 @@ module _ {m p : ℕ} (A : Matrix m m) (ℓ₁ : Fin m → ℕ) (B : Matrix p p) 
       L₂<N = NP.≤-<-trans (NP.m≤n+m L₂ L₁) (≡.subst (_< N) eq L<N)
       -- v restricted to the level pair (L₁, L₂).
       v′ : Fin m → Fin p → Carrier
-      v′ j l = keep (ℓ₁ j NP.≟ L₁ ×-dec ℓ₂ l NP.≟ L₂) (v j l)
+      v′ j l = keep (ℓ₁ j NP.≟ L₁ ×? ℓ₂ l NP.≟ L₂) (v j l)
       v′-on : ∀ j l → ℓ₁ j ≡.≡ L₁ → ℓ₂ l ≡.≡ L₂ → v′ j l ≈ v j l
-      v′-on j l e₁ e₂ = go (ℓ₁ j NP.≟ L₁ ×-dec ℓ₂ l NP.≟ L₂)
+      v′-on j l e₁ e₂ = go (ℓ₁ j NP.≟ L₁ ×? ℓ₂ l NP.≟ L₂)
         where go : (d : Dec (ℓ₁ j ≡.≡ L₁ × ℓ₂ l ≡.≡ L₂)) → keep d (v j l) ≈ v j l
               go (yes _) = refl
               go (no ne) = ⊥-elim (ne (e₁ , e₂))
       v′-off : ∀ j l → (ℓ₁ j ≡.≡ L₁ × ℓ₂ l ≡.≡ L₂ → ⊥) → v′ j l ≈ 0#
-      v′-off j l ne = go (ℓ₁ j NP.≟ L₁ ×-dec ℓ₂ l NP.≟ L₂)
+      v′-off j l ne = go (ℓ₁ j NP.≟ L₁ ×? ℓ₂ l NP.≟ L₂)
         where go : (d : Dec (ℓ₁ j ≡.≡ L₁ × ℓ₂ l ≡.≡ L₂)) → keep d (v j l) ≈ 0#
               go (yes e) = ⊥-elim (ne e)
               go (no _) = refl

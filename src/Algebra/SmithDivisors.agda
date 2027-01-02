@@ -47,7 +47,7 @@ open import Matrix.Determinant.Sign R using (ε; Increasing; increasing?)
 open import Matrix.Determinant.Block R using (det-block)
 open import Matrix.Determinant.Transpose R using (det-transpose)
 import Algebra.MinorDivisibility R as MD
-open import Matrix.CauchyBinet R using (cauchy-binet; restrict; increasing-weight; rows-times)
+open import Matrix.CauchyBinet R using (cauchy-binet; restrict; increasing-weight)
 open import Matrix.Equivalence R using (certificate; inverse; left; right; left-factor; right-factor; left-invertible; right-invertible)
 import Algebra.SmithShape R as S
 open S using (_∥_; Smith; Result)

@@ -45,7 +45,6 @@ open import LinearAlgebra.FrobeniusDescentCocycle isField inverse nontrivial σ 
 import LinearAlgebra.TwistedTrace as TT
 open import Algebra.Properties.CommutativeMonoid.Sum (CommutativeRing.+-commutativeMonoid Field) using (sum; sum-cong-≋)
 
-open import Algebra.Properties.CommutativeMonoid.Sum (CommutativeRing.+-commutativeMonoid Field) using (sum-zero)
 
 module Helpers where
   -- F_A^t after one more step.

@@ -30,7 +30,7 @@ open import Data.Fin.Properties using (_≟_; all?; any?)
 open import Data.List.Membership.DecPropositional (_≟_ {16}) using (_∈?_)
 open import Data.Product.Base using (_×_; _,_; proj₁; proj₂)
 open import Data.Sum.Base using (_⊎_; inj₁; inj₂)
-open import Relation.Nullary.Decidable using (toWitness; _⊎?_; _×?_; _→-dec_)
+open import Relation.Nullary.Decidable using (toWitness; _⊎?_; _×?_; _→?_)
 open import Relation.Binary.PropositionalEquality using (_≡_; refl; sym; trans; cong; cong₂)
 open import Algebra.F16
 open import LinearAlgebra.CircuitQuotientExample using (S; B; nullity-S; nullity-B; bitat)
@@ -151,16 +151,16 @@ R j i = if does (toℕ i ≟ℕ toℕ j) then k1 else pw i (toℕ j)
 
 abstract
   kerR : ∀ j → j ∈ NP → ∀ r → dot (S r) (R j) ≡ k0
-  kerR = toWitness {a? = all? λ j → (j ∈? NP) →-dec all? (λ r → dot (S r) (R j) ≟ k0)} _
+  kerR = toWitness {a? = all? λ j → (j ∈? NP) →? all? (λ r → dot (S r) (R j) ≟ k0)} _
 
   R0 : ∀ j → j ∈ NP → R j zero ≡ k0
-  R0 = toWitness {a? = all? λ j → (j ∈? NP) →-dec (R j zero ≟ k0)} _
+  R0 = toWitness {a? = all? λ j → (j ∈? NP) →? (R j zero ≟ k0)} _
 
   Rfar : ∀ j → j ∈ NP → ∀ l → l ∈ NP → l ≡ j ⊎ R j l ≡ k0
-  Rfar = toWitness {a? = all? λ j → (j ∈? NP) →-dec all? (λ l → (l ∈? NP) →-dec ((l ≟ j) ⊎? (R j l ≟ k0)))} _
+  Rfar = toWitness {a? = all? λ j → (j ∈? NP) →? all? (λ l → (l ∈? NP) →? ((l ≟ j) ⊎? (R j l ≟ k0)))} _
 
   Rsmall : ∀ j → j ∈ NP → nnz (R j) ≤ 4 ⊎ (∀ i → R j i ≡ v15 i)
-  Rsmall = toWitness {a? = all? λ j → (j ∈? NP) →-dec ((nnz (R j) ≤? 4) ⊎? all? (λ i → R j i ≟ v15 i))} _
+  Rsmall = toWitness {a? = all? λ j → (j ∈? NP) →? ((nnz (R j) ≤? 4) ⊎? all? (λ i → R j i ≟ v15 i))} _
 
 abstract
   R-self : ∀ j → R j j ≡ k1
