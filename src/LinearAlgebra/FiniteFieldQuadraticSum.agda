@@ -38,7 +38,6 @@ module ℤSolver = ℤS.+-*-Solver
 import LinearAlgebra.UniqueListCount as LC
 import Data.Integer.Properties as ℤP
 open import Data.List.Base using (List; length; _∷_; [])
-import Data.List.Relation.Unary.All as All
 open import Relation.Nullary using (Dec; yes; no; ¬_)
 open import Data.Empty using (⊥-elim)
 open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl; sym; trans; cong; cong₂; subst)
@@ -157,35 +156,16 @@ open import Algebra.Polynomial.MonicGauss isFieldF FinP._≟_ inverseF 1≢0F {q
   using (irrI-01)
 open PK using (_≈ₚ_)
 import Matrix.Resultant as Resultant
-open import Matrix.ResultantRoot TG.isField using (linProd)
-import LinearAlgebra.FiniteFieldResultantNorm TG.isField TG.inverse TG.nontrivial q₀ as RN
 open import LinearAlgebra.FiniteFieldNormCharacter TG.isField TG.inverse TG.nontrivial using (norm)
-open import LinearAlgebra.FiniteFieldTowerPowers using (module Powers)
-open Powers TG.isField using (pow≡^)
-open TowerExtension isFieldF inverseF 1≢0F g eg J using (module Frobenius)
 open MP using (Root; root?; weight)
 
 -- The resultant Res(π, f) = det f(C_π) ∈ F of the monic polynomial with index i and degree e + 1.
 ResF : ∀ e → Fin (q ^ suc e) → Fin q
 ResF e i = Resultant.res isFieldF e (PF.coeff (monicAt (suc e) i)) f
 
-private
-  -- φ y = y^q is the Frobenius of the tower.
-  φ≡frob : ∀ y → y ^K q ≡ TG.frob y
-  φ≡frob y = sym (pow≡^ q y)
-
-  frob-add : ∀ a b → (a TG.+K b) ^K q ≡ (a ^K q) TG.+K (b ^K q)
-  frob-add a b = trans (φ≡frob _) (trans (FB.frob-+ a b) (cong₂ TG._+K_ (sym (φ≡frob a)) (sym (φ≡frob b))))
-    where module FB = Frobenius p r prime card-F char-F
-
-  -- Images of polynomials of F[X] have coefficients fixed by φ.
-  fixed-map : ∀ h₀ → RN.Fixed frob-add (BC.mapP h₀)
-  fixed-map [] = All.[]
-  fixed-map (c ∷ h₀) = trans (φ≡frob _) (TG.embed-fixed c) All.∷ fixed-map h₀
-
 -- Residual hypotheses, for a monic irreducible π = monicAt (suc e) i with a root x.
--- norm-res is the conclusion of RN.norm-res, which follows from Vieta (Res_K(π) = ∏ (X - x^(q^j)))
--- and the period x^(q^(e+1)) = x; applying RN.norm-res inside this module exceeded 6 GB.
+-- norm-res is the conclusion of `FiniteFieldResultantNorm.norm-res`, which follows from Vieta (Res_K(π) = ∏ (X - x^(q^j)))
+-- and the period x^(q^(e+1)) = x; applying it inside this module exceeded 6 GB.
 private
   ×≡ : ∀ {m n : ℕ} {a b : ℤ} → m ≡ n → a ≡ b → m × a ≡ n × b
   ×≡ refl refl = refl
