@@ -84,29 +84,18 @@ cast (suc n) a = cong (λ z → ℤ.+ a Fin.zero ℤ.+ z) (cast n (λ x → a (F
 AA : ℕ
 AA = Σℕ (suc q₀ ^ suc eg) (λ x → LC.count (λ y → (y TG.*K y) FinP.≟ PK.eval (BC.mapP f₀) x) (TG.0K ∷ UK.units))
 
--- The sum of the fibre counts of y ↦ y² over a function u : K → K; AA is S at x ↦ f₀(x).
-S : (TG.K → TG.K) → ℤ
-S u = MS.sum (λ x → ℤ.+ LC.count (λ y → (y TG.*K y) FinP.≟ u x) (TG.0K ∷ UK.units))
+import LinearAlgebra.QuadraticFibreSum TG.isField TG.inverse TG.nontrivial as F
+import LinearAlgebra.FiniteFieldTowerFibreSum isFieldF inverseF 1≢0F as TF
 
-S-cong : ∀ u v → (∀ x → u x ≡ v x) → S u ≡ S v
-S-cong u v e = MS.sum-cong-≗ (λ x → cong (λ w → ℤ.+ LC.count (λ y → (y TG.*K y) FinP.≟ w) (TG.0K ∷ UK.units)) (e x))
-
-S≡AA : S (PK.eval (BC.mapP f₀)) ≡ ℤ.+ AA
-S≡AA = cast (suc q₀ ^ suc eg) (λ x → LC.count (λ y → (y TG.*K y) FinP.≟ PK.eval (BC.mapP f₀) x) (TG.0K ∷ UK.units))
-
--- f₀ (x) depends only on the class of f₀ modulo coefficientwise equality, and the map on coefficients is `TG.embed`.
-ev-cong : ∀ p → f₀ PF.≈ₚ p → ∀ x → PK.eval (BC.mapP f₀) x ≡ PK.eval (map TG.embed p) x
-ev-cong p e x = PK.eval-cong x (BC.map-cong e)
-
--- AA is the fibre sum for any polynomial p coefficientwise equal to f₀.
 raw : PF.Poly → ℤ
-raw p = S (PK.eval (map TG.embed p))
-
-AA-via : ∀ p → f₀ PF.≈ₚ p → ℤ.+ AA ≡ raw p
-AA-via p e = trans (sym S≡AA) (S-cong _ _ (ev-cong p e))
+raw p = TF.sum g eg J p
 
 AA≡ : QS.affine-count ≡ ℤ.+ AA
 AA≡ = cast (suc q₀ ^ suc eg) (λ x → LC.count (λ y → (y TG.*K y) FinP.≟ PK.eval (BC.mapP f₀) x) (TG.0K ∷ UK.units))
+
+AA-via : ∀ p → f₀ PF.≈ₚ p → ℤ.+ AA ≡ raw p
+AA-via p e = trans (sym (trans (F.computation (BC.mapP f₀)) AA≡)) (trans (F.S-cong (BC.mapP f₀) (map TG.embed p) (λ x → PK.eval-cong x (BC.map-cong e)))
+  (sym (TF.sum-def g eg J p)))
 
 -- The hypotheses of `QS.Conjugates`.
 ResK : Set
