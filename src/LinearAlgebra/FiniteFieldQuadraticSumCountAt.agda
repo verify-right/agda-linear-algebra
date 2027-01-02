@@ -2,7 +2,9 @@
 -- The affine point count of y² = f₀(x) over one extension field K = F[X]/(g) = F_{qⁿ}, n = eg + 1,
 -- in terms of `FiniteFieldQuadraticSumSeries.Sdiv`, for f₀ = X^(m₀+1) + Σ_{i ≤ m₀} g₀ i Xⁱ (`Resultant.monic`).
 --
--- Setting: F = F_q on Fin (suc q₀), q = p prime odd (q = 2h + 1), m₀ = 2j, c = (−1)^(m₀+1).
+-- Setting: F = F_q on Fin (suc q₀), q = p^a for an odd prime p = 2k + 1 with p·1 = 0 in F, q = 2h + 1,
+-- −1 ≠ 1 in F, m₀ = 2j, c = (−1)^(m₀+1). The base half h and `neg-F` are parameters, so that counts over
+-- different extensions share the term `Sdiv`; callers take them from `FiniteFieldOddFacts.Base`.
 --   * `AA`: the number of pairs (x, y) ∈ K² with y² = f₀(x), as the natural number ∑_x #{y ∈ 0 ∷ K*  | y² = f₀ x}.
 --   * `count-at`: AA = qⁿ + Sdiv n, from `FiniteFieldQuadraticSum.Count.affine-count≡` with the weight
 --     `Matrix.QuadraticLSeries.w`, justified by `FiniteFieldQuadraticSumWeight.w-res`.
@@ -31,8 +33,8 @@ module LinearAlgebra.FiniteFieldQuadraticSumCountAt {q₀ : ℕ}
   (inverseF : ∀ x → x ≢ 𝟘 → ∃ λ y → x ⊗ y ≡ 𝟙)
   (1≢0F : 𝟙 ≢ 𝟘)
   (g : List (Fin (suc q₀))) (eg : ℕ) (J : FFT.Irreducible isFieldF inverseF 1≢0F g eg)
-  (prime : Prime (suc q₀))
-  (char-F : TowerExtension.multF isFieldF inverseF 1≢0F g eg J (suc q₀) 𝟙 ≡ 𝟘)
+  (p k a : ℕ) (prime : Prime p) (p≡ : p ≡ suc (k + k)) (card-F : suc q₀ ≡ p ^ a)
+  (char-F : TowerExtension.multF isFieldF inverseF 1≢0F g eg J p 𝟙 ≡ 𝟘)
   (h : ℕ) (h>0 : 0 ℕ.< h) (odd-F : h + h ≡ q₀) (neg-F : (⊖ 𝟙) ≢ 𝟙)
   (m₀ : ℕ) (g₀ : ℕ → Fin (suc q₀)) (j : ℕ) (m₀≡ : m₀ ≡ j + j)
   (f₀ : List (Fin (suc q₀))) (f₀≡ : f₀ ≡ Resultant.monic isFieldF m₀ g₀)
@@ -50,21 +52,21 @@ import LinearAlgebra.FiniteFieldBaseChange isFieldF inverseF 1≢0F g eg J as BC
 import LinearAlgebra.FiniteFieldUnitsFin {suc q₀ ^ suc eg} (FFT.Tower.isField isFieldF inverseF 1≢0F g eg J)
   (FFT.Tower.inverse isFieldF inverseF 1≢0F g eg J) (FFT.Tower.nontrivial isFieldF inverseF 1≢0F g eg J) as UK
 import LinearAlgebra.FiniteFieldOddFacts as OF
-import LinearAlgebra.FiniteFieldMinimalPolynomialPartition isFieldF inverseF 1≢0F g eg J (suc q₀) 1 prime (sym (ℕP.^-identityʳ (suc q₀))) as MP
+import LinearAlgebra.FiniteFieldMinimalPolynomialPartition isFieldF inverseF 1≢0F g eg J p a prime card-F as MP
 open import LinearAlgebra.FiniteFieldNormCharacter (FFT.Tower.isField isFieldF inverseF 1≢0F g eg J)
   (FFT.Tower.inverse isFieldF inverseF 1≢0F g eg J) (FFT.Tower.nontrivial isFieldF inverseF 1≢0F g eg J) using (norm)
 import Algebra.Bundles
 private module KR = Algebra.Bundles.CommutativeRing (record { isCommutativeRing = FFT.Tower.isField isFieldF inverseF 1≢0F g eg J })
 open import Algebra.Properties.CommutativeSemiring.Exp KR.commutativeSemiring using () renaming (_^_ to _^K_)
-import LinearAlgebra.FiniteFieldQuadraticSumWeight isFieldF inverseF 1≢0F g eg J (suc q₀) 1 prime (sym (ℕP.^-identityʳ (suc q₀)))
+import LinearAlgebra.FiniteFieldQuadraticSumWeight isFieldF inverseF 1≢0F g eg J p a prime card-F
   char-F h h>0 odd-F neg-F m₀ g₀ j m₀≡ as W
 
 private
   module TG = FFT.Tower isFieldF inverseF 1≢0F g eg J
-  module Odd = OF.Facts isFieldF inverseF 1≢0F g eg J (suc q₀) h 1 (cong suc (sym odd-F)) (sym (ℕP.^-identityʳ (suc q₀))) char-F
+  module Odd = OF.Facts isFieldF inverseF 1≢0F g eg J p k a p≡ card-F char-F
   H-data = Odd.half-K eg
 
-import LinearAlgebra.FiniteFieldQuadraticSum isFieldF inverseF 1≢0F g eg J (suc q₀) 1 prime (sym (ℕP.^-identityʳ (suc q₀))) char-F f₀
+import LinearAlgebra.FiniteFieldQuadraticSum isFieldF inverseF 1≢0F g eg J p a prime card-F char-F f₀
   h h>0 odd-F neg-F (proj₁ H-data) (proj₁ (proj₂ H-data)) (proj₂ (proj₂ H-data)) as QS
 
 import LinearAlgebra.FiniteFieldQuadraticSumSeries isFieldF inverseF 1≢0F h h>0 odd-F neg-F m₀ g₀ j m₀≡ as QLS

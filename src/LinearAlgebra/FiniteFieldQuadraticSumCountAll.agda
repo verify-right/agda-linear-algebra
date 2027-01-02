@@ -1,7 +1,8 @@
 {-# OPTIONS --safe --without-K #-}
 -- The closed point count of y² = f₀(x) over every extension F_{q^(r+1)} of F = F_q.
 --
--- For f₀ = X^(m₀+1) + Σ_{i ≤ m₀} g₀ i Xⁱ (m₀ = 2j), q odd prime, and the tower
+-- For f₀ = X^(m₀+1) + Σ_{i ≤ m₀} g₀ i Xⁱ (m₀ = 2j), q = p^a with p = 2k + 1 prime and p·1 = 0 in F,
+-- q = 2h + 1 and −1 ≠ 1 in F (`FiniteFieldOddFacts.Base` derives h and `neg-F` from p, k, a), and the tower
 -- `LinearAlgebra.FiniteFieldMonicTower.Ext` (the field F[X]/(π_r) for the monic irreducible π_r of degree r + 1 from
 -- `monic-irreducible-exists`):
 --   * `AA r`: the number of pairs (x, y) ∈ K_r² with y² = f₀(x);
@@ -27,8 +28,8 @@ module LinearAlgebra.FiniteFieldQuadraticSumCountAll {q₀ : ℕ}
   (isFieldF : IsCommutativeRing _≡_ _⊕_ _⊗_ ⊖_ 𝟘 𝟙)
   (inverseF : ∀ x → x ≢ 𝟘 → ∃ λ y → x ⊗ y ≡ 𝟙)
   (1≢0F : 𝟙 ≢ 𝟘)
-  (prime : Prime (suc q₀))
-  (charF : mult (CommutativeRing.semiring (record { isCommutativeRing = isFieldF })) (suc q₀) 𝟙 ≡ 𝟘)
+  (p k a : ℕ) (prime : Prime p) (p≡ : p ≡ suc (k + k)) (card-F : suc q₀ ≡ p ^ a)
+  (charF : mult (CommutativeRing.semiring (record { isCommutativeRing = isFieldF })) p 𝟙 ≡ 𝟘)
   (h : ℕ) (h>0 : 0 ℕ.< h) (odd-F : h + h ≡ q₀) (neg-F : (⊖ 𝟙) ≢ 𝟙)
   (m₀ : ℕ) (g₀ : ℕ → Fin (suc q₀)) (j : ℕ) (m₀≡ : m₀ ≡ j + j)
   where
@@ -43,7 +44,7 @@ import LinearAlgebra.FiniteFieldQuadraticSumSeries isFieldF inverseF 1≢0F h h>
 import LinearAlgebra.FiniteFieldQuadraticSumRoots as Roots
 
 module At (r : ℕ) = CountAt isFieldF inverseF 1≢0F (monicAt (suc r) (proj₁ (monic-irreducible-exists r))) r (proj₂ (monic-irreducible-exists r))
-  prime charF h h>0 odd-F neg-F m₀ g₀ j m₀≡ (Resultant.monic isFieldF m₀ g₀) refl
+  p k a prime p≡ card-F charF h h>0 odd-F neg-F m₀ g₀ j m₀≡ (Resultant.monic isFieldF m₀ g₀) refl
 
 -- Sdiv n = Σ_{deg π ∣ n} deg π · w(π)^(n/deg π); independent of the tower.
 Sdiv : ℕ → ℤ
@@ -54,7 +55,7 @@ AA = At.AA
 
 private
   module R (r : ℕ) = Roots isFieldF inverseF 1≢0F (monicAt (suc r) (proj₁ (monic-irreducible-exists r))) r
-    (proj₂ (monic-irreducible-exists r)) (suc q₀) 1 prime (sym (ℕP.^-identityʳ (suc q₀))) charF (Resultant.monic isFieldF m₀ g₀)
+    (proj₂ (monic-irreducible-exists r)) p a prime card-F charF (Resultant.monic isFieldF m₀ g₀)
 
 conj : ∀ r → At.Conj r
 conj r = R.RK r , R.norm-res-root r , R.res-embed r
