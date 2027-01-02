@@ -50,3 +50,8 @@ embed-res : _
 embed-res = λ m P h → Gen.gen TG.isField TG.embed TG.embed-zero TG.embed-one
   TG.embed-add TG.embed-mul BC.embed-neg m (PF.coeff P) (PK.coeff (BC.mapP P))
   (λ k → sym (BC.map-coeff P k)) h (BC.mapP h) refl
+
+-- The same for an arbitrary coefficient function c: embed (Res_F(c, h)) = Res_K(embed ∘ c, mapP h).
+embed-res-gen : _
+embed-res-gen = λ m c h → Gen.gen TG.isField TG.embed TG.embed-zero TG.embed-one
+  TG.embed-add TG.embed-mul BC.embed-neg m c (λ k → TG.embed (c k)) (λ k → refl) h (BC.mapP h) refl
