@@ -35,7 +35,7 @@ module LinearAlgebra.ImageCount {q : ℕ}
 open import Data.Nat.Base as ℕ using (zero; suc; _+_; _*_; _^_; _≤_; z≤n; s≤s)
 open import Data.Nat.Properties
   using (≤-refl; ≤-trans; ≤-reflexive; *-comm; *-monoʳ-≤; +-monoʳ-≤; +-cancelʳ-≤; *-cancelˡ-≡;
-         m^n≢0; ^-distribˡ-+-*; ^-monoʳ-≤; ≤?; ≰⇒>; <-irrefl; <-≤-trans; m<m*n; *-identityʳ; *-zeroʳ; *-monoˡ-≤; +-assoc)
+         m^n≢0; ^-distribˡ-+-*; ^-monoʳ-≤; ≰⇒>; <-irrefl; <-≤-trans; m<m*n; *-identityʳ; *-zeroʳ; *-monoˡ-≤; +-assoc)
   renaming (_≤?_ to _≤ℕ?_)
 open import Data.Nat.Tactic.RingSolver using (solve-∀)
 open import Data.Fin.Properties using (_≟_)
