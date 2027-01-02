@@ -99,10 +99,10 @@ ev-cong : ∀ p → f₀ PF.≈ₚ p → ∀ x → PK.eval (BC.mapP f₀) x ≡ 
 ev-cong p e x = PK.eval-cong x (BC.map-cong e)
 
 -- AA is the fibre sum for any polynomial p coefficientwise equal to f₀.
-evP : List (Fin (suc q₀)) → TG.K → TG.K
-evP p x = PK.eval (map TG.embed p) x
+raw : PF.Poly → ℤ
+raw p = S (PK.eval (map TG.embed p))
 
-AA-via : ∀ p → f₀ PF.≈ₚ p → ℤ.+ AA ≡ S (evP p)
+AA-via : ∀ p → f₀ PF.≈ₚ p → ℤ.+ AA ≡ raw p
 AA-via p e = trans (sym S≡AA) (S-cong _ _ (ev-cong p e))
 
 AA≡ : QS.affine-count ≡ ℤ.+ AA

@@ -62,3 +62,11 @@ conj r = R.RK r , R.norm-res-root r , R.res-embed r
 -- #{(x, y) ∈ K_r² : y² = f₀(x)} = q^(r+1) + Sdiv (r+1), for every r.
 count : ∀ r → ℤ.+ AA r ≡ ℤ.+ (suc q₀ ^ suc r) ℤ.+ Sdiv (suc r)
 count r = At.count-at r (conj r)
+
+import Algebra.Polynomial.Base isFieldF as PF
+
+raw : ℕ → PF.Poly → ℤ
+raw = At.raw
+
+via : ∀ r p → Resultant.monic isFieldF m₀ g₀ PF.≈ₚ p → ℤ.+ AA r ≡ raw r p
+via r = At.AA-via r
