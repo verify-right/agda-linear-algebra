@@ -4,12 +4,14 @@
 --   * `neg-F`   : −1 ≠ 1 (since 1 + 1 ≠ 0 when the characteristic p is odd);
 --   * `half-F`  : q − 1 = h + h with h > 0;
 --   * `half-K`  : qⁿ = H + H + 1 with H > 0, for n ≥ 1.
--- Only `1 ≠ 0` and `multF p 1 = 0` are used; primality of p is not needed.
+-- Only `1 ≠ 0` and `p·1 = 0` are used; primality of p is not needed. `Base` states them for F alone,
+-- `Facts` for F with a tower over it (its `multF` is the multiple in F).
 open import Algebra.Structures using (IsCommutativeRing)
 open import Algebra.Bundles using (CommutativeRing)
 open import Data.Nat.Base as ℕ using (ℕ; zero; suc; _+_; _*_; _^_)
 open import Data.Fin.Base as Fin using (Fin)
 open import Data.List.Base using (List)
+open import Algebra.Properties.Semiring.Mult using () renaming (_×_ to mult)
 open import Data.Product.Base using (∃; Σ; _,_; _×_)
 open import Data.Empty using (⊥-elim)
 open import Relation.Binary.PropositionalEquality using (_≡_; _≢_; refl; sym; trans; cong; subst)
@@ -51,19 +53,18 @@ pos-half {q₀} {n} {zero} q₀>0 e = ⊥-elim (ℕP.<⇒≢ q₀>0 (sym (ℕP.s
 trivial : ∀ n → n ≡ 0 → (a b : Fin (suc n)) → a ≡ b
 trivial .zero refl Fin.zero Fin.zero = refl
 
-module Facts {q₀ : ℕ}
+-- The facts need only the base field: `Base` takes p·1 = 0 in F.
+module Base {q₀ : ℕ}
   {_⊕_ _⊗_ : Fin (suc q₀) → Fin (suc q₀) → Fin (suc q₀)} {⊖_ : Fin (suc q₀) → Fin (suc q₀)} {𝟘 𝟙 : Fin (suc q₀)}
   (isFieldF : IsCommutativeRing _≡_ _⊕_ _⊗_ ⊖_ 𝟘 𝟙)
-  (inverseF : ∀ x → x ≢ 𝟘 → ∃ λ y → x ⊗ y ≡ 𝟙)
   (1≢0F : 𝟙 ≢ 𝟘)
-  (g : List (Fin (suc q₀))) (eg : ℕ) (J : FFT.Irreducible isFieldF inverseF 1≢0F g eg)
   (p k r : ℕ) (p≡ : p ≡ suc (k + k)) (card-F : suc q₀ ≡ p ^ r)
-  (char-F : TowerExtension.multF isFieldF inverseF 1≢0F g eg J p 𝟙 ≡ 𝟘)
+  (char-F : mult (CommutativeRing.semiring (record { isCommutativeRing = isFieldF })) p 𝟙 ≡ 𝟘)
   where
 
   private
     module R = CommutativeRing (record { isCommutativeRing = isFieldF })
-    multF = TowerExtension.multF isFieldF inverseF 1≢0F g eg J
+    multF = mult (CommutativeRing.semiring (record { isCommutativeRing = isFieldF }))
 
   -- If 1 + 1 = 0 then (n + n)·1 = 0.
   double-zero : 𝟙 ⊕ 𝟙 ≡ 𝟘 → ∀ n → multF (n + n) 𝟙 ≡ 𝟘
@@ -107,3 +108,16 @@ module Facts {q₀ : ℕ}
           eq = trans (ℕP.+-comm (H + H) 1) (sym e)
           q₀>0 : (∃ λ h → 0 ℕ.< h × h + h ≡ q₀) → 0 ℕ.< q₀
           q₀>0 (h , h>0 , e′) = subst (0 ℕ.<_) e′ (ℕP.+-mono-<-≤ h>0 ℕ.z≤n)
+
+-- The same facts stated for a tower K = F[X]/(g) over F, whose `multF` is the multiple in F.
+module Facts {q₀ : ℕ}
+  {_⊕_ _⊗_ : Fin (suc q₀) → Fin (suc q₀) → Fin (suc q₀)} {⊖_ : Fin (suc q₀) → Fin (suc q₀)} {𝟘 𝟙 : Fin (suc q₀)}
+  (isFieldF : IsCommutativeRing _≡_ _⊕_ _⊗_ ⊖_ 𝟘 𝟙)
+  (inverseF : ∀ x → x ≢ 𝟘 → ∃ λ y → x ⊗ y ≡ 𝟙)
+  (1≢0F : 𝟙 ≢ 𝟘)
+  (g : List (Fin (suc q₀))) (eg : ℕ) (J : FFT.Irreducible isFieldF inverseF 1≢0F g eg)
+  (p k r : ℕ) (p≡ : p ≡ suc (k + k)) (card-F : suc q₀ ≡ p ^ r)
+  (char-F : TowerExtension.multF isFieldF inverseF 1≢0F g eg J p 𝟙 ≡ 𝟘)
+  where
+
+  open Base isFieldF 1≢0F p k r p≡ card-F char-F public
